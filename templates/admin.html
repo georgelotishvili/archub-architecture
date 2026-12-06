@@ -69,6 +69,10 @@
                         <span class="admin-nav-num">06</span><span>AI ბაზა</span>
                         <span class="admin-nav-badge" id="navCountDocs">0</span>
                     </button>
+                    <button type="button" class="admin-tab-btn" role="tab" aria-selected="false" data-admin-tab="ai_architect">
+                        <span class="admin-nav-num">07</span><span>AI არქიტექტორი</span>
+                        <span class="admin-nav-badge" id="navAiArchState">ON</span>
+                    </button>
                 </nav>
                 <div class="admin-operator-meta">
                     <span class="admin-ruler-dot" aria-hidden="true"></span>
@@ -131,6 +135,11 @@
                                 <span class="quick-action-code">CRM</span>
                                 <strong>კლიენტების სია</strong>
                                 <span>AI არქივი და კომენტარები</span>
+                            </button>
+                            <button type="button" class="quick-action-tile is-primary is-wide" onclick="switchAdminTab('ai_architect')">
+                                <span class="quick-action-code">AI · 07</span>
+                                <strong>AI არქიტექტორი (Gemini)</strong>
+                                <span>ძირითადი პრომპტი, უფასო/პრემიუმ მოდელების არჩევა და პარამეტრები</span>
                             </button>
                         </div>
                     </div>
@@ -273,6 +282,132 @@
                         <tbody id="adminKnowledgeBody"></tbody>
                     </table>
                 </div>
+            </section>
+
+            <!-- 07. AI არქიტექტორის მართვა (პრომპტები, Gemini მოდელები და პარამეტრები) -->
+            <section class="admin-section" id="adminTabAiArchitect" data-admin-panel="ai_architect" hidden>
+                <div class="admin-section-head">
+                    <div>
+                        <h2>AI არქიტექტორის მართვა (Google Gemini)</h2>
+                        <p>მართეთ ძირითადი პრომპტი, აირჩიეთ Gemini ტექსტის და რენდერის მოდელი (უფასოდან პრემიუმამდე) და დაარეგულირეთ პარამეტრები ერთ ეკრანზე.</p>
+                    </div>
+                    <div class="admin-toolbar-right">
+                        <button type="button" class="adm-btn is-sm" id="aiArchTestBtn">კავშირის შემოწმება</button>
+                        <button type="button" class="adm-btn is-primary" id="aiArchTopSaveBtn">პარამეტრების შენახვა</button>
+                    </div>
+                </div>
+
+                <!-- API სტატუსის და სწრაფი გადართვის ზოლი -->
+                <div class="ai-cfg-status-bar">
+                    <div class="ai-cfg-status-item">
+                        <span class="ai-cfg-status-label">GEMINI_API_KEY (.env)</span>
+                        <span class="role-pill" id="aiArchKeyBadge">მოწმდება...</span>
+                        <span class="ai-cfg-status-hint" id="aiArchKeyHint"></span>
+                    </div>
+                    <div class="ai-cfg-status-item">
+                        <label class="ai-cfg-switch">
+                            <input type="checkbox" id="aiArchEnabled" checked>
+                            <span>AI არქიტექტორი ჩართულია საიტზე</span>
+                        </label>
+                    </div>
+                    <div class="ai-cfg-status-item" id="aiArchTestOutput" aria-live="polite"></div>
+                </div>
+
+                <form class="ai-cfg-grid" id="aiArchitectConfigForm">
+                    <!-- მარცხენა სვეტი: მოდელები და ტექნიკური პარამეტრები -->
+                    <div class="ai-cfg-panel">
+                        <div class="ai-cfg-panel-head">
+                            <h3>Gemini მოდელები და პარამეტრები</h3>
+                        </div>
+
+                        <div class="adm-field">
+                            <label for="aiArchDisplayName">ჩატის სათაური ეკრანის კიდეზე</label>
+                            <input type="text" id="aiArchDisplayName" maxlength="120" value="AI არქიტექტორი">
+                        </div>
+
+                        <div class="adm-field">
+                            <label for="aiArchChatModelSelect">დიალოგისა და გეგმის მოდელი (Text / JSON)</label>
+                            <select id="aiArchChatModelSelect"></select>
+                        </div>
+
+                        <div class="adm-field">
+                            <label for="aiArchChatModelCustom">ან მიუთითეთ სხვა Gemini ტექსტური მოდელის ID (არასავალდებულო)</label>
+                            <input type="text" id="aiArchChatModelCustom" maxlength="120" placeholder="მაგ. gemini-4-carbon (ცარიელი = ზედა სიიდან)">
+                        </div>
+
+                        <div class="adm-field">
+                            <label for="aiArchImageModelSelect">რენდერების მოდელი (Nano Banana Image)</label>
+                            <select id="aiArchImageModelSelect"></select>
+                        </div>
+
+                        <div class="adm-field">
+                            <label for="aiArchImageModelCustom">ან მიუთითეთ სხვა სურათის მოდელის ID (არასავალდებულო)</label>
+                            <input type="text" id="aiArchImageModelCustom" maxlength="120" placeholder="მაგ. gemini-3-pro-image (ცარიელი = ზედა სიიდან)">
+                        </div>
+
+                        <div class="ai-cfg-inline-grid">
+                            <div class="adm-field">
+                                <label for="aiArchTemperature">ტემპერატურა (<span id="aiArchTempValue">0.5</span>)</label>
+                                <input type="range" id="aiArchTemperature" min="0" max="1.5" step="0.05" value="0.5">
+                            </div>
+                            <div class="adm-field">
+                                <label for="aiArchMaxTokens">მაქს. ტოკენები</label>
+                                <input type="number" id="aiArchMaxTokens" min="256" max="8192" step="128" value="2048">
+                            </div>
+                        </div>
+
+                        <div class="ai-cfg-inline-grid is-three">
+                            <div class="adm-field">
+                                <label for="aiArchAspectRatio">რენდერის პროპორცია</label>
+                                <select id="aiArchAspectRatio">
+                                    <option value="16:9">16:9 (ფართო)</option>
+                                    <option value="4:3">4:3</option>
+                                    <option value="3:2">3:2</option>
+                                    <option value="1:1">1:1</option>
+                                </select>
+                            </div>
+                            <div class="adm-field">
+                                <label for="aiArchImageSize">რენდერის ხარისხი</label>
+                                <select id="aiArchImageSize">
+                                    <option value="1K">1K (იაფი / სწრაფი)</option>
+                                    <option value="2K">2K (მაღალი)</option>
+                                </select>
+                            </div>
+                            <div class="adm-field">
+                                <label for="aiArchDailyLimit">დღიური ლიმიტი / კლიენტზე</label>
+                                <input type="number" id="aiArchDailyLimit" min="0" max="500" value="5">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- მარჯვენა სვეტი: პრომპტების რედაქტორი -->
+                    <div class="ai-cfg-panel">
+                        <div class="ai-cfg-panel-head">
+                            <h3>პრომპტები და მისალმება</h3>
+                            <button type="button" class="adm-btn is-sm" id="aiArchResetPromptsBtn">სტანდარტულზე დაბრუნება</button>
+                        </div>
+
+                        <div class="adm-field">
+                            <label for="aiArchWelcomeMsg">პირველი მისალმების ტექსტი (<code>{name}</code> ჩაანაცვლებს კლიენტის სახელს)</label>
+                            <textarea id="aiArchWelcomeMsg" rows="3" maxlength="4000"></textarea>
+                        </div>
+
+                        <div class="adm-field">
+                            <label for="aiArchSystemPrompt">ძირითადი სისტემური პრომპტი (AI არქიტექტორის ინსტრუქცია და გამოკითხვის წესები)</label>
+                            <textarea id="aiArchSystemPrompt" rows="11" maxlength="16000"></textarea>
+                        </div>
+
+                        <div class="adm-field">
+                            <label for="aiArchRenderStylePrompt">რენდერების არქიტექტურული სტილის პრომპტი (ინგლისურად, ემატება ორივე რენდერს)</label>
+                            <textarea id="aiArchRenderStylePrompt" rows="3" maxlength="4000"></textarea>
+                        </div>
+
+                        <div class="ai-cfg-save-foot">
+                            <span class="ai-cfg-updated-meta" id="aiArchUpdatedMeta"></span>
+                            <button type="submit" class="adm-btn is-primary" id="aiArchSaveBtn">პარამეტრების შენახვა</button>
+                        </div>
+                    </div>
+                </form>
             </section>
         </div>
     </main>

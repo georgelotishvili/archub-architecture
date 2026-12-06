@@ -174,7 +174,7 @@ def apply_response_security(response):
     private_prefixes = ('/admin', '/my-page', '/reset-password', '/api/login',
                         '/api/logout', '/api/register', '/api/forgot-password',
                         '/api/reset-password', '/api/status', '/api/csrf-token',
-                        '/api/admin', '/api/user', '/api/carousel/all',
+                        '/api/admin', '/api/user', '/api/ai', '/api/carousel/all',
                         '/api/projects')
     if request.path.startswith(private_prefixes):
         response.headers['Cache-Control'] = 'no-store'
@@ -310,6 +310,19 @@ from app.models import (
     ConsultationMessage,
     GeneratedProject,
     KnowledgeDocument,
+    AiAgentConfig,
+    ArchitectChatSession,
+)
+from app.ai_architect import (
+    ALLOWED_ASPECT_RATIOS,
+    ALLOWED_IMAGE_SIZES,
+    AiArchitectError,
+    format_welcome_message,
+    generate_house_concept,
+    get_or_create_architect_config,
+    run_architect_chat_turn,
+    serialize_architect_config,
+    test_gemini_connection,
 )
 
 PROJECT_CATEGORY_LABELS = {
@@ -580,7 +593,7 @@ def admin_required(f):
 
 # ===== ფაილის ატვირთვის დამხმარე ფუნქციები =====
 UPLOAD_URL_PREFIX = 'static/uploads/'
-UPLOAD_FOLDERS = {'main', 'gallery', 'carousel'}
+UPLOAD_FOLDERS = {'main', 'gallery', 'carousel', 'generated'}
 IMAGE_EXTENSIONS_BY_FORMAT = {
     'JPEG': 'jpg',
     'PNG': 'png',
@@ -638,6 +651,8 @@ def uploaded_file_is_referenced(file_url):
         Project.main_image_url,
         Photo.url,
         CarouselImage.url,
+        GeneratedProject.render_1_url,
+        GeneratedProject.render_2_url,
     ):
         stored_urls = db.session.query(reference_column).filter(
             reference_column.isnot(None)
@@ -2162,14 +2177,444 @@ def delete_user_generated_project(gen_id):
     gen = GeneratedProject.query.filter_by(id=gen_id, user_id=current_user.id).first()
     if not gen:
         return jsonify({'success': False, 'error': 'პროექტი ვერ მოიძებნა'}), 404
+    old_renders = [url for url in (gen.render_1_url, gen.render_2_url) if url]
     try:
         db.session.delete(gen)
         db.session.commit()
+        for old_url in old_renders:
+            safely_delete_upload_if_unreferenced(old_url)
         return jsonify({'success': True, 'message': 'კონცეფცია წაიშალა'})
     except Exception:
         db.session.rollback()
         logger.exception('Error deleting generated project %s', gen_id)
         return jsonify({'success': False, 'error': 'წაშლა ვერ მოხერხდა'}), 500
+
+
+# ===== AI არქიტექტორის API (მომხმარებელი + ადმინის მართვა) =====
+
+INITIAL_ARCHITECT_QUICK_REPLIES = [
+    'მაქვს მიწის ნაკვეთი და მინდა კერძო სახლი',
+    'მინდა 2-სართულიანი თანამედროვე სახლი',
+    'მინდა 1-სართულიანი სახლი ტერასით',
+]
+
+
+def _get_user_daily_generation_quota(user, cfg):
+    """Return daily limit, used today, and remaining generations for a user."""
+    if user.is_admin:
+        limit = None
+    elif user.ai_daily_limit is not None:
+        limit = max(0, int(user.ai_daily_limit))
+    else:
+        limit = max(0, int(cfg.daily_limit if cfg.daily_limit is not None else 5))
+
+    day_start = datetime.utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
+    used_today = GeneratedProject.query.filter(
+        GeneratedProject.user_id == user.id,
+        GeneratedProject.created_at >= day_start,
+    ).count()
+
+    if limit is None:
+        return {'limit': None, 'used_today': used_today, 'remaining': None, 'unlimited': True}
+    return {
+        'limit': limit,
+        'used_today': used_today,
+        'remaining': max(0, limit - used_today),
+        'unlimited': False,
+    }
+
+
+def serialize_architect_session(chat_session, include_messages=True):
+    messages = _safe_json_loads(chat_session.messages_json, [])
+    brief = _safe_json_loads(chat_session.brief_json, {})
+    payload = {
+        'id': chat_session.id,
+        'user_id': chat_session.user_id,
+        'title': chat_session.title,
+        'status': chat_session.status,
+        'brief': brief,
+        'progress_pct': int(chat_session.progress_pct or 0),
+        'ready_to_generate': chat_session.status == 'ready' or len(brief) >= 4,
+        'messages_count': len(messages),
+        'generated_project_id': chat_session.generated_project_id,
+        'generated_project': (
+            serialize_generated_project(chat_session.generated_project)
+            if chat_session.generated_project is not None
+            else None
+        ),
+        'created_at': chat_session.created_at.isoformat() if chat_session.created_at else None,
+        'updated_at': chat_session.updated_at.isoformat() if chat_session.updated_at else None,
+    }
+    if include_messages:
+        payload['messages'] = messages
+    return payload
+
+
+@app.route('/api/ai/architect/config', methods=['GET'])
+def get_public_ai_architect_config():
+    cfg = get_or_create_architect_config()
+    return jsonify({
+        'success': True,
+        'config': serialize_architect_config(cfg, for_admin=False),
+    })
+
+
+@app.route('/api/ai/architect/sessions', methods=['GET'])
+@login_required
+def list_ai_architect_sessions():
+    cfg = get_or_create_architect_config()
+    sessions = ArchitectChatSession.query.filter_by(user_id=current_user.id).order_by(
+        ArchitectChatSession.updated_at.desc(), ArchitectChatSession.id.desc()
+    ).limit(20).all()
+    return jsonify({
+        'success': True,
+        'config': serialize_architect_config(cfg, for_admin=False),
+        'quota': _get_user_daily_generation_quota(current_user, cfg),
+        'sessions': [serialize_architect_session(s, include_messages=(idx == 0)) for idx, s in enumerate(sessions)],
+    })
+
+
+@app.route('/api/ai/architect/sessions', methods=['POST'])
+@login_required
+def create_ai_architect_session():
+    import json
+    cfg = get_or_create_architect_config()
+    if not cfg.is_enabled and not current_user.is_admin:
+        return jsonify({
+            'success': False,
+            'error': 'AI არქიტექტორი დროებით გამორთულია ადმინისტრატორის მიერ',
+        }), 503
+
+    welcome_text = format_welcome_message(cfg.welcome_message, current_user)
+    initial_messages = [
+        {
+            'role': 'assistant',
+            'content': welcome_text,
+            'quick_replies': INITIAL_ARCHITECT_QUICK_REPLIES,
+            'created_at': datetime.utcnow().isoformat(),
+        }
+    ]
+    chat_session = ArchitectChatSession(
+        user_id=current_user.id,
+        title='ახალი სახლის პროექტი',
+        status='interviewing',
+        brief_json='{}',
+        messages_json=json.dumps(initial_messages, ensure_ascii=False),
+        progress_pct=0,
+    )
+    try:
+        db.session.add(chat_session)
+        db.session.commit()
+        return jsonify({
+            'success': True,
+            'session': serialize_architect_session(chat_session, include_messages=True),
+            'quota': _get_user_daily_generation_quota(current_user, cfg),
+        }), 201
+    except Exception:
+        db.session.rollback()
+        logger.exception('Failed to create AI architect session')
+        return jsonify({'success': False, 'error': 'დიალოგის დაწყება ვერ მოხერხდა'}), 500
+
+
+@app.route('/api/ai/architect/sessions/<int:session_id>', methods=['GET'])
+@login_required
+def get_ai_architect_session(session_id):
+    cfg = get_or_create_architect_config()
+    chat_session = ArchitectChatSession.query.filter_by(id=session_id, user_id=current_user.id).first()
+    if not chat_session:
+        return jsonify({'success': False, 'error': 'სესია ვერ მოიძებნა'}), 404
+    return jsonify({
+        'success': True,
+        'session': serialize_architect_session(chat_session, include_messages=True),
+        'quota': _get_user_daily_generation_quota(current_user, cfg),
+    })
+
+
+@app.route('/api/ai/architect/sessions/<int:session_id>/message', methods=['POST'])
+@login_required
+@limiter.limit('20 per minute')
+def post_ai_architect_message(session_id):
+    import json
+    cfg = get_or_create_architect_config()
+    if not cfg.is_enabled and not current_user.is_admin:
+        return jsonify({
+            'success': False,
+            'error': 'AI არქიტექტორი დროებით გამორთულია ადმინისტრატორის მიერ',
+        }), 503
+
+    chat_session = ArchitectChatSession.query.filter_by(id=session_id, user_id=current_user.id).first()
+    if not chat_session:
+        return jsonify({'success': False, 'error': 'სესია ვერ მოიძებნა'}), 404
+
+    data = get_json_object()
+    if data is None:
+        return jsonify({'success': False, 'error': 'JSON ობიექტი სავალდებულოა'}), 400
+
+    raw_msg = data.get('message')
+    cleaned_msg = bleach.clean(str(raw_msg or ''), tags=[], strip=True).strip()
+    if not cleaned_msg:
+        return jsonify({'success': False, 'error': 'შეტყობინება ცარიელია'}), 400
+    if len(cleaned_msg) > 2000:
+        return jsonify({'success': False, 'error': 'შეტყობინება ძალიან გრძელია (მაქს. 2000 სიმბოლო)'}), 400
+
+    messages = _safe_json_loads(chat_session.messages_json, [])
+    existing_brief = _safe_json_loads(chat_session.brief_json, {})
+
+    user_entry = {
+        'role': 'user',
+        'content': cleaned_msg,
+        'created_at': datetime.utcnow().isoformat(),
+    }
+    updated_messages = list(messages) + [user_entry]
+
+    try:
+        ai_result = run_architect_chat_turn(cfg, updated_messages, existing_brief)
+    except AiArchitectError as exc:
+        return jsonify({'success': False, 'error': exc.message}), exc.status_code
+
+    assistant_entry = {
+        'role': 'assistant',
+        'content': ai_result['reply_ka'],
+        'quick_replies': ai_result.get('quick_replies') or [],
+        'created_at': datetime.utcnow().isoformat(),
+    }
+    updated_messages.append(assistant_entry)
+
+    try:
+        chat_session.messages_json = json.dumps(updated_messages, ensure_ascii=False)
+        chat_session.brief_json = json.dumps(ai_result.get('brief') or {}, ensure_ascii=False)
+        chat_session.progress_pct = int(ai_result.get('progress_pct') or 0)
+        if ai_result.get('project_title_ka'):
+            chat_session.title = ai_result['project_title_ka'][:210]
+        if ai_result.get('interaction_id'):
+            chat_session.last_interaction_id = ai_result['interaction_id'][:190]
+        if chat_session.status != 'generated':
+            chat_session.status = 'ready' if ai_result.get('ready_to_generate') else 'interviewing'
+        chat_session.updated_at = datetime.utcnow()
+        db.session.commit()
+        return jsonify({
+            'success': True,
+            'session': serialize_architect_session(chat_session, include_messages=True),
+            'quota': _get_user_daily_generation_quota(current_user, cfg),
+        })
+    except Exception:
+        db.session.rollback()
+        logger.exception('Failed saving AI architect chat turn for session %s', session_id)
+        return jsonify({'success': False, 'error': 'დიალოგის შენახვა ვერ მოხერხდა'}), 500
+
+
+@app.route('/api/ai/architect/sessions/<int:session_id>/generate', methods=['POST'])
+@login_required
+@limiter.limit('4 per minute')
+def generate_ai_architect_concept(session_id):
+    import json
+    cfg = get_or_create_architect_config()
+    if not cfg.is_enabled and not current_user.is_admin:
+        return jsonify({
+            'success': False,
+            'error': 'AI არქიტექტორი დროებით გამორთულია ადმინისტრატორის მიერ',
+        }), 503
+
+    chat_session = ArchitectChatSession.query.filter_by(id=session_id, user_id=current_user.id).first()
+    if not chat_session:
+        return jsonify({'success': False, 'error': 'სესია ვერ მოიძებნა'}), 404
+
+    quota = _get_user_daily_generation_quota(current_user, cfg)
+    if not quota['unlimited'] and quota['remaining'] <= 0:
+        return jsonify({
+            'success': False,
+            'error': f'დღიური გენერაციის ლიმიტი ({quota["limit"]}) ამოიწურა. სცადეთ ხვალ ან დაუკავშირდით Archub-ის არქიტექტორს.',
+            'quota': quota,
+        }), 429
+
+    messages = _safe_json_loads(chat_session.messages_json, [])
+    brief = _safe_json_loads(chat_session.brief_json, {})
+    user_messages = [m for m in messages if m.get('role') == 'user']
+    if not user_messages and not brief:
+        return jsonify({
+            'success': False,
+            'error': 'ჯერ მოგვწერეთ მოკლე ინფორმაცია მიწის ნაკვეთისა და სასურველი სახლის შესახებ.',
+        }), 400
+
+    try:
+        concept = generate_house_concept(
+            cfg=cfg,
+            messages=messages,
+            brief=brief,
+            upload_root=app.config['UPLOAD_FOLDER'],
+        )
+    except AiArchitectError as exc:
+        return jsonify({'success': False, 'error': exc.message}), exc.status_code
+
+    try:
+        gen_project = GeneratedProject(
+            user_id=current_user.id,
+            title=concept['title'],
+            brief_json=json.dumps(brief, ensure_ascii=False),
+            render_1_url=concept['render_1_url'],
+            render_2_url=concept['render_2_url'],
+            floorplans_json=json.dumps(concept['floorplans'], ensure_ascii=False),
+            ai_summary=concept['ai_summary'],
+            status='draft',
+        )
+        db.session.add(gen_project)
+        db.session.flush()
+
+        completion_msg = {
+            'role': 'assistant',
+            'content': (
+                f'მზადაა! შეგიქმენით სახლის კონცეფცია „{gen_project.title}“ — '
+                f'2 არქიტექტურული რენდერი და {len(concept["floorplans"])} სართულის ესკიზური გეგმა. '
+                'პროექტი ავტომატურად შეინახა თქვენს პირად კაბინეტშიც („ჩემი გვერდი“ → „სახლის კონცეფციები“).'
+            ),
+            'quick_replies': [],
+            'generated_project_id': gen_project.id,
+            'created_at': datetime.utcnow().isoformat(),
+        }
+        updated_messages = list(messages) + [completion_msg]
+
+        chat_session.title = gen_project.title
+        chat_session.status = 'generated'
+        chat_session.progress_pct = 100
+        chat_session.generated_project_id = gen_project.id
+        chat_session.messages_json = json.dumps(updated_messages, ensure_ascii=False)
+        chat_session.updated_at = datetime.utcnow()
+        db.session.commit()
+
+        return jsonify({
+            'success': True,
+            'project': serialize_generated_project(gen_project),
+            'session': serialize_architect_session(chat_session, include_messages=True),
+            'quota': _get_user_daily_generation_quota(current_user, cfg),
+        }), 201
+    except Exception:
+        db.session.rollback()
+        for url in (concept.get('render_1_url'), concept.get('render_2_url')):
+            if url:
+                safely_delete_upload_if_unreferenced(url)
+        logger.exception('Failed to persist generated house concept for session %s', session_id)
+        return jsonify({'success': False, 'error': 'კონცეფციის შენახვა ვერ მოხერხდა'}), 500
+
+
+@app.route('/api/ai/architect/sessions/<int:session_id>', methods=['DELETE'])
+@login_required
+def delete_ai_architect_session(session_id):
+    chat_session = ArchitectChatSession.query.filter_by(id=session_id, user_id=current_user.id).first()
+    if not chat_session:
+        return jsonify({'success': False, 'error': 'სესია ვერ მოიძებნა'}), 404
+    try:
+        db.session.delete(chat_session)
+        db.session.commit()
+        return jsonify({'success': True, 'message': 'დიალოგი წაიშალა'})
+    except Exception:
+        db.session.rollback()
+        logger.exception('Error deleting architect session %s', session_id)
+        return jsonify({'success': False, 'error': 'წაშლა ვერ მოხერხდა'}), 500
+
+
+@app.route('/api/admin/ai/architect/config', methods=['GET'])
+@admin_required
+def admin_get_ai_architect_config():
+    cfg = get_or_create_architect_config()
+    return jsonify({
+        'success': True,
+        'config': serialize_architect_config(cfg, for_admin=True),
+    })
+
+
+@app.route('/api/admin/ai/architect/config', methods=['PUT'])
+@admin_required
+def admin_update_ai_architect_config():
+    cfg = get_or_create_architect_config()
+    data = get_json_object()
+    if data is None:
+        return jsonify({'success': False, 'error': 'JSON ობიექტი სავალდებულოა'}), 400
+
+    try:
+        if 'is_enabled' in data:
+            cfg.is_enabled = bool(data.get('is_enabled'))
+        if 'display_name' in data:
+            name = clean_text(data.get('display_name'), 120, required=False)
+            if name:
+                cfg.display_name = name
+        if 'welcome_message' in data:
+            welcome = str(data.get('welcome_message') or '').strip()[:4000]
+            if not welcome:
+                return jsonify({'success': False, 'error': 'მისალმების ტექსტი არ შეიძლება იყოს ცარიელი'}), 400
+            cfg.welcome_message = welcome
+        if 'system_prompt' in data:
+            prompt = str(data.get('system_prompt') or '').strip()[:16000]
+            if not prompt:
+                return jsonify({'success': False, 'error': 'ძირითადი პრომპტი არ შეიძლება იყოს ცარიელი'}), 400
+            cfg.system_prompt = prompt
+        if 'render_style_prompt' in data:
+            cfg.render_style_prompt = str(data.get('render_style_prompt') or '').strip()[:4000]
+        if 'chat_model' in data:
+            chat_m = clean_text(data.get('chat_model'), 120)
+            if not chat_m or not all(ch.isalnum() or ch in '.-_/' for ch in chat_m):
+                return jsonify({'success': False, 'error': 'ტექსტური Gemini მოდელის სახელი არასწორია'}), 400
+            cfg.chat_model = chat_m
+        if 'image_model' in data:
+            img_m = clean_text(data.get('image_model'), 120)
+            if not img_m or not all(ch.isalnum() or ch in '.-_/' for ch in img_m):
+                return jsonify({'success': False, 'error': 'რენდერის Gemini მოდელის სახელი არასწორია'}), 400
+            cfg.image_model = img_m
+        if 'temperature' in data:
+            try:
+                temp = float(data.get('temperature'))
+            except (TypeError, ValueError):
+                return jsonify({'success': False, 'error': 'ტემპერატურის მნიშვნელობა არასწორია'}), 400
+            if not 0.0 <= temp <= 1.5:
+                return jsonify({'success': False, 'error': 'ტემპერატურა უნდა იყოს 0.0-დან 1.5-მდე'}), 400
+            cfg.temperature = round(temp, 2)
+        if 'max_output_tokens' in data:
+            max_tok = _parse_optional_int(data.get('max_output_tokens'), min_val=256, max_val=8192)
+            if max_tok is None:
+                return jsonify({'success': False, 'error': 'მაქსიმალური ტოკენები უნდა იყოს 256-დან 8192-მდე'}), 400
+            cfg.max_output_tokens = max_tok
+        if 'image_aspect_ratio' in data:
+            ratio = str(data.get('image_aspect_ratio') or '').strip()
+            if ratio not in ALLOWED_ASPECT_RATIOS:
+                return jsonify({'success': False, 'error': 'არასწორი პროპორცია'}), 400
+            cfg.image_aspect_ratio = ratio
+        if 'image_size' in data:
+            sz = str(data.get('image_size') or '').strip().upper()
+            if sz not in ALLOWED_IMAGE_SIZES:
+                return jsonify({'success': False, 'error': 'არასწორი რენდერის ხარისხი'}), 400
+            cfg.image_size = sz
+        if 'daily_limit' in data:
+            lim = _parse_optional_int(data.get('daily_limit'), min_val=0, max_val=500)
+            if lim is None:
+                return jsonify({'success': False, 'error': 'დღიური ლიმიტი უნდა იყოს 0-დან 500-მდე'}), 400
+            cfg.daily_limit = lim
+
+        cfg.updated_by = current_user.id
+        cfg.updated_at = datetime.utcnow()
+        db.session.commit()
+        return jsonify({
+            'success': True,
+            'message': 'AI არქიტექტორის პარამეტრები შენახულია',
+            'config': serialize_architect_config(cfg, for_admin=True),
+        })
+    except Exception:
+        db.session.rollback()
+        logger.exception('Failed updating AI architect config')
+        return jsonify({'success': False, 'error': 'პარამეტრების შენახვა ვერ მოხერხდა'}), 500
+
+
+@app.route('/api/admin/ai/architect/test', methods=['POST'])
+@admin_required
+def admin_test_ai_architect():
+    cfg = get_or_create_architect_config()
+    try:
+        result = test_gemini_connection(cfg)
+        return jsonify({
+            'success': True,
+            'message': f'კავშირი წარმატებულია ({result["model"]} · {result["latency_ms"]} ms)',
+            'test': result,
+        })
+    except AiArchitectError as exc:
+        return jsonify({'success': False, 'error': exc.message}), exc.status_code
 
 
 # ===== ADMIN STUDIO, CRM, INBOX & KNOWLEDGE BASE APIs =====
@@ -2189,6 +2634,7 @@ def get_admin_overview():
     recent_contacts = ContactSubmission.query.order_by(
         ContactSubmission.timestamp.desc(), ContactSubmission.id.desc()
     ).limit(5).all()
+    arch_cfg = get_or_create_architect_config()
     return jsonify({
         'success': True,
         'stats': {
@@ -2201,6 +2647,7 @@ def get_admin_overview():
             'pending_requests': quote_requests + review_requests,
             'knowledge_docs': docs_count,
         },
+        'ai_architect': serialize_architect_config(arch_cfg, for_admin=False),
         'recent_contacts': [serialize_contact(c) for c in recent_contacts],
     })
 

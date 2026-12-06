@@ -19,7 +19,7 @@ function getSafeUploadedImageUrl(value) {
         }
 
         const pathname = decodeURIComponent(candidate.pathname);
-        const allowedUpload = /^\/static\/uploads\/(?:main|gallery|carousel)\/[A-Za-z0-9][A-Za-z0-9._-]*\.(?:jpe?g|png|gif|webp)$/i;
+        const allowedUpload = /^\/static\/uploads\/(?:main|gallery|carousel|generated)\/[A-Za-z0-9][A-Za-z0-9._-]*\.(?:jpe?g|png|gif|webp)$/i;
         return allowedUpload.test(pathname) ? pathname : null;
     } catch (error) {
         return null;
@@ -410,6 +410,12 @@ function initCadCursor() {
         '.auth-modal.active *',
         'dialog.cabinet-dialog[open]',
         'dialog.cabinet-dialog[open] *',
+        '.ai-arch-drawer.is-open',
+        '.ai-arch-drawer.is-open *',
+        '.ai-arch-trigger',
+        '.ai-arch-trigger *',
+        '.ai-arch-lightbox:not([hidden])',
+        '.ai-arch-lightbox:not([hidden]) *',
     ].join(', ');
     const INTERACTIVE_SELECTOR = 'a, button, label, summary, [role="button"], .project-card, .like-btn, .dot, .close-icon, .nav-icon';
 
@@ -876,6 +882,8 @@ document.addEventListener('DOMContentLoaded', function() {
             currentUser = data.logged_in ? data.user : null;
             updateAuthButtons(data.logged_in ? 'logout' : 'login');
             window.userAuthenticated = userAuthenticated;
+            window.currentUser = currentUser;
+            window.dispatchEvent(new CustomEvent('archubAuthChanged', { detail: { logged_in: userAuthenticated, user: currentUser } }));
             
             // სექცია 2 და 3-ის განახლება
             if (typeof loadCardsFromAPI === 'function') {
@@ -892,6 +900,8 @@ document.addEventListener('DOMContentLoaded', function() {
             currentUser = null;
             updateAuthButtons('login');
             window.userAuthenticated = false;
+            window.currentUser = null;
+            window.dispatchEvent(new CustomEvent('archubAuthChanged', { detail: { logged_in: false, user: null } }));
         }
     }
     
@@ -967,6 +977,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 userAuthenticated = false;
                 currentUser = null;
                 window.userAuthenticated = false;
+                window.currentUser = null;
+                window.dispatchEvent(new CustomEvent('archubAuthChanged', { detail: { logged_in: false, user: null } }));
                 updateAuthButtons('login');
                 await loadCardsFromAPI();
                 renderProjectsCards();
@@ -1044,6 +1056,8 @@ document.addEventListener('DOMContentLoaded', function() {
             if (firstInput) setTimeout(() => firstInput.focus(), 60);
         }
     }
+    window.openAuthModal = openModal;
+    window.closeAuthModal = closeModal;
 
     // პაროლის ჩვენება/დამალვის ღილაკები (მთავარ და კაბინეტის გვერდებზე)
     document.querySelectorAll('.pwd-toggle-btn').forEach((btn) => {
@@ -1123,6 +1137,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     userAuthenticated = true;
                     currentUser = result.user;
                     window.userAuthenticated = true;
+                    window.currentUser = currentUser;
+                    window.dispatchEvent(new CustomEvent('archubAuthChanged', { detail: { logged_in: true, user: currentUser } }));
                     updateAuthButtons('logout');
                     await loadCardsFromAPI();
                     renderProjectsCards();
@@ -1177,6 +1193,8 @@ document.addEventListener('DOMContentLoaded', function() {
                         userAuthenticated = true;
                         currentUser = result.user;
                         window.userAuthenticated = true;
+                        window.currentUser = currentUser;
+                        window.dispatchEvent(new CustomEvent('archubAuthChanged', { detail: { logged_in: true, user: currentUser } }));
                         updateAuthButtons('logout');
                         await loadCardsFromAPI();
                         renderProjectsCards();

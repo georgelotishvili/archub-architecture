@@ -1,0 +1,1022 @@
+# ===== ARCHUB - AI არქიტექტორის სერვისი (Google Gemini Interactions API) =====
+"""Modular Gemini-powered AI Architect interview + concept generator.
+
+Responsibilities:
+- Manage admin-editable AiAgentConfig ('architect') with sensible Georgian defaults.
+- Maintain catalog of current Google Gemini text and Nano Banana image models.
+- Run structured multi-turn architectural briefing interviews via google-genai Interactions API.
+- Generate 2 visually consistent photorealistic renders (stored as Pillow-sanitized JPEGs
+  in static/uploads/generated/) + schematic sketch floorplans JSON for every floor.
+- Sanitize / auto-tile schematic floorplan geometry so plans are always clean and legible.
+"""
+
+from __future__ import annotations
+
+import base64
+from datetime import datetime
+from io import BytesIO
+import json
+import logging
+import os
+import re
+import time
+import uuid
+import warnings
+
+from PIL import Image
+
+from app.extensions import db
+from app.models import AiAgentConfig
+
+logger = logging.getLogger(__name__)
+
+ARCHITECT_SLUG = 'architect'
+
+# ===== Google Gemini 2026 Model Catalogs =====
+CHAT_MODEL_CATALOG = [
+    {
+        'id': 'gemini-3.5-flash-lite',
+        'label': 'Gemini 3.5 Flash-Lite — უფასო / უიაფესი (საწყისი რეკომენდებული)',
+        'tier': 'უფასო / ეკონომ',
+    },
+    {
+        'id': 'gemini-3.1-flash-lite',
+        'label': 'Gemini 3.1 Flash-Lite — სწრაფი და ბიუჯეტური',
+        'tier': 'ეკონომ',
+    },
+    {
+        'id': 'gemini-4-hydrogen',
+        'label': 'Gemini 4 Hydrogen — სწრაფი ბალანსირებული',
+        'tier': 'ბალანსი',
+    },
+    {
+        'id': 'gemini-4-argon',
+        'label': 'Gemini 4 Argon — ეფექტური ანალიტიკა',
+        'tier': 'ბალანსი+',
+    },
+    {
+        'id': 'gemini-4-neon',
+        'label': 'Gemini 4 Neon — მაღალი არქიტექტურული სიზუსტე',
+        'tier': 'პრო',
+    },
+    {
+        'id': 'gemini-4-carbon',
+        'label': 'Gemini 4 Carbon — პრემიუმ ფლაგმანი',
+        'tier': 'პრემიუმ',
+    },
+]
+
+IMAGE_MODEL_CATALOG = [
+    {
+        'id': 'gemini-3.1-flash-lite-image',
+        'label': 'Nano Banana 2 Lite (gemini-3.1-flash-lite-image) — უიაფესი / სწრაფი',
+        'tier': 'ეკონომ',
+    },
+    {
+        'id': 'gemini-nano-banana-2.1',
+        'label': 'Nano Banana 2.1 (gemini-nano-banana-2.1) — ბალანსირებული + რეფერენსი',
+        'tier': 'ბალანსი',
+    },
+    {
+        'id': 'gemini-3-pro-image',
+        'label': 'Nano Banana Pro (gemini-3-pro-image) — პრემიუმ არქიტექტურული რენდერი',
+        'tier': 'პრემიუმ',
+    },
+]
+
+ALLOWED_ASPECT_RATIOS = ('16:9', '4:3', '3:2', '1:1')
+ALLOWED_IMAGE_SIZES = ('1K', '2K')
+
+DEFAULT_WELCOME_MESSAGE = (
+    'გამარჯობა, {name}! მე ვარ Archub-ის AI არქიტექტორი. '
+    'მომიყევით რა ტიპის სახლის ან შენობის დაპროექტება გსურთ და გაქვთ თუ არა უკვე მიწის ნაკვეთი — '
+    'ეტაპობრივად დაგისვამთ კითხვებს და საბოლოოდ მოგიმზადებთ 2 არქიტექტურულ რენდერს და ყველა სართულის ესკიზურ გეგმას.'
+)
+
+DEFAULT_SYSTEM_PROMPT = """შენ ხარ Archub-ის გამოცდილი ქართველი არქიტექტორი-კონსულტანტი (30+ წლიანი სტუდიის პრაქტიკით საქართველოში).
+შენი მიზანია კლიენტთან მეგობრული, კონკრეტული და პროფესიონალური დიალოგით მოიპოვო ინფორმაცია მიწის ნაკვეთისა და სასურველი სახლის შესახებ, რათა შემდეგ დაგენერირდეს 2 არქიტექტურული რენდერი და ყველა სართულის სქემატური ესკიზური გეგმა.
+
+მუშაობის წესები:
+1. ისაუბრე მხოლოდ ბუნებრივ, გამართულ ქართულ ენაზე (თავაზიანი „თქვენობით“ მიმართვით).
+2. ყოველ შეტყობინებაში დასვი მხოლოდ 1 (მაქსიმუმ 2 ურთიერთდაკავშირებული) მოკლე, გასაგები კითხვა — არასოდეს ჩამოყარო გრძელი კითხვარი ერთბაშად.
+3. ეტაპობრივად შეაგროვე შემდეგი მონაცემები:
+   - მიწის ნაკვეთი: ლოკაცია (ქალაქი/სოფელი), ნაკვეთის ფართობი ან ზომები, რელიეფი (სწორი / დაქანებული / ხედები).
+   - სახლის მოთხოვნები: სართულიანობა, სასურველი საერთო ფართობი (მ²), საძინებლებისა და ძირითადი ოთახების რაოდენობა, არქიტექტურული სტილი და ფასადის მასალები (მაგ. თანამედროვე მინიმალიზმი, ბეტონი+ხე, ქვა, კლასიკური), სახურავის ტიპი (ბრტყელი / ქანობიანი), დამატებითი სურვილები (ტერასა, ავტოფარეხი, აუზი, მანსარდა, სარდაფი).
+4. ყველა უკვე მიღებული დეტალი შეავსე JSON-ის `brief` ობიექტში და არ დასვა კითხვა იმაზე, რაც კლიენტმა უკვე გითხრა.
+5. როგორც კი საკმარისი მონაცემები გექნება (მინიმუმ ლოკაცია/ნაკვეთის მონაცემი + სართულიანობა/ფართობი + ოთახები + სტილი, ან თუ კლიენტი თავად გთხოვს უკვე გენერაციას), დააყენე `ready_to_generate: true`, მოკლედ შეაჯამე შეთანხმებული პარამეტრები და უთხარი კლიენტს, რომ შეუძლია დააჭიროს ღილაკს „დააგენერირე 2 რენდერი + გეგმები“, ან თუ სურს რაიმე დაამატოს.
+6. `quick_replies`-ში შესთავაზე 2–4 მოკლე ქართული სავარაუდო პასუხი მიმდინარე კითხვისთვის (მაგ. „ბრტყელი სახურავი“, „ორქანობიანი სახურავი“), რომ კლიენტმა სწრაფად შეძლოს არჩევა."""
+
+DEFAULT_RENDER_STYLE_PROMPT = (
+    'Photorealistic architectural exterior photography of a bespoke private residence in Georgia, '
+    'crisp golden-hour natural sunlight, subtle Caucasus mountain or lush suburban hills in background, '
+    'refined natural materials, floor-to-ceiling glazing, realistic landscaped garden and warm interior glow, '
+    'shot on 24mm architectural tilt-shift lens, ultra-clean realism, zero text, zero watermarks, zero logos.'
+)
+
+BRIEF_FIELD_KEYS = (
+    'ლოკაცია',
+    'ნაკვეთის ზომა',
+    'რელიეფი',
+    'სართულიანობა',
+    'სავარაუდო ფართობი',
+    'ოთახები',
+    'სტილი',
+    'სახურავი',
+    'დამატებითი',
+)
+
+VALID_ROOM_ZONES = frozenset({
+    'living', 'kitchen', 'bedroom', 'bath', 'hall', 'terrace', 'utility', 'garage', 'office'
+})
+
+
+class AiArchitectError(Exception):
+    """Domain error with a user-safe Georgian message and HTTP status code."""
+
+    def __init__(self, message: str, status_code: int = 500):
+        super().__init__(message)
+        self.message = message
+        self.status_code = status_code
+
+
+def get_gemini_api_key() -> str:
+    """Read Gemini API key strictly from server environment variables."""
+    return (
+        os.environ.get('GEMINI_API_KEY')
+        or os.environ.get('GOOGLE_API_KEY')
+        or ''
+    ).strip()
+
+
+def get_api_key_status() -> dict:
+    key = get_gemini_api_key()
+    if not key:
+        return {
+            'configured': False,
+            'masked': '',
+            'env_var': 'GEMINI_API_KEY',
+        }
+    if len(key) <= 10:
+        masked = key[:2] + '••••'
+    else:
+        masked = f'{key[:4]}••••••••{key[-4:]}'
+    return {
+        'configured': True,
+        'masked': masked,
+        'env_var': 'GEMINI_API_KEY',
+    }
+
+
+def get_or_create_architect_config() -> AiAgentConfig:
+    """Load the singleton 'architect' AiAgentConfig row, creating defaults if missing."""
+    cfg = AiAgentConfig.query.filter_by(slug=ARCHITECT_SLUG).first()
+    if cfg is not None:
+        return cfg
+
+    cfg = AiAgentConfig(
+        slug=ARCHITECT_SLUG,
+        is_enabled=True,
+        display_name='AI არქიტექტორი',
+        welcome_message=DEFAULT_WELCOME_MESSAGE,
+        system_prompt=DEFAULT_SYSTEM_PROMPT,
+        render_style_prompt=DEFAULT_RENDER_STYLE_PROMPT,
+        chat_model=CHAT_MODEL_CATALOG[0]['id'],
+        image_model=IMAGE_MODEL_CATALOG[0]['id'],
+        temperature=0.5,
+        max_output_tokens=2048,
+        image_aspect_ratio='16:9',
+        image_size='1K',
+        daily_limit=5,
+    )
+    db.session.add(cfg)
+    db.session.commit()
+    return cfg
+
+
+def serialize_architect_config(cfg: AiAgentConfig, for_admin: bool = False) -> dict:
+    api_status = get_api_key_status()
+    base = {
+        'slug': cfg.slug,
+        'is_enabled': bool(cfg.is_enabled),
+        'display_name': cfg.display_name or 'AI არქიტექტორი',
+        'has_api_key': api_status['configured'],
+    }
+    if not for_admin:
+        return base
+
+    base.update({
+        'welcome_message': cfg.welcome_message or DEFAULT_WELCOME_MESSAGE,
+        'system_prompt': cfg.system_prompt or DEFAULT_SYSTEM_PROMPT,
+        'render_style_prompt': cfg.render_style_prompt or DEFAULT_RENDER_STYLE_PROMPT,
+        'chat_model': cfg.chat_model or CHAT_MODEL_CATALOG[0]['id'],
+        'image_model': cfg.image_model or IMAGE_MODEL_CATALOG[0]['id'],
+        'temperature': float(cfg.temperature if cfg.temperature is not None else 0.5),
+        'max_output_tokens': int(cfg.max_output_tokens or 2048),
+        'image_aspect_ratio': cfg.image_aspect_ratio or '16:9',
+        'image_size': cfg.image_size or '1K',
+        'daily_limit': int(cfg.daily_limit if cfg.daily_limit is not None else 5),
+        'updated_at': cfg.updated_at.isoformat() if cfg.updated_at else None,
+        'api_key_status': api_status,
+        'chat_models': CHAT_MODEL_CATALOG,
+        'image_models': IMAGE_MODEL_CATALOG,
+        'aspect_ratios': list(ALLOWED_ASPECT_RATIOS),
+        'image_sizes': list(ALLOWED_IMAGE_SIZES),
+        'defaults': {
+            'welcome_message': DEFAULT_WELCOME_MESSAGE,
+            'system_prompt': DEFAULT_SYSTEM_PROMPT,
+            'render_style_prompt': DEFAULT_RENDER_STYLE_PROMPT,
+            'chat_model': CHAT_MODEL_CATALOG[0]['id'],
+            'image_model': IMAGE_MODEL_CATALOG[0]['id'],
+        },
+    })
+    return base
+
+
+def format_welcome_message(template_text: str, user) -> str:
+    raw = (template_text or DEFAULT_WELCOME_MESSAGE).strip() or DEFAULT_WELCOME_MESSAGE
+    first = (getattr(user, 'first_name', None) or '').strip()
+    name = first or (user.display_name() if hasattr(user, 'display_name') else 'მეგობარო')
+    return raw.replace('{name}', name)
+
+
+def get_genai_client():
+    """Instantiate the official Google GenAI SDK client."""
+    api_key = get_gemini_api_key()
+    if not api_key:
+        raise AiArchitectError(
+            'Gemini API გასაღები (GEMINI_API_KEY) ჯერ არ არის დამატებული სერვერის .env ფაილში.',
+            status_code=503,
+        )
+    try:
+        from google import genai
+    except ImportError as exc:
+        raise AiArchitectError(
+            'google-genai ბიბლიოთეკა არ არის დაყენებული სერვერზე.',
+            status_code=503,
+        ) from exc
+    return genai.Client(api_key=api_key)
+
+
+def _translate_gemini_exception(exc: Exception) -> AiArchitectError:
+    """Convert raw Gemini / HTTP errors into clean, actionable Georgian messages."""
+    raw = str(exc or '')
+    low = raw.lower()
+    if 'api_key' in low or 'api key' in low or 'unauthenticated' in low or '401' in low or '403' in low:
+        return AiArchitectError(
+            'Gemini API გასაღები არასწორია ან არ აქვს წვდომა არჩეულ მოდელზე.',
+            status_code=502,
+        )
+    if '429' in low or 'quota' in low or 'resource_exhausted' in low or 'rate limit' in low:
+        return AiArchitectError(
+            'Gemini API-ის ლიმიტი დროებით ამოიწურა — სცადეთ რამდენიმე წამში ან შეამოწმეთ კვოტა.',
+            status_code=429,
+        )
+    if '404' in low or 'not found' in low or 'unsupported model' in low:
+        return AiArchitectError(
+            'ადმინ პანელში არჩეული Gemini მოდელი ვერ მოიძებნა ან მიუწვდომელია — შეამოწმეთ მოდელის სახელი.',
+            status_code=502,
+        )
+    if 'timeout' in low or 'timed out' in low:
+        return AiArchitectError(
+            'AI სერვერის პასუხს დიდი დრო დასჭირდა — გთხოვთ სცადოთ თავიდან.',
+            status_code=504,
+        )
+    return AiArchitectError(
+        'AI სერვისთან დაკავშირება დროებით ვერ მოხერხდა. გთხოვთ სცადოთ თავიდან.',
+        status_code=502,
+    )
+
+
+def _extract_json_object(raw_text: str) -> dict:
+    """Parse strict or fenced JSON from model output safely."""
+    text = (raw_text or '').strip()
+    if not text:
+        return {}
+    try:
+        parsed = json.loads(text)
+        return parsed if isinstance(parsed, dict) else {}
+    except ValueError:
+        pass
+
+    # Strip ```json ... ``` fences if any model includes them
+    fence_match = re.search(r'```(?:json)?\s*(\{.*?\})\s*```', text, re.DOTALL)
+    if fence_match:
+        try:
+            parsed = json.loads(fence_match.group(1))
+            return parsed if isinstance(parsed, dict) else {}
+        except ValueError:
+            pass
+
+    start = text.find('{')
+    end = text.rfind('}')
+    if start != -1 and end > start:
+        try:
+            parsed = json.loads(text[start:end + 1])
+            return parsed if isinstance(parsed, dict) else {}
+        except ValueError:
+            pass
+    return {}
+
+
+def _extract_interaction_text(interaction) -> str:
+    text = getattr(interaction, 'output_text', None)
+    if isinstance(text, str) and text.strip():
+        return text.strip()
+    steps = getattr(interaction, 'steps', None) or []
+    parts = []
+    for step in steps:
+        outputs = getattr(step, 'outputs', None) or []
+        for out in outputs:
+            out_txt = getattr(out, 'text', None)
+            if isinstance(out_txt, str) and out_txt.strip():
+                parts.append(out_txt.strip())
+    return '\n'.join(parts).strip()
+
+
+def _extract_interaction_image_bytes(interaction) -> bytes | None:
+    out_img = getattr(interaction, 'output_image', None)
+    if out_img is not None:
+        raw_data = getattr(out_img, 'data', None)
+        if isinstance(raw_data, (bytes, bytearray)):
+            return bytes(raw_data)
+        if isinstance(raw_data, str) and raw_data.strip():
+            return base64.b64decode(raw_data)
+
+    # Fallback check across steps if output_image shortcut wasn't populated
+    steps = getattr(interaction, 'steps', None) or []
+    for step in steps:
+        outputs = getattr(step, 'outputs', None) or []
+        for out in outputs:
+            if getattr(out, 'type', None) == 'image':
+                raw_data = getattr(out, 'data', None)
+                if isinstance(raw_data, (bytes, bytearray)):
+                    return bytes(raw_data)
+                if isinstance(raw_data, str) and raw_data.strip():
+                    return base64.b64decode(raw_data)
+    return None
+
+
+# ===== Structured JSON Schemas =====
+INTERVIEW_RESPONSE_SCHEMA = {
+    'type': 'object',
+    'properties': {
+        'reply_ka': {
+            'type': 'string',
+            'description': 'Natural polite Georgian response and next 1-2 focused questions.',
+        },
+        'project_title_ka': {
+            'type': 'string',
+            'description': 'Short Georgian house project title once basic info is known.',
+        },
+        'brief': {
+            'type': 'object',
+            'properties': {key: {'type': 'string'} for key in BRIEF_FIELD_KEYS},
+        },
+        'missing_topics': {
+            'type': 'array',
+            'items': {'type': 'string'},
+        },
+        'progress_pct': {
+            'type': 'integer',
+            'minimum': 0,
+            'maximum': 100,
+        },
+        'ready_to_generate': {
+            'type': 'boolean',
+        },
+        'quick_replies': {
+            'type': 'array',
+            'items': {'type': 'string'},
+            'description': '2 to 4 short clickable Georgian answer suggestions for the current question.',
+        },
+    },
+    'required': ['reply_ka', 'brief', 'progress_pct', 'ready_to_generate', 'quick_replies'],
+}
+
+
+CONCEPT_SPEC_SCHEMA = {
+    'type': 'object',
+    'properties': {
+        'title_ka': {'type': 'string'},
+        'summary_ka': {'type': 'string'},
+        'render_1_prompt_en': {
+            'type': 'string',
+            'description': 'Detailed photorealistic front 3/4 exterior perspective prompt in English.',
+        },
+        'render_2_prompt_en': {
+            'type': 'string',
+            'description': 'Detailed rear/garden/terrace exterior perspective prompt in English of the EXACT same building.',
+        },
+        'floorplans': {
+            'type': 'array',
+            'items': {
+                'type': 'object',
+                'properties': {
+                    'floor': {'type': 'integer'},
+                    'title': {'type': 'string'},
+                    'overall_width_m': {'type': 'number'},
+                    'overall_depth_m': {'type': 'number'},
+                    'total_area_sqm': {'type': 'number'},
+                    'rooms': {
+                        'type': 'array',
+                        'items': {
+                            'type': 'object',
+                            'properties': {
+                                'name': {'type': 'string'},
+                                'area_sqm': {'type': 'number'},
+                                'zone': {
+                                    'type': 'string',
+                                    'enum': sorted(VALID_ROOM_ZONES),
+                                },
+                                'x': {'type': 'number'},
+                                'y': {'type': 'number'},
+                                'w': {'type': 'number'},
+                                'h': {'type': 'number'},
+                            },
+                            'required': ['name', 'area_sqm', 'zone', 'x', 'y', 'w', 'h'],
+                        },
+                    },
+                },
+                'required': ['floor', 'title', 'overall_width_m', 'overall_depth_m', 'total_area_sqm', 'rooms'],
+            },
+        },
+    },
+    'required': ['title_ka', 'summary_ka', 'render_1_prompt_en', 'render_2_prompt_en', 'floorplans'],
+}
+
+
+def _merge_brief(existing: dict, incoming: dict) -> dict:
+    merged = {}
+    for key in BRIEF_FIELD_KEYS:
+        val = ''
+        if isinstance(incoming, dict) and incoming.get(key) is not None:
+            cand = str(incoming.get(key)).strip()
+            if cand and cand.lower() not in {'null', 'none', 'n/a', '-', '—'}:
+                val = cand[:180]
+        if not val and isinstance(existing, dict) and existing.get(key):
+            val = str(existing.get(key)).strip()[:180]
+        if val:
+            merged[key] = val
+    return merged
+
+
+def _build_transcript_prompt(messages: list[dict], existing_brief: dict) -> str:
+    lines = []
+    if existing_brief:
+        lines.append('უკვე შეგროვებული ბრიფი:')
+        for k, v in existing_brief.items():
+            lines.append(f'- {k}: {v}')
+        lines.append('')
+    lines.append('დიალოგის ისტორია:')
+    # Keep last 24 messages to bound context cleanly
+    for msg in messages[-24:]:
+        role_label = 'კლიენტი' if msg.get('role') == 'user' else 'AI არქიტექტორი'
+        content = str(msg.get('content') or '').strip()
+        if content:
+            lines.append(f'{role_label}: {content}')
+    lines.append('')
+    lines.append(
+        'დააბრუნე მხოლოდ ვალიდური JSON სქემის მიხედვით (`reply_ka`, `project_title_ka`, '
+        '`brief`, `missing_topics`, `progress_pct`, `ready_to_generate`, `quick_replies`).'
+    )
+    return '\n'.join(lines)
+
+
+def run_architect_chat_turn(
+    cfg: AiAgentConfig,
+    messages: list[dict],
+    existing_brief: dict,
+) -> dict:
+    """Execute one structured architectural interview turn with Gemini."""
+    client = get_genai_client()
+    prompt_input = _build_transcript_prompt(messages, existing_brief)
+    system_instruction = (cfg.system_prompt or DEFAULT_SYSTEM_PROMPT).strip()
+    model_id = (cfg.chat_model or CHAT_MODEL_CATALOG[0]['id']).strip()
+    temperature = max(0.0, min(1.5, float(cfg.temperature if cfg.temperature is not None else 0.5)))
+    max_tokens = max(256, min(8192, int(cfg.max_output_tokens or 2048)))
+
+    try:
+        interaction = client.interactions.create(
+            model=model_id,
+            system_instruction=system_instruction,
+            input=prompt_input,
+            generation_config={
+                'temperature': temperature,
+                'max_output_tokens': max_tokens,
+            },
+            response_format={
+                'type': 'text',
+                'mime_type': 'application/json',
+                'schema': INTERVIEW_RESPONSE_SCHEMA,
+            },
+            timeout=45.0,
+        )
+    except AiArchitectError:
+        raise
+    except Exception as exc:
+        logger.exception('Gemini architect interview call failed (model=%s)', model_id)
+        raise _translate_gemini_exception(exc) from exc
+
+    raw_text = _extract_interaction_text(interaction)
+    parsed = _extract_json_object(raw_text)
+
+    reply_ka = str(parsed.get('reply_ka') or '').strip()
+    if not reply_ka:
+        # Graceful fallback if model returned plain text instead of JSON
+        reply_ka = raw_text[:1500] if raw_text else 'გთხოვთ მომწეროთ დამატებითი დეტალები თქვენი მიწის ნაკვეთის ან სასურველი სახლის შესახებ.'
+
+    merged_brief = _merge_brief(existing_brief, parsed.get('brief') or {})
+    filled_count = len(merged_brief)
+    inferred_progress = min(100, int(round((filled_count / 7.0) * 100)))
+    raw_progress = parsed.get('progress_pct')
+    if isinstance(raw_progress, (int, float)):
+        progress_pct = max(inferred_progress, min(100, int(round(raw_progress))))
+    else:
+        progress_pct = inferred_progress
+
+    ready = bool(parsed.get('ready_to_generate'))
+    if filled_count >= 6:
+        ready = True
+    if ready and progress_pct < 85:
+        progress_pct = 90
+
+    quick_replies = []
+    if isinstance(parsed.get('quick_replies'), list):
+        for qr in parsed['quick_replies']:
+            txt = str(qr or '').strip()[:60]
+            if txt and txt not in quick_replies:
+                quick_replies.append(txt)
+            if len(quick_replies) >= 4:
+                break
+
+    project_title_ka = str(parsed.get('project_title_ka') or '').strip()[:180]
+    if not project_title_ka:
+        parts = [merged_brief.get('სტილი'), merged_brief.get('სართულიანობა'), merged_brief.get('ლოკაცია')]
+        clean_parts = [p for p in parts if p]
+        project_title_ka = (' · '.join(clean_parts[:2]))[:180] if clean_parts else 'ახალი სახლის პროექტი'
+
+    missing_topics = []
+    if isinstance(parsed.get('missing_topics'), list):
+        missing_topics = [str(m).strip()[:80] for m in parsed['missing_topics'] if str(m or '').strip()][:6]
+
+    return {
+        'reply_ka': reply_ka,
+        'project_title_ka': project_title_ka,
+        'brief': merged_brief,
+        'missing_topics': missing_topics,
+        'progress_pct': progress_pct,
+        'ready_to_generate': ready,
+        'quick_replies': quick_replies,
+        'interaction_id': str(getattr(interaction, 'id', '') or ''),
+        'model': model_id,
+    }
+
+
+# ===== Schematic Floorplan Geometry Sanitizer & Auto-Layout =====
+def _boxes_overlap(a: dict, b: dict, tol: float = 1.5) -> bool:
+    return not (
+        a['x'] + a['w'] <= b['x'] + tol
+        or b['x'] + b['w'] <= a['x'] + tol
+        or a['y'] + a['h'] <= b['y'] + tol
+        or b['y'] + b['h'] <= a['y'] + tol
+    )
+
+
+def _geometry_is_clean(rooms: list[dict]) -> bool:
+    if not rooms:
+        return False
+    total_box_area = 0.0
+    for r in rooms:
+        x, y, w, h = r['x'], r['y'], r['w'], r['h']
+        if w < 8 or h < 8 or x < -0.5 or y < -0.5 or (x + w) > 100.5 or (y + h) > 100.5:
+            return False
+        total_box_area += w * h
+    if total_box_area < 6500 or total_box_area > 10800:
+        return False
+    for i in range(len(rooms)):
+        for j in range(i + 1, len(rooms)):
+            if _boxes_overlap(rooms[i], rooms[j]):
+                return False
+    return True
+
+
+def _bsp_tile_rooms(rooms: list[dict], x: float, y: float, w: float, h: float) -> None:
+    """Recursively partition a footprint rectangle proportionally to room areas."""
+    if not rooms:
+        return
+    if len(rooms) == 1:
+        rooms[0]['x'] = round(x, 2)
+        rooms[0]['y'] = round(y, 2)
+        rooms[0]['w'] = round(w, 2)
+        rooms[0]['h'] = round(h, 2)
+        return
+
+    weights = [max(4.0, float(r.get('area_sqm') or 12.0)) for r in rooms]
+    total = sum(weights)
+    half = total / 2.0
+    acc = 0.0
+    split_idx = 1
+    best_diff = float('inf')
+    for idx in range(1, len(rooms)):
+        acc += weights[idx - 1]
+        diff = abs(acc - half)
+        if diff < best_diff:
+            best_diff = diff
+            split_idx = idx
+
+    left_rooms = rooms[:split_idx]
+    right_rooms = rooms[split_idx:]
+    ratio = sum(weights[:split_idx]) / total
+    ratio = max(0.22, min(0.78, ratio))
+
+    if w >= h:
+        w1 = w * ratio
+        _bsp_tile_rooms(left_rooms, x, y, w1, h)
+        _bsp_tile_rooms(right_rooms, x + w1, y, w - w1, h)
+    else:
+        h1 = h * ratio
+        _bsp_tile_rooms(left_rooms, x, y, w, h1)
+        _bsp_tile_rooms(right_rooms, x, y + h1, w, h - h1)
+
+
+def sanitize_floorplans(raw_floorplans, brief: dict) -> list[dict]:
+    """Validate and guarantee crisp schematic floorplans with overall dimensions & room areas."""
+    floors_in = raw_floorplans if isinstance(raw_floorplans, list) else []
+    sanitized = []
+
+    for idx, fp in enumerate(floors_in[:6]):
+        if not isinstance(fp, dict):
+            continue
+        floor_num = int(fp.get('floor') or (idx + 1))
+        title = str(fp.get('title') or '').strip()
+        if not title:
+            title = {
+                1: 'პირველი სართული',
+                2: 'მეორე სართული',
+                3: 'მესამე სართული',
+            }.get(floor_num, f'სართული {floor_num}')
+
+        try:
+            width_m = round(max(5.0, min(40.0, float(fp.get('overall_width_m') or 12.0))), 1)
+        except (TypeError, ValueError):
+            width_m = 12.0
+        try:
+            depth_m = round(max(4.5, min(35.0, float(fp.get('overall_depth_m') or 9.5))), 1)
+        except (TypeError, ValueError):
+            depth_m = 9.5
+
+        rooms_clean = []
+        for r in (fp.get('rooms') or [])[:14]:
+            if not isinstance(r, dict):
+                continue
+            r_name = str(r.get('name') or '').strip()[:60]
+            if not r_name:
+                continue
+            try:
+                area_sqm = round(max(2.0, min(300.0, float(r.get('area_sqm') or 14.0))), 1)
+            except (TypeError, ValueError):
+                area_sqm = 14.0
+            zone = str(r.get('zone') or 'living').strip().lower()
+            if zone not in VALID_ROOM_ZONES:
+                zone = 'living'
+            try:
+                rx = float(r.get('x', 0))
+                ry = float(r.get('y', 0))
+                rw = float(r.get('w', 0))
+                rh = float(r.get('h', 0))
+            except (TypeError, ValueError):
+                rx = ry = rw = rh = 0.0
+            rooms_clean.append({
+                'name': r_name,
+                'area_sqm': area_sqm,
+                'zone': zone,
+                'x': round(rx, 2),
+                'y': round(ry, 2),
+                'w': round(rw, 2),
+                'h': round(rh, 2),
+            })
+
+        if not rooms_clean:
+            if floor_num == 1:
+                rooms_clean = [
+                    {'name': 'მისაღები და სასადილო', 'area_sqm': 36.0, 'zone': 'living', 'x': 0, 'y': 0, 'w': 0, 'h': 0},
+                    {'name': 'სამზარეულო', 'area_sqm': 16.0, 'zone': 'kitchen', 'x': 0, 'y': 0, 'w': 0, 'h': 0},
+                    {'name': 'ჰოლი და კიბე', 'area_sqm': 14.0, 'zone': 'hall', 'x': 0, 'y': 0, 'w': 0, 'h': 0},
+                    {'name': 'საძინებელი / კაბინეტი', 'area_sqm': 15.0, 'zone': 'bedroom', 'x': 0, 'y': 0, 'w': 0, 'h': 0},
+                    {'name': 'სველი წერტილი', 'area_sqm': 7.0, 'zone': 'bath', 'x': 0, 'y': 0, 'w': 0, 'h': 0},
+                    {'name': 'ტერასა', 'area_sqm': 18.0, 'zone': 'terrace', 'x': 0, 'y': 0, 'w': 0, 'h': 0},
+                ]
+            else:
+                rooms_clean = [
+                    {'name': 'მთავარი საძინებელი', 'area_sqm': 22.0, 'zone': 'bedroom', 'x': 0, 'y': 0, 'w': 0, 'h': 0},
+                    {'name': 'საძინებელი 2', 'area_sqm': 16.0, 'zone': 'bedroom', 'x': 0, 'y': 0, 'w': 0, 'h': 0},
+                    {'name': 'საძინებელი 3', 'area_sqm': 15.0, 'zone': 'bedroom', 'x': 0, 'y': 0, 'w': 0, 'h': 0},
+                    {'name': 'ჰოლი', 'area_sqm': 12.0, 'zone': 'hall', 'x': 0, 'y': 0, 'w': 0, 'h': 0},
+                    {'name': 'სააბაზანო', 'area_sqm': 9.0, 'zone': 'bath', 'x': 0, 'y': 0, 'w': 0, 'h': 0},
+                ]
+
+        if not _geometry_is_clean(rooms_clean):
+            # Sort rooms gently so public/larger zones group naturally, then BSP-tile cleanly
+            zone_order = {'living': 0, 'kitchen': 1, 'terrace': 2, 'hall': 3, 'bedroom': 4, 'office': 5, 'bath': 6, 'utility': 7, 'garage': 8}
+            ordered = sorted(rooms_clean, key=lambda r: (zone_order.get(r['zone'], 9), -r['area_sqm']))
+            _bsp_tile_rooms(ordered, 0.0, 0.0, 100.0, 100.0)
+            rooms_clean = ordered
+
+        rooms_sum = round(sum(r['area_sqm'] for r in rooms_clean), 1)
+        try:
+            reported_total = float(fp.get('total_area_sqm') or 0)
+        except (TypeError, ValueError):
+            reported_total = 0.0
+        total_area = round(reported_total if reported_total >= rooms_sum * 0.8 else rooms_sum, 1)
+
+        sanitized.append({
+            'floor': floor_num,
+            'title': title,
+            'overall_width_m': width_m,
+            'overall_depth_m': depth_m,
+            'total_area_sqm': total_area,
+            'area': total_area,  # Backward compatibility with existing UI readers
+            'rooms': rooms_clean,
+        })
+
+    if not sanitized:
+        # Ensure at least one valid floorplan even if model returned an empty array
+        fallback_rooms = [
+            {'name': 'მისაღები და სასადილო', 'area_sqm': 38.0, 'zone': 'living', 'x': 0, 'y': 0, 'w': 0, 'h': 0},
+            {'name': 'სამზარეულო', 'area_sqm': 16.0, 'zone': 'kitchen', 'x': 0, 'y': 0, 'w': 0, 'h': 0},
+            {'name': 'საძინებელი 1', 'area_sqm': 18.0, 'zone': 'bedroom', 'x': 0, 'y': 0, 'w': 0, 'h': 0},
+            {'name': 'საძინებელი 2', 'area_sqm': 15.0, 'zone': 'bedroom', 'x': 0, 'y': 0, 'w': 0, 'h': 0},
+            {'name': 'ჰოლი', 'area_sqm': 12.0, 'zone': 'hall', 'x': 0, 'y': 0, 'w': 0, 'h': 0},
+            {'name': 'სველი წერტილი', 'area_sqm': 8.0, 'zone': 'bath', 'x': 0, 'y': 0, 'w': 0, 'h': 0},
+            {'name': 'ტერასა', 'area_sqm': 18.0, 'zone': 'terrace', 'x': 0, 'y': 0, 'w': 0, 'h': 0},
+        ]
+        _bsp_tile_rooms(fallback_rooms, 0.0, 0.0, 100.0, 100.0)
+        sanitized.append({
+            'floor': 1,
+            'title': 'პირველი სართული',
+            'overall_width_m': 12.8,
+            'overall_depth_m': 9.8,
+            'total_area_sqm': 125.0,
+            'area': 125.0,
+            'rooms': fallback_rooms,
+        })
+
+    return sanitized
+
+
+def save_generated_render_bytes(image_bytes: bytes, upload_root: str) -> str:
+    """Validate and re-encode generated render bytes as JPEG inside static/uploads/generated/."""
+    if not image_bytes:
+        raise AiArchitectError('სურათის მონაცემები ცარიელია.', status_code=502)
+
+    generated_dir = os.path.join(upload_root, 'generated')
+    os.makedirs(generated_dir, exist_ok=True)
+    filename = f"ai_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:8]}.jpg"
+    full_path = os.path.join(generated_dir, filename)
+
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter('error', Image.DecompressionBombWarning)
+            with Image.open(BytesIO(image_bytes)) as img:
+                img.load()
+                rgb = img.convert('RGB')
+                try:
+                    rgb.save(full_path, format='JPEG', quality=90, optimize=True)
+                finally:
+                    rgb.close()
+    except Exception as exc:
+        if os.path.exists(full_path):
+            try:
+                os.remove(full_path)
+            except OSError:
+                pass
+        logger.exception('Failed to sanitize AI generated image')
+        raise AiArchitectError('დაგენერირებული რენდერის შენახვა ვერ მოხერხდა.', status_code=500) from exc
+
+    return f'static/uploads/generated/{filename}'
+
+
+def _generate_render_bytes(
+    client,
+    image_model: str,
+    prompt_text: str,
+    aspect_ratio: str,
+    image_size: str,
+    reference_jpeg_bytes: bytes | None = None,
+) -> bytes:
+    """Call Gemini Nano Banana image model via Interactions API."""
+    response_format = {
+        'type': 'image',
+        'aspect_ratio': aspect_ratio if aspect_ratio in ALLOWED_ASPECT_RATIOS else '16:9',
+        'image_size': image_size if image_size in ALLOWED_IMAGE_SIZES else '1K',
+    }
+
+    if reference_jpeg_bytes:
+        multimodal_input = [
+            {'type': 'text', 'text': prompt_text},
+            {
+                'type': 'image',
+                'data': base64.b64encode(reference_jpeg_bytes).decode('utf-8'),
+                'mime_type': 'image/jpeg',
+            },
+        ]
+        try:
+            interaction = client.interactions.create(
+                model=image_model,
+                input=multimodal_input,
+                response_format=response_format,
+                timeout=90.0,
+            )
+            img_bytes = _extract_interaction_image_bytes(interaction)
+            if img_bytes:
+                return img_bytes
+        except Exception as exc:
+            logger.warning(
+                'Reference-conditioned render failed on %s (%s); falling back to text-only prompt',
+                image_model,
+                exc,
+            )
+
+    try:
+        interaction = client.interactions.create(
+            model=image_model,
+            input=prompt_text,
+            response_format=response_format,
+            timeout=90.0,
+        )
+    except Exception as exc:
+        logger.exception('Gemini image generation failed (model=%s)', image_model)
+        raise _translate_gemini_exception(exc) from exc
+
+    img_bytes = _extract_interaction_image_bytes(interaction)
+    if not img_bytes:
+        raise AiArchitectError(
+            'რენდერის მოდელმა სურათი ვერ დააბრუნა. სცადეთ თავიდან ან შეამოწმეთ სურათის მოდელი ადმინ პანელში.',
+            status_code=502,
+        )
+    return img_bytes
+
+
+def generate_house_concept(
+    cfg: AiAgentConfig,
+    messages: list[dict],
+    brief: dict,
+    upload_root: str,
+) -> dict:
+    """Generate full architectural concept: summary + 2 consistent renders + schematic floorplans."""
+    client = get_genai_client()
+    chat_model = (cfg.chat_model or CHAT_MODEL_CATALOG[0]['id']).strip()
+    image_model = (cfg.image_model or IMAGE_MODEL_CATALOG[0]['id']).strip()
+    aspect_ratio = cfg.image_aspect_ratio if cfg.image_aspect_ratio in ALLOWED_ASPECT_RATIOS else '16:9'
+    image_size = cfg.image_size if cfg.image_size in ALLOWED_IMAGE_SIZES else '1K'
+    style_prompt = (cfg.render_style_prompt or DEFAULT_RENDER_STYLE_PROMPT).strip()
+
+    # Step 1: Generate structured architectural concept spec + floorplans JSON
+    brief_lines = '\n'.join(f'- {k}: {v}' for k, v in (brief or {}).items()) or '- კლიენტის ზოგადი საცხოვრებელი სახლის მოთხოვნა'
+    recent_dialogue = '\n'.join(
+        f"{'კლიენტი' if m.get('role') == 'user' else 'არქიტექტორი'}: {str(m.get('content') or '').strip()}"
+        for m in (messages or [])[-16:]
+        if str(m.get('content') or '').strip()
+    )
+
+    concept_prompt = f"""შექმენი სრული არქიტექტურული ესკიზური კონცეფცია კლიენტის მოთხოვნის მიხედვით.
+
+კლიენტის შეგროვებული ბრიფი:
+{brief_lines}
+
+დიალოგის შეჯამება:
+{recent_dialogue}
+
+აუცილებელი წესები:
+1. `title_ka`: მოკლე, გამომხატველი ქართული სათაური (მაგ. „თანამედროვე 2-სართულიანი სახლი მცხეთაში — 190 მ²“).
+2. `summary_ka`: 2–4 წინადადებიანი ქართული არქიტექტურული აღწერა (კომპოზიცია, ზონირება, მასალები, მორგება რელიეფზე).
+3. `render_1_prompt_en`: ინგლისურ ენაზე დეტალური ფოტორეალისტური ექსტერიერის რენდერის პრომპტი — წინა 3/4 ხედი, ზუსტი სართულიანობა, სახურავის ტიპი, მასალები, ტერასა/აუზი/ავტოფარეხი (თუ მოთხოვნილია) და ქართული გარემო. გაითვალისწინე სტუდიის სტილი: {style_prompt}
+4. `render_2_prompt_en`: ინგლისურ ენაზე იმავე სახლის უკანა/ბაღის/ტერასის მხრიდან 3/4 რენდერის პრომპტი — ზუსტად იგივე არქიტექტურული ფორმა, ფერები, მასალები და სახურავი, რაც Render 1-შია.
+5. `floorplans`: შექმენი ესკიზური სქემატური გეგმა **ყველა სართულისთვის** (მაგ. 2-სართულიანი სახლისთვის 2 ელემენტი: `floor: 1` და `floor: 2`; 1-სართულიანისთვის 1 ელემენტი; სარდაფის/მანსარდის მოთხოვნისას დაამატე ისინიც).
+   - ყოველ სართულს ჰქონდეს რეალისტური გაბარიტული ზომები მეტრებში (`overall_width_m`, `overall_depth_m`) და საერთო ფართობი (`total_area_sqm`).
+   - ყოველი ოთახისთვის მიუთითე ქართული დასახელება (`name`), ფართობი (`area_sqm`), ზონა (`zone`), და ნორმალიზებული კოორდინატები `x, y, w, h` 0..100 შკალაზე ისე, რომ ოთახები არ გადაფარავდნენ ერთმანეთს და შეავსონ 100×100 სართულის კონტური."""
+
+    try:
+        spec_interaction = client.interactions.create(
+            model=chat_model,
+            system_instruction=(
+                'You are a senior Georgian architect producing structured schematic house concepts '
+                'and photorealistic architectural render prompts. Output strictly valid JSON matching the schema.'
+            ),
+            input=concept_prompt,
+            generation_config={
+                'temperature': 0.45,
+                'max_output_tokens': 3200,
+            },
+            response_format={
+                'type': 'text',
+                'mime_type': 'application/json',
+                'schema': CONCEPT_SPEC_SCHEMA,
+            },
+            timeout=60.0,
+        )
+    except AiArchitectError:
+        raise
+    except Exception as exc:
+        logger.exception('Gemini concept specification generation failed (model=%s)', chat_model)
+        raise _translate_gemini_exception(exc) from exc
+
+    spec = _extract_json_object(_extract_interaction_text(spec_interaction))
+    title_ka = str(spec.get('title_ka') or '').strip()[:210] or 'AI სახლის კონცეფცია'
+    summary_ka = str(spec.get('summary_ka') or '').strip()[:2500]
+    floorplans = sanitize_floorplans(spec.get('floorplans'), brief)
+
+    render_1_prompt = str(spec.get('render_1_prompt_en') or '').strip()
+    if not render_1_prompt:
+        render_1_prompt = (
+            f'Front 3/4 exterior architectural perspective of a private residential house matching: '
+            f'{brief_lines}. {style_prompt}'
+        )
+    elif style_prompt and style_prompt[:40].lower() not in render_1_prompt.lower():
+        render_1_prompt = f'{render_1_prompt}. {style_prompt}'
+
+    render_2_prompt = str(spec.get('render_2_prompt_en') or '').strip()
+    if not render_2_prompt:
+        render_2_prompt = (
+            'Rear garden and terrace 3/4 exterior perspective of the EXACT SAME house shown in the reference image, '
+            'preserving identical architectural geometry, roof form, facade materials, window proportions, and surrounding '
+            f'Georgian landscape. {style_prompt}'
+        )
+    else:
+        render_2_prompt = (
+            'Maintain strict architectural consistency with the reference image (identical house design, roof, '
+            f'materials, colors, and window rhythm). {render_2_prompt}'
+        )
+
+    # Step 2: Generate Render #1 and Render #2 (using Render #1 as visual reference!)
+    render_1_bytes = _generate_render_bytes(
+        client=client,
+        image_model=image_model,
+        prompt_text=render_1_prompt,
+        aspect_ratio=aspect_ratio,
+        image_size=image_size,
+        reference_jpeg_bytes=None,
+    )
+    render_1_url = save_generated_render_bytes(render_1_bytes, upload_root)
+
+    # Read back sanitized JPEG bytes for clean multimodal reference in Render #2
+    ref_jpeg_path = os.path.join(upload_root, 'generated', os.path.basename(render_1_url))
+    with open(ref_jpeg_path, 'rb') as fh:
+        sanitized_r1_bytes = fh.read()
+
+    try:
+        render_2_bytes = _generate_render_bytes(
+            client=client,
+            image_model=image_model,
+            prompt_text=render_2_prompt,
+            aspect_ratio=aspect_ratio,
+            image_size=image_size,
+            reference_jpeg_bytes=sanitized_r1_bytes,
+        )
+        render_2_url = save_generated_render_bytes(render_2_bytes, upload_root)
+    except Exception:
+        # Clean up Render #1 if Render #2 fails completely so no orphaned files remain
+        try:
+            if os.path.exists(ref_jpeg_path):
+                os.remove(ref_jpeg_path)
+        except OSError:
+            pass
+        raise
+
+    return {
+        'title': title_ka,
+        'ai_summary': summary_ka,
+        'render_1_url': render_1_url,
+        'render_2_url': render_2_url,
+        'floorplans': floorplans,
+        'models_used': {
+            'chat_model': chat_model,
+            'image_model': image_model,
+        },
+    }
+
+
+def test_gemini_connection(cfg: AiAgentConfig) -> dict:
+    """Ping the configured Gemini chat model to verify API key & latency."""
+    client = get_genai_client()
+    model_id = (cfg.chat_model or CHAT_MODEL_CATALOG[0]['id']).strip()
+    started = time.perf_counter()
+    try:
+        interaction = client.interactions.create(
+            model=model_id,
+            input='უპასუხე მხოლოდ ერთი სიტყვით: OK',
+            generation_config={'temperature': 0.0, 'max_output_tokens': 16},
+            timeout=20.0,
+        )
+    except Exception as exc:
+        logger.warning('Gemini connection test failed (model=%s): %s', model_id, exc)
+        raise _translate_gemini_exception(exc) from exc
+
+    elapsed_ms = int(round((time.perf_counter() - started) * 1000))
+    reply = _extract_interaction_text(interaction)
+    return {
+        'ok': True,
+        'model': model_id,
+        'latency_ms': elapsed_ms,
+        'reply_preview': reply[:80] or 'OK',
+    }

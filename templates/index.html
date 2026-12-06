@@ -444,6 +444,7 @@
     
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/header.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ai_architect.css') }}">
     <script src="{{ url_for('static', filename='js/cad-theme-init.js') }}"></script>
 </head>
 <body class="portfolio-page cad-page" data-reset-error="{{ reset_error|default('', true)|e }}">
@@ -962,7 +963,11 @@
         </div>
     </div>
 
+    {% include '_ai_architect.html' %}
+
     <!-- მთავარი JavaScript ფაილი -->
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/floorplan_svg.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/ai_architect.js') }}"></script>
 </body>
 </html>

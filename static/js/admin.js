@@ -130,7 +130,7 @@ function getSafeAdminUploadedImageUrl(value) {
             return null;
         }
         const pathname = decodeURIComponent(candidate.pathname);
-        const allowedUpload = /^\/static\/uploads\/(?:main|gallery|carousel)\/[A-Za-z0-9][A-Za-z0-9._-]*\.(?:jpe?g|png|gif|webp)$/i;
+        const allowedUpload = /^\/static\/uploads\/(?:main|gallery|carousel|generated)\/[A-Za-z0-9][A-Za-z0-9._-]*\.(?:jpe?g|png|gif|webp)$/i;
         return allowedUpload.test(pathname) ? pathname : null;
     } catch (error) {
         return null;
@@ -1526,6 +1526,7 @@ const ADMIN_TAB_META = {
     users: 'ADMIN · 04 / კლიენტები & CRM',
     contacts: 'ADMIN · 05 / მოთხოვნები',
     knowledge: 'ADMIN · 06 / AI დოკუმენტები',
+    ai_architect: 'ADMIN · 07 / AI არქიტექტორი',
 };
 
 let adminUsersCache = [];
@@ -1658,6 +1659,11 @@ async function loadAdminOverview() {
         setBadge('navCountUsers', s.users);
         setBadge('navCountInbox', s.unread_contacts, true);
         setBadge('navCountDocs', s.knowledge_docs);
+        const aiBadge = document.getElementById('navAiArchState');
+        if (aiBadge && data.ai_architect) {
+            aiBadge.textContent = data.ai_architect.is_enabled ? 'ON' : 'OFF';
+            aiBadge.classList.toggle('is-alert', !data.ai_architect.has_api_key);
+        }
 
         const recentBox = document.getElementById('overviewRecentContacts');
         if (recentBox) {
@@ -1848,6 +1854,186 @@ async function loadKnowledgeDocs() {
     }
 }
 
+// ===== AI ARCHITECT ADMIN CONFIG CONTROLLER =====
+let aiArchConfigCache = null;
+
+function populateModelSelect(selectEl, models, currentValue, customInputEl) {
+    if (!selectEl) return;
+    selectEl.replaceChildren();
+    const list = Array.isArray(models) ? models : [];
+    const knownIds = new Set();
+    list.forEach((m) => {
+        knownIds.add(m.id);
+        const opt = document.createElement('option');
+        opt.value = m.id;
+        opt.textContent = m.label || m.id;
+        selectEl.appendChild(opt);
+    });
+
+    if (currentValue && knownIds.has(currentValue)) {
+        selectEl.value = currentValue;
+        if (customInputEl) customInputEl.value = '';
+    } else if (currentValue) {
+        if (customInputEl) customInputEl.value = currentValue;
+    }
+}
+
+async function loadAiArchitectConfig() {
+    const form = document.getElementById('aiArchitectConfigForm');
+    if (!form) return;
+    try {
+        const res = await secureFetch('/api/admin/ai/architect/config');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data.success || !data.config) return;
+
+        const cfg = data.config;
+        aiArchConfigCache = cfg;
+
+        const keyBadge = document.getElementById('aiArchKeyBadge');
+        const keyHint = document.getElementById('aiArchKeyHint');
+        const keySt = cfg.api_key_status || {};
+        if (keyBadge) {
+            keyBadge.textContent = keySt.configured ? `დაკავშირებულია (${keySt.masked || 'OK'})` : 'არ არის მითითებული';
+            keyBadge.className = 'role-pill ' + (keySt.configured ? 'is-active' : 'is-alert');
+        }
+        if (keyHint) {
+            keyHint.textContent = keySt.configured
+                ? 'უსაფრთხოდ წაკითხულია სერვერის გარემოდან'
+                : 'დაამატეთ GEMINI_API_KEY=... სერვერის .env ფაილში';
+        }
+
+        const enabledEl = document.getElementById('aiArchEnabled');
+        if (enabledEl) enabledEl.checked = Boolean(cfg.is_enabled);
+
+        const navBadge = document.getElementById('navAiArchState');
+        if (navBadge) {
+            navBadge.textContent = cfg.is_enabled ? 'ON' : 'OFF';
+            navBadge.classList.toggle('is-alert', !keySt.configured);
+        }
+
+        const nameEl = document.getElementById('aiArchDisplayName');
+        if (nameEl) nameEl.value = cfg.display_name || 'AI არქიტექტორი';
+
+        populateModelSelect(
+            document.getElementById('aiArchChatModelSelect'),
+            cfg.chat_models,
+            cfg.chat_model,
+            document.getElementById('aiArchChatModelCustom'),
+        );
+        populateModelSelect(
+            document.getElementById('aiArchImageModelSelect'),
+            cfg.image_models,
+            cfg.image_model,
+            document.getElementById('aiArchImageModelCustom'),
+        );
+
+        const tempEl = document.getElementById('aiArchTemperature');
+        const tempVal = document.getElementById('aiArchTempValue');
+        if (tempEl) tempEl.value = String(cfg.temperature ?? 0.5);
+        if (tempVal) tempVal.textContent = String(cfg.temperature ?? 0.5);
+
+        const tokEl = document.getElementById('aiArchMaxTokens');
+        if (tokEl) tokEl.value = String(cfg.max_output_tokens ?? 2048);
+
+        const ratioEl = document.getElementById('aiArchAspectRatio');
+        if (ratioEl) ratioEl.value = cfg.image_aspect_ratio || '16:9';
+
+        const sizeEl = document.getElementById('aiArchImageSize');
+        if (sizeEl) sizeEl.value = cfg.image_size || '1K';
+
+        const limEl = document.getElementById('aiArchDailyLimit');
+        if (limEl) limEl.value = String(cfg.daily_limit ?? 5);
+
+        const welcomeEl = document.getElementById('aiArchWelcomeMsg');
+        if (welcomeEl) welcomeEl.value = cfg.welcome_message || '';
+
+        const sysEl = document.getElementById('aiArchSystemPrompt');
+        if (sysEl) sysEl.value = cfg.system_prompt || '';
+
+        const styleEl = document.getElementById('aiArchRenderStylePrompt');
+        if (styleEl) styleEl.value = cfg.render_style_prompt || '';
+
+        const updEl = document.getElementById('aiArchUpdatedMeta');
+        if (updEl) {
+            updEl.textContent = cfg.updated_at ? `ბოლო განახლება: ${formatAdminDate(cfg.updated_at)}` : '';
+        }
+    } catch (err) {
+        console.error('AI Architect config load error:', err);
+    }
+}
+
+async function saveAiArchitectConfig() {
+    const customChat = (document.getElementById('aiArchChatModelCustom')?.value || '').trim();
+    const customImg = (document.getElementById('aiArchImageModelCustom')?.value || '').trim();
+    const payload = {
+        is_enabled: Boolean(document.getElementById('aiArchEnabled')?.checked),
+        display_name: (document.getElementById('aiArchDisplayName')?.value || '').trim(),
+        chat_model: customChat || (document.getElementById('aiArchChatModelSelect')?.value || ''),
+        image_model: customImg || (document.getElementById('aiArchImageModelSelect')?.value || ''),
+        temperature: Number(document.getElementById('aiArchTemperature')?.value ?? 0.5),
+        max_output_tokens: Number(document.getElementById('aiArchMaxTokens')?.value ?? 2048),
+        image_aspect_ratio: document.getElementById('aiArchAspectRatio')?.value || '16:9',
+        image_size: document.getElementById('aiArchImageSize')?.value || '1K',
+        daily_limit: Number(document.getElementById('aiArchDailyLimit')?.value ?? 5),
+        welcome_message: document.getElementById('aiArchWelcomeMsg')?.value || '',
+        system_prompt: document.getElementById('aiArchSystemPrompt')?.value || '',
+        render_style_prompt: document.getElementById('aiArchRenderStylePrompt')?.value || '',
+    };
+
+    try {
+        const res = await secureFetch('/api/admin/ai/architect/config', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+            showSuccess(data.message || 'AI არქიტექტორის პარამეტრები შენახულია');
+            await loadAiArchitectConfig();
+        } else {
+            showError(data.error || 'შენახვა ვერ მოხერხდა');
+        }
+    } catch {
+        showError('სერვერთან კავშირის შეცდომა');
+    }
+}
+
+async function testAiArchitectConnection() {
+    const btn = document.getElementById('aiArchTestBtn');
+    const out = document.getElementById('aiArchTestOutput');
+    if (btn) btn.disabled = true;
+    if (out) {
+        out.textContent = 'მოწმდება Gemini კავშირი...';
+        out.style.color = 'var(--adm-muted)';
+    }
+    try {
+        const res = await secureFetch('/api/admin/ai/architect/test', { method: 'POST' });
+        const data = await res.json();
+        if (res.ok && data.success) {
+            if (out) {
+                out.textContent = '✓ ' + (data.message || 'კავშირი წარმატებულია');
+                out.style.color = 'var(--adm-green)';
+            }
+            showSuccess(data.message || 'Gemini კავშირი წარმატებულია');
+        } else {
+            if (out) {
+                out.textContent = '✕ ' + (data.error || 'კავშირი ვერ დამყარდა');
+                out.style.color = 'var(--adm-red)';
+            }
+            showError(data.error || 'კავშირი ვერ დამყარდა');
+        }
+    } catch {
+        if (out) {
+            out.textContent = '✕ სერვერთან კავშირის შეცდომა';
+            out.style.color = 'var(--adm-red)';
+        }
+        showError('სერვერთან კავშირის შეცდომა');
+    } finally {
+        if (btn) btn.disabled = false;
+    }
+}
+
 async function performAdminLogout() {
     if (!confirm('ნამდვილად გსურთ სისტემიდან გამოსვლა?')) return;
     try {
@@ -1934,9 +2120,34 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
+    const aiForm = document.getElementById('aiArchitectConfigForm');
+    aiForm?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        saveAiArchitectConfig();
+    });
+    document.getElementById('aiArchTopSaveBtn')?.addEventListener('click', () => saveAiArchitectConfig());
+    document.getElementById('aiArchTestBtn')?.addEventListener('click', () => testAiArchitectConnection());
+    document.getElementById('aiArchTemperature')?.addEventListener('input', (e) => {
+        const tempVal = document.getElementById('aiArchTempValue');
+        if (tempVal) tempVal.textContent = e.target.value;
+    });
+    document.getElementById('aiArchResetPromptsBtn')?.addEventListener('click', () => {
+        const defs = aiArchConfigCache?.defaults;
+        if (!defs) return;
+        if (!confirm('დავაბრუნოთ მისალმება და პრომპტები სტანდარტულ ტექსტზე?')) return;
+        const w = document.getElementById('aiArchWelcomeMsg');
+        const s = document.getElementById('aiArchSystemPrompt');
+        const r = document.getElementById('aiArchRenderStylePrompt');
+        if (w) w.value = defs.welcome_message || '';
+        if (s) s.value = defs.system_prompt || '';
+        if (r) r.value = defs.render_style_prompt || '';
+        showSuccess('სტანდარტული პრომპტები ჩაისვა — შესანახად დააჭირეთ „პარამეტრების შენახვა“');
+    });
+
     loadCarouselImages();
     loadAdminOverview();
     loadAdminUsers();
     loadAdminContacts();
     loadKnowledgeDocs();
+    loadAiArchitectConfig();
 });

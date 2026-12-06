@@ -1,0 +1,86 @@
+<!-- ===== ARCHUB - AI არქიტექტორი (ეკრანის გვერდითა კიდის ჩანართი + გამოსახსნელი ჩატი) ===== -->
+<button type="button"
+        class="ai-arch-trigger"
+        id="aiArchitectTriggerBtn"
+        aria-expanded="false"
+        aria-controls="aiArchitectDrawer"
+        data-cad-surface
+        title="AI არქიტექტორი — სახლის 2 რენდერი და სართულის გეგმები">
+    <span class="ai-arch-trigger-dot" aria-hidden="true"></span>
+    <svg class="ai-arch-trigger-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M3 10.5L12 3l9 7.5" />
+        <path d="M5 9.5V20h14V9.5" />
+        <path d="M9.5 20v-6h5v6" />
+    </svg>
+    <span class="ai-arch-trigger-label" id="aiArchitectTriggerLabel">AI არქიტექტორი</span>
+</button>
+
+<div class="ai-arch-backdrop" id="aiArchitectBackdrop" aria-hidden="true"></div>
+
+<aside class="ai-arch-drawer"
+       id="aiArchitectDrawer"
+       role="dialog"
+       aria-modal="true"
+       aria-labelledby="aiArchDrawerTitle"
+       aria-hidden="true"
+       data-cad-surface>
+    <div class="ai-arch-head">
+        <div class="ai-arch-head-brand">
+            <span class="ai-arch-eyebrow">
+                <span class="ai-arch-eyebrow-dot" aria-hidden="true"></span>
+                <span>ARCHUB · GEMINI ARCHITECT</span>
+            </span>
+            <h2 id="aiArchDrawerTitle">AI არქიტექტორი</h2>
+        </div>
+        <div class="ai-arch-head-actions">
+            <button type="button" class="ai-arch-head-btn" id="aiArchNewBtn" title="ახალი სახლის ბრიფის დაწყება">+ ახალი</button>
+            <button type="button" class="ai-arch-head-btn" id="aiArchHistoryBtn" aria-expanded="false" title="წინა დიალოგები">ისტორია</button>
+            <button type="button" class="ai-arch-head-btn is-close" id="aiArchCloseBtn" aria-label="დახურვა">✕</button>
+        </div>
+    </div>
+
+    <div class="ai-arch-history" id="aiArchHistoryPanel" hidden>
+        <div class="ai-arch-history-title">ჩემი AI არქიტექტორის დიალოგები</div>
+        <div class="ai-arch-history-list" id="aiArchHistoryList"></div>
+    </div>
+
+    <div class="ai-arch-brief-bar" id="aiArchBriefBar">
+        <div class="ai-arch-progress-row">
+            <span>მონაცემების შეგროვება (ნაკვეთი &amp; მოთხოვნები)</span>
+            <span class="ai-arch-progress-pct" id="aiArchProgressPct">0%</span>
+        </div>
+        <div class="ai-arch-progress-track">
+            <div class="ai-arch-progress-fill" id="aiArchProgressFill"></div>
+        </div>
+        <div class="ai-arch-brief-chips" id="aiArchBriefChips"></div>
+    </div>
+
+    <div class="ai-arch-messages" id="aiArchMessages" aria-live="polite"></div>
+
+    <div class="ai-arch-error-banner" id="aiArchErrorBanner" role="alert" hidden></div>
+
+    <div class="ai-arch-generate-bar" id="aiArchGenerateBar" hidden>
+        <button type="button" class="ai-arch-generate-btn" id="aiArchGenerateBtn">
+            დააგენერირე 2 რენდერი + სართულების გეგმები ↗
+        </button>
+        <div class="ai-arch-quota-line">
+            <span id="aiArchGenerateHint">გენერაცია შექმნის 2 ფასადის რენდერს და ყველა სართულის ესკიზურ სქემას</span>
+            <span id="aiArchQuotaText"></span>
+        </div>
+    </div>
+
+    <form class="ai-arch-composer" id="aiArchComposerForm">
+        <textarea id="aiArchInput"
+                  class="ai-arch-input"
+                  rows="1"
+                  maxlength="2000"
+                  placeholder="მოგვწერეთ მიწის ნაკვეთსა და სახლზე..."></textarea>
+        <button type="submit" class="ai-arch-send-btn" id="aiArchSendBtn">გაგზავნა ↗</button>
+    </form>
+</aside>
+
+<div class="ai-arch-lightbox" id="aiArchLightbox" hidden role="dialog" aria-modal="true" aria-label="რენდერის სრული ნახვა">
+    <button type="button" class="ai-arch-lightbox-close" id="aiArchLightboxClose" aria-label="დახურვა">✕</button>
+    <img id="aiArchLightboxImg" src="" alt="AI არქიტექტურული რენდერი">
+    <div class="ai-arch-lightbox-caption" id="aiArchLightboxCaption"></div>
+</div>

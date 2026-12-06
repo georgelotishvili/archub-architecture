@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/header.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/my_page.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ai_architect.css') }}">
     <script src="{{ url_for('static', filename='js/cad-theme-init.js') }}"></script>
 </head>
 <body class="portfolio-page cad-page">
@@ -119,19 +120,21 @@
                 <div class="cabinet-panel-head">
                     <div>
                         <h2>ჩემი დაგენერირებული სახლის კონცეფციები</h2>
-                        <p>AI გამოკითხვის შედეგად შექმნილი 2 არქიტექტურული რენდერი და სართულების გეგმები.</p>
+                        <p>AI გამოკითხვის შედეგად შექმნილი 2 არქიტექტურული რენდერი და სართულების ესკიზური გეგმები.</p>
                     </div>
+                    <button type="button" class="cabinet-btn is-sm is-primary cad-object" id="cabinetOpenAiArchBtn">+ ახალი კონცეფცია (AI არქიტექტორი) ↗</button>
                 </div>
 
                 <div class="cabinet-empty hidden" id="generatedEmpty">
                     <span class="cabinet-empty-tag">CONCEPT GENERATOR · 2 RENDERS + PLANS</span>
                     <h3>დაგენერირებული სახლის კონცეფციები ჯერ არ არის</h3>
-                    <p>აქ შეინახება AI ასისტენტის მიერ თქვენი პარამეტრებით შექმნილი 2 ფასადის რენდერი, სართულების სქემატური გეგმები და მოთხოვნის სტატუსი Archub-ის არქიტექტორებთან.</p>
+                    <p>აქ შეინახება AI არქიტექტორის მიერ თქვენი ნაკვეთისა და სურვილების მიხედვით შექმნილი 2 ფასადის რენდერი, სართულების სქემატური გეგმები და მოთხოვნის სტატუსი Archub-ის არქიტექტორებთან.</p>
                     <div class="cabinet-empty-chips">
                         <span class="cabinet-chip">2 არქიტექტურული რენდერი</span>
-                        <span class="cabinet-chip">სართულის გეგმები</span>
+                        <span class="cabinet-chip">სართულების ესკიზური გეგმები</span>
                         <span class="cabinet-chip">პირდაპირი შეფასება არქიტექტორთან</span>
                     </div>
+                    <button type="button" class="cabinet-btn is-primary cad-object" id="cabinetEmptyOpenAiArchBtn" style="margin-top:14px;">დაიწყე AI არქიტექტორთან საუბარი ↗</button>
                 </div>
 
                 <div class="generated-grid hidden" id="generatedGrid"></div>
@@ -301,7 +304,11 @@
         </div>
     </dialog>
 
+    {% include '_ai_architect.html' %}
+
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/floorplan_svg.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/ai_architect.js') }}"></script>
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
@@ -716,6 +723,10 @@
                             card.appendChild(sum);
                         }
 
+                        if (Array.isArray(item.floorplans) && item.floorplans.length && typeof window.createFloorplansGallery === 'function') {
+                            card.appendChild(window.createFloorplansGallery(item.floorplans));
+                        }
+
                         if (item.architect_note) {
                             const noteBox = document.createElement('div');
                             noteBox.className = 'architect-note-box';
@@ -1000,6 +1011,14 @@
             window.loadLikedProjects = loadLikedProjects;
             window.addEventListener('projectLiked', loadLikedProjects);
             window.addEventListener('projectUnliked', loadLikedProjects);
+            window.addEventListener('aiConceptGenerated', loadGeneratedProjects);
+
+            document.getElementById('cabinetOpenAiArchBtn')?.addEventListener('click', () => {
+                if (typeof window.openAiArchitectDrawer === 'function') window.openAiArchitectDrawer();
+            });
+            document.getElementById('cabinetEmptyOpenAiArchBtn')?.addEventListener('click', () => {
+                if (typeof window.openAiArchitectDrawer === 'function') window.openAiArchitectDrawer();
+            });
 
             loadConsultations();
             loadGeneratedProjects();

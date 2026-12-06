@@ -73,6 +73,7 @@ def setup_directories():
         PROJECT_ROOT / 'static' / 'uploads' / 'main',
         PROJECT_ROOT / 'static' / 'uploads' / 'gallery',
         PROJECT_ROOT / 'static' / 'uploads' / 'carousel',
+        PROJECT_ROOT / 'static' / 'uploads' / 'generated',
     ]
     
     for directory in directories:
