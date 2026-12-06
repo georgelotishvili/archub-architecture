@@ -12,16 +12,12 @@
         const historyBtn = document.getElementById('aiArchHistoryBtn');
         const historyPanel = document.getElementById('aiArchHistoryPanel');
         const historyList = document.getElementById('aiArchHistoryList');
-        const progressPctEl = document.getElementById('aiArchProgressPct');
-        const progressFillEl = document.getElementById('aiArchProgressFill');
-        const briefChipsEl = document.getElementById('aiArchBriefChips');
         const messagesEl = document.getElementById('aiArchMessages');
         const errorBanner = document.getElementById('aiArchErrorBanner');
         const upgradeBar = document.getElementById('aiArchUpgradeBar');
         const upgradeBtn = document.getElementById('aiArchUpgradeBtn');
         const generateBar = document.getElementById('aiArchGenerateBar');
         const generateBtn = document.getElementById('aiArchGenerateBtn');
-        const quotaTextEl = document.getElementById('aiArchQuotaText');
         const composerForm = document.getElementById('aiArchComposerForm');
         const inputEl = document.getElementById('aiArchInput');
         const sendBtn = document.getElementById('aiArchSendBtn');
@@ -121,20 +117,9 @@
         }
 
         function updateQuotaUI() {
-            if (!currentQuota) return;
-            const exhausted = Boolean(!currentQuota.unlimited && currentQuota.remaining <= 0);
-            if (quotaTextEl) {
-                if (currentQuota.unlimited) {
-                    quotaTextEl.textContent = 'ულიმიტო (ადმინი)';
-                } else if (exhausted) {
-                    quotaTextEl.textContent = `უფასო ლიმიტი ამოწურულია (${currentQuota.used} / ${currentQuota.limit})`;
-                } else {
-                    quotaTextEl.textContent = `უფასო ვარიანტი: ${currentQuota.remaining} / ${currentQuota.limit}`;
-                }
-            }
-            if (upgradeBar) {
-                upgradeBar.hidden = !exhausted;
-            }
+            if (!upgradeBar) return;
+            const exhausted = Boolean(currentQuota && !currentQuota.unlimited && currentQuota.remaining <= 0);
+            upgradeBar.hidden = !exhausted;
         }
 
         function renderHistoryList() {
@@ -279,38 +264,13 @@
         function renderActiveSession() {
             if (!activeSession || !messagesEl) return;
 
-            const pct = Math.max(0, Math.min(100, Number(activeSession.progress_pct || 0)));
-            if (progressPctEl) progressPctEl.textContent = `${pct}%`;
-            if (progressFillEl) progressFillEl.style.width = `${pct}%`;
-
-            if (briefChipsEl) {
-                briefChipsEl.replaceChildren();
-                const brief = activeSession.brief || {};
-                Object.entries(brief).forEach(([k, v]) => {
-                    if (!v || !String(v).trim()) return;
-                    const chip = document.createElement('span');
-                    chip.className = 'ai-arch-brief-chip';
-                    chip.textContent = `${k}: ${v}`;
-                    briefChipsEl.appendChild(chip);
-                });
-            }
-
             messagesEl.replaceChildren();
             const msgs = Array.isArray(activeSession.messages) ? activeSession.messages : [];
-            let userMsgCount = 0;
 
             msgs.forEach((msg, idx) => {
-                if (msg.role === 'user') userMsgCount += 1;
                 const bubble = document.createElement('div');
                 bubble.className = `ai-arch-msg ${msg.role === 'user' ? 'is-user' : 'is-assistant'}`;
-
-                const roleEl = document.createElement('div');
-                roleEl.className = 'ai-arch-msg-role';
-                roleEl.textContent = msg.role === 'user' ? 'თქვენ' : 'AI არქიტექტორი';
-
-                const bodyEl = document.createElement('div');
-                bodyEl.textContent = msg.content || '';
-                bubble.append(roleEl, bodyEl);
+                bubble.textContent = msg.content || '';
                 messagesEl.appendChild(bubble);
 
                 // Quick replies only on the very last assistant message if not yet generated
@@ -338,21 +298,19 @@
                 }
             });
 
-            // Show generated house concept card inline if generated!
+            // Show generated house concept card inline if generated
             if (activeSession.generated_project) {
                 messagesEl.appendChild(buildConceptCard(activeSession.generated_project));
             }
 
-            // Show Generate CTA bar once user sent at least 1 message (and still has remaining allowance)
+            // Show Generate CTA button ONLY when AI has finished gathering the brief!
             if (generateBar && generateBtn) {
                 const exhausted = Boolean(currentQuota && !currentQuota.unlimited && currentQuota.remaining <= 0);
-                const canShow = userMsgCount >= 1 && activeSession.status !== 'generated' && !exhausted;
+                const isReady = Boolean(activeSession.ready_to_generate);
+                const canShow = isReady && activeSession.status !== 'generated' && !exhausted;
                 generateBar.hidden = !canShow;
-                const isReady = Boolean(activeSession.ready_to_generate) || pct >= 85;
-                generateBtn.classList.toggle('is-ready', isReady);
-                generateBtn.textContent = isReady
-                    ? 'დააგენერირე 2 რენდერი + სართულების გეგმები ↗'
-                    : 'დააგენერირე 2 რენდერი + გეგმები (ან გააგრძელე კითხვები)';
+                generateBtn.classList.add('is-ready');
+                generateBtn.textContent = 'პროექტის შექმნა (2 რენდერი + გეგმები) ↗';
             }
 
             updateQuotaUI();

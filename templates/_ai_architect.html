@@ -1,11 +1,11 @@
-<!-- ===== ARCHUB - AI არქიტექტორი (ეკრანის გვერდითა კიდის ჩანართი + გამოსახსნელი ჩატი) ===== -->
+<!-- ===== ARCHUB - AI არქიტექტორი (მარტივი და სუფთა ჩატის პანელი) ===== -->
 <button type="button"
         class="ai-arch-trigger"
         id="aiArchitectTriggerBtn"
         aria-expanded="false"
         aria-controls="aiArchitectDrawer"
         data-cad-surface
-        title="AI არქიტექტორი — სახლის 2 რენდერი და სართულის გეგმები">
+        title="AI არქიტექტორი">
     <span class="ai-arch-trigger-dot" aria-hidden="true"></span>
     <svg class="ai-arch-trigger-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
         <path d="M3 10.5L12 3l9 7.5" />
@@ -25,34 +25,16 @@
        aria-hidden="true"
        data-cad-surface>
     <div class="ai-arch-head">
-        <div class="ai-arch-head-brand">
-            <span class="ai-arch-eyebrow">
-                <span class="ai-arch-eyebrow-dot" aria-hidden="true"></span>
-                <span>ARCHUB · GEMINI ARCHITECT</span>
-            </span>
-            <h2 id="aiArchDrawerTitle">AI არქიტექტორი</h2>
-        </div>
+        <h2 id="aiArchDrawerTitle">AI არქიტექტორი</h2>
         <div class="ai-arch-head-actions">
-            <button type="button" class="ai-arch-head-btn" id="aiArchNewBtn" title="ახალი სახლის ბრიფის დაწყება">+ ახალი</button>
+            <button type="button" class="ai-arch-head-btn" id="aiArchNewBtn" title="ახალი დიალოგი">+ ახალი</button>
             <button type="button" class="ai-arch-head-btn" id="aiArchHistoryBtn" aria-expanded="false" title="წინა დიალოგები">ისტორია</button>
             <button type="button" class="ai-arch-head-btn is-close" id="aiArchCloseBtn" aria-label="დახურვა">✕</button>
         </div>
     </div>
 
     <div class="ai-arch-history" id="aiArchHistoryPanel" hidden>
-        <div class="ai-arch-history-title">ჩემი AI არქიტექტორის დიალოგები</div>
         <div class="ai-arch-history-list" id="aiArchHistoryList"></div>
-    </div>
-
-    <div class="ai-arch-brief-bar" id="aiArchBriefBar">
-        <div class="ai-arch-progress-row">
-            <span>მონაცემების შეგროვება (ნაკვეთი &amp; მოთხოვნები)</span>
-            <span class="ai-arch-progress-pct" id="aiArchProgressPct">0%</span>
-        </div>
-        <div class="ai-arch-progress-track">
-            <div class="ai-arch-progress-fill" id="aiArchProgressFill"></div>
-        </div>
-        <div class="ai-arch-brief-chips" id="aiArchBriefChips"></div>
     </div>
 
     <div class="ai-arch-messages" id="aiArchMessages" aria-live="polite"></div>
@@ -62,21 +44,17 @@
     <div class="ai-arch-upgrade-bar" id="aiArchUpgradeBar" hidden>
         <div class="ai-arch-upgrade-text">
             <strong>უფასო 1 ვარიანტი უკვე გამოყენებულია</strong>
-            <span>დამატებითი ვარიანტების გენერაცია ფასიანია. გაგზავნეთ მოთხოვნა ან დაგვიკავშირდით: <a href="tel:+995593222033">+995 593 222 033</a></span>
+            <span>დამატებითი ვარიანტები ფასიანია · <a href="tel:+995593222033">+995 593 222 033</a></span>
         </div>
         <button type="button" class="ai-arch-upgrade-btn" id="aiArchUpgradeBtn">
-            მოითხოვე დამატებითი ვარიანტები (ფასიანი) ↗
+            მოითხოვე დამატებითი ვარიანტი ↗
         </button>
     </div>
 
     <div class="ai-arch-generate-bar" id="aiArchGenerateBar" hidden>
-        <button type="button" class="ai-arch-generate-btn" id="aiArchGenerateBtn">
-            დააგენერირე 2 რენდერი + სართულების გეგმები ↗
+        <button type="button" class="ai-arch-generate-btn is-ready" id="aiArchGenerateBtn">
+            პროექტის შექმნა (2 რენდერი + გეგმები) ↗
         </button>
-        <div class="ai-arch-quota-line">
-            <span id="aiArchGenerateHint">უფასოდ გენერირდება 1 ვარიანტი (2 რენდერი + ყველა სართულის გეგმა)</span>
-            <span id="aiArchQuotaText"></span>
-        </div>
     </div>
 
     <form class="ai-arch-composer" id="aiArchComposerForm">
@@ -84,8 +62,8 @@
                   class="ai-arch-input"
                   rows="1"
                   maxlength="2000"
-                  placeholder="მოგვწერეთ მიწის ნაკვეთსა და სახლზე..."></textarea>
-        <button type="submit" class="ai-arch-send-btn" id="aiArchSendBtn">გაგზავნა ↗</button>
+                  placeholder="დაწერეთ პასუხი..."></textarea>
+        <button type="submit" class="ai-arch-send-btn" id="aiArchSendBtn">გაგზავნა</button>
     </form>
 </aside>
 

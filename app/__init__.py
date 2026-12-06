@@ -2244,7 +2244,7 @@ def serialize_architect_session(chat_session, include_messages=True):
         'status': chat_session.status,
         'brief': brief,
         'progress_pct': int(chat_session.progress_pct or 0),
-        'ready_to_generate': chat_session.status == 'ready' or len(brief) >= 4,
+        'ready_to_generate': chat_session.status == 'ready',
         'messages_count': len(messages),
         'generated_project_id': chat_session.generated_project_id,
         'generated_project': (
@@ -2272,10 +2272,27 @@ def get_public_ai_architect_config():
 @app.route('/api/ai/architect/sessions', methods=['GET'])
 @login_required
 def list_ai_architect_sessions():
+    import json
     cfg = get_or_create_architect_config()
     sessions = ArchitectChatSession.query.filter_by(user_id=current_user.id).order_by(
         ArchitectChatSession.updated_at.desc(), ArchitectChatSession.id.desc()
     ).limit(20).all()
+
+    # Keep an untouched opening session synced with the latest welcome message & quick replies
+    if sessions:
+        latest = sessions[0]
+        msgs = _safe_json_loads(latest.messages_json, [])
+        if latest.status == 'interviewing' and not any(m.get('role') == 'user' for m in msgs):
+            fresh_welcome = format_welcome_message(cfg.welcome_message, current_user)
+            if not msgs or msgs[0].get('content') != fresh_welcome or msgs[0].get('quick_replies') != INITIAL_ARCHITECT_QUICK_REPLIES:
+                latest.messages_json = json.dumps([{
+                    'role': 'assistant',
+                    'content': fresh_welcome,
+                    'quick_replies': INITIAL_ARCHITECT_QUICK_REPLIES,
+                    'created_at': datetime.utcnow().isoformat(),
+                }], ensure_ascii=False)
+                db.session.commit()
+
     return jsonify({
         'success': True,
         'config': serialize_architect_config(cfg, for_admin=False),
