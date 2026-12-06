@@ -1,6 +1,7 @@
 # ===== ARCHUB - მონაცემთა ბაზის მოდელები =====
 # ეს ფაილი შეიცავს ყველა მონაცემთა ბაზის მოდელს
-# მოდელები: User (მომხმარებელი), Project (პროექტი), Photo (ფოტო)
+# მოდელები: User, Project, Photo, CarouselImage, ContactSubmission,
+#           ConsultationSession, ConsultationMessage, GeneratedProject, KnowledgeDocument
 
 from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -17,20 +18,24 @@ project_likes = db.Table('project_likes',
     db.Column('project_id', db.Integer, db.ForeignKey('project.id'), primary_key=True)
 )
 
+
 # ===== მომხმარებლის მოდელი =====
 class User(UserMixin, db.Model):
     """მომხმარებლის მოდელი - შეიცავს მომხმარებლის ძირითად ინფორმაციას"""
     id = db.Column(db.Integer, primary_key=True)  # უნიკალური ID
-    username = db.Column(db.String(150), unique=True, nullable=False)  # მომხმარებლის სახელი (გენერირდება ავტომატურად)
+    username = db.Column(db.String(150), unique=True, nullable=False)  # მომხმარებლის სახელი
     email = db.Column(db.String(150), unique=True, nullable=False)  # ელ-ფოსტა
     password_hash = db.Column(db.String(256), nullable=False)  # დაშიფრული პაროლი
     is_admin = db.Column(db.Boolean, default=False)  # ადმინისტრატორის სტატუსი
-    
+
     # მომხმარებლის პირადი ინფორმაცია
     first_name = db.Column(db.String(100), nullable=True)  # სახელი
     last_name = db.Column(db.String(100), nullable=True)  # გვარი
     phone = db.Column(db.String(50), nullable=True)  # ტელეფონის ნომერი
-    
+    created_at = db.Column(db.DateTime, nullable=True, default=datetime.utcnow)
+    admin_note = db.Column(db.Text, nullable=True, default='')
+    ai_daily_limit = db.Column(db.Integer, nullable=True)
+
     # პაროლის აღდგენის ველები
     reset_token = db.Column(db.String(100), nullable=True)
     reset_token_expiry = db.Column(db.DateTime, nullable=True)
@@ -43,6 +48,22 @@ class User(UserMixin, db.Model):
     liked_projects = db.relationship('Project', secondary=project_likes, lazy='dynamic',
                                      backref=db.backref('liked_by_users', lazy='dynamic'))
 
+    # კავშირი AI კონსულტაციებსა და დაგენერირებულ პროექტებთან
+    consultations = db.relationship(
+        'ConsultationSession',
+        backref='user',
+        lazy=True,
+        cascade='all, delete-orphan',
+        order_by='ConsultationSession.updated_at.desc()',
+    )
+    generated_projects = db.relationship(
+        'GeneratedProject',
+        backref='user',
+        lazy=True,
+        cascade='all, delete-orphan',
+        order_by='GeneratedProject.created_at.desc()',
+    )
+
     if TYPE_CHECKING:
         def __init__(
             self,
@@ -53,6 +74,8 @@ class User(UserMixin, db.Model):
             first_name: str | None = None,
             last_name: str | None = None,
             phone: str | None = None,
+            admin_note: str | None = '',
+            ai_daily_limit: int | None = None,
         ) -> None: ...
 
     def set_password(self, password):
@@ -62,7 +85,7 @@ class User(UserMixin, db.Model):
     def check_password(self, password):
         """პაროლის შემოწმება"""
         return check_password_hash(self.password_hash, password)
-    
+
     @classmethod
     def reset_token_digest(cls, token):
         """Return the stable digest stored in the database for a raw token."""
@@ -76,7 +99,7 @@ class User(UserMixin, db.Model):
         self.reset_token = self.reset_token_digest(raw_token)
         self.reset_token_expiry = datetime.utcnow() + timedelta(hours=1)
         return raw_token
-    
+
     def verify_reset_token(self, token):
         """ტოკენის შემოწმება"""
         token_digest = self.reset_token_digest(token)
@@ -87,14 +110,19 @@ class User(UserMixin, db.Model):
         if self.reset_token_expiry is None or datetime.utcnow() > self.reset_token_expiry:
             return False
         return True
-    
+
     def clear_reset_token(self):
         """ტოკენის წაშლა გამოყენების შემდეგ"""
         self.reset_token = None
         self.reset_token_expiry = None
 
+    def display_name(self):
+        full = ' '.join(part for part in (self.first_name, self.last_name) if part and part.strip()).strip()
+        return full or self.username or self.email
+
     def __repr__(self):
         return f'<User {self.username}>'
+
 
 # ===== პროექტის მოდელი =====
 class Project(db.Model):
@@ -102,15 +130,32 @@ class Project(db.Model):
     id = db.Column(db.Integer, primary_key=True)  # უნიკალური ID
     area = db.Column(db.String(100), nullable=False)  # პროექტის ფართობი
     main_image_url = db.Column(db.String(200), nullable=True, default='')  # მთავარი სურათის URL
-    
+    title = db.Column(db.String(200), nullable=True, default='')
+    category = db.Column(db.String(50), nullable=True, default='other')
+    location = db.Column(db.String(150), nullable=True, default='')
+    year = db.Column(db.Integer, nullable=True)
+    description = db.Column(db.Text, nullable=True, default='')
+    display_order = db.Column(db.Integer, nullable=True, default=0)
+
     # კავშირი Photo მოდელთან (ერთ-მრავალ კავშირი)
     photos = db.relationship('Photo', backref='project', lazy=True, cascade='all, delete-orphan')
 
     if TYPE_CHECKING:
-        def __init__(self, area: str, main_image_url: str = '') -> None: ...
-    
+        def __init__(
+            self,
+            area: str,
+            main_image_url: str = '',
+            title: str = '',
+            category: str = 'other',
+            location: str = '',
+            year: int | None = None,
+            description: str = '',
+            display_order: int = 0,
+        ) -> None: ...
+
     def __repr__(self):
-        return f'<Project {self.id}: {self.area}>'
+        return f'<Project {self.id}: {self.title or self.area}>'
+
 
 # ===== ფოტოს მოდელი =====
 class Photo(db.Model):
@@ -127,9 +172,10 @@ class Photo(db.Model):
             project_id: int | None = None,
             order: int = 0,
         ) -> None: ...
-    
+
     def __repr__(self):
         return f'<Photo {self.id}: {self.url}>'
+
 
 # ===== კარუსელის ფოტოს მოდელი =====
 class CarouselImage(db.Model):
@@ -147,9 +193,10 @@ class CarouselImage(db.Model):
             order: int = 0,
             is_active: bool = True,
         ) -> None: ...
-    
+
     def __repr__(self):
         return f'<CarouselImage {self.id}: {self.url}>'
+
 
 # ===== კონტაქტის ფორმის მოდელი =====
 class ContactSubmission(db.Model):
@@ -170,3 +217,79 @@ class ContactSubmission(db.Model):
 
     def __repr__(self):
         return f'<ContactSubmission {self.id} from {self.sender_email}>'
+
+
+# ===== AI კონსულტაციის სესიის მოდელი =====
+class ConsultationSession(db.Model):
+    """მომხმარებლის AI სამართლებრივი/ნორმატიული კონსულტაციის სესია"""
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id', ondelete='CASCADE'), nullable=False, index=True)
+    title = db.Column(db.String(220), nullable=False, default='ახალი კონსულტაცია')
+    topics_json = db.Column(db.Text, nullable=False, default='[]')
+    status = db.Column(db.String(40), nullable=False, default='active')
+    architect_note = db.Column(db.Text, nullable=True, default='')
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    messages = db.relationship(
+        'ConsultationMessage',
+        backref='session',
+        lazy=True,
+        cascade='all, delete-orphan',
+        order_by='ConsultationMessage.id.asc()',
+    )
+
+    def __repr__(self):
+        return f'<ConsultationSession {self.id} user={self.user_id}>'
+
+
+# ===== AI კონსულტაციის შეტყობინების მოდელი =====
+class ConsultationMessage(db.Model):
+    """AI კონსულტაციის თითოეული შეტყობინება და მითითებული მუხლები"""
+    id = db.Column(db.Integer, primary_key=True)
+    session_id = db.Column(db.Integer, db.ForeignKey('consultation_session.id', ondelete='CASCADE'), nullable=False, index=True)
+    role = db.Column(db.String(20), nullable=False)  # 'user' | 'assistant'
+    content = db.Column(db.Text, nullable=False)
+    citations_json = db.Column(db.Text, nullable=False, default='[]')
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+
+    def __repr__(self):
+        return f'<ConsultationMessage {self.id} session={self.session_id} role={self.role}>'
+
+
+# ===== AI დაგენერირებული სახლის კონცეფციის მოდელი =====
+class GeneratedProject(db.Model):
+    """მომხმარებლისთვის AI-ით დაგენერირებული სახლის 2 რენდერი და სართულის გეგმები"""
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id', ondelete='CASCADE'), nullable=False, index=True)
+    title = db.Column(db.String(220), nullable=False, default='სახლის კონცეფცია')
+    brief_json = db.Column(db.Text, nullable=False, default='{}')
+    render_1_url = db.Column(db.String(300), nullable=True, default='')
+    render_2_url = db.Column(db.String(300), nullable=True, default='')
+    floorplans_json = db.Column(db.Text, nullable=False, default='[]')
+    ai_summary = db.Column(db.Text, nullable=True, default='')
+    status = db.Column(db.String(40), nullable=False, default='draft')  # draft | quote_requested | in_review | completed
+    architect_note = db.Column(db.Text, nullable=True, default='')
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    def __repr__(self):
+        return f'<GeneratedProject {self.id} user={self.user_id}>'
+
+
+# ===== AI ნორმატიული ცოდნის ბაზის დოკუმენტი =====
+class KnowledgeDocument(db.Model):
+    """ადმინის მიერ ატვირთული სამართლებრივი დადგენილება AI RAG ბაზისთვის"""
+    id = db.Column(db.Integer, primary_key=True)
+    code = db.Column(db.String(60), nullable=False, index=True)  # '41' | '732' | '14-39' | '261' | 'code' | 'other'
+    title = db.Column(db.String(250), nullable=False)
+    filename = db.Column(db.String(250), nullable=False)
+    stored_path = db.Column(db.String(350), nullable=False)
+    file_size = db.Column(db.Integer, nullable=False, default=0)
+    chunks_count = db.Column(db.Integer, nullable=False, default=0)
+    is_active = db.Column(db.Boolean, nullable=False, default=True)
+    uploaded_by = db.Column(db.Integer, db.ForeignKey('user.id', ondelete='SET NULL'), nullable=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+
+    def __repr__(self):
+        return f'<KnowledgeDocument {self.id} [{self.code}] {self.title}>'

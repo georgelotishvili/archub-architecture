@@ -1,24 +1,23 @@
 <!DOCTYPE html>
-<!-- ===== ARCHUB - მომხმარებლის პროფილის გვერდი ===== -->
-<!-- მომხმარებლის პირადი გვერდი მოწონებული პროექტების ნახვისთვის -->
-<!-- შეიცავს: მომხმარებლის ინფორმაცია, მოწონებული პროექტების სია -->
+<!-- ===== ARCHUB - პირადი არქიტექტურული კაბინეტი (/my-page) ===== -->
 <html lang="ka">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>ჩემი გვერდი - Archub</title>
-    
+    <title>ჩემი გვერდი — Archub</title>
+
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
     <link rel="preload" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Georgian:wght@100;200;300;400;500;600;700;800;900&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <link rel="preload" href="https://fonts.googleapis.com/css2?family=Abhaya+Libre:wght@400;500;600;700;800&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <link rel="preload" href="https://fonts.googleapis.com/css2?family=Jost:wght@100;200;300;400;500;600;700;800;900&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    
-    <noscript> 
+
+    <noscript>
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Georgian:wght@100;200;300;400;500;600;700;800;900&display=swap">
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abhaya+Libre:wght@400;500;600;700;800&display=swap">
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@100;200;300;400;500;600;700;800&display=swap">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@100;200;300;400;500;600;700;800;900&display=swap">
     </noscript>
-    
+
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/header.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/my_page.css') }}">
@@ -27,69 +26,216 @@
 <body class="portfolio-page cad-page">
     {% include '_cad_cursor.html' %}
     {% include '_header.html' %}
-    
-    <main class="main" id="home">
-    <!-- ფოტოების ავტომატური კარუსელი (იგივე, რაც მთავარ გვერდზე) -->
-    <div class="carousel" data-cad-surface>
-        <div class="carousel-container" id="carouselContainer">
-            <!-- კარუსელის სლაიდები დინამიურად დაემატება აქ -->
-        </div>
-    </div>
-    <div class="sec-free-space"></div>
 
-    <!-- User Profile Page -->
-    <div class="profile-page">
-        <!-- Profile Header -->
-        <div class="profile-header cad-object" data-cad-surface>
-
-            <div class="container">
-                <h1>ჩემი გვერდი</h1>
-                <h3>შერჩეული პროექტები</h3>
-            </div>
-
-        </div>
-        
-        <!-- Profile Content -->
-        <div class="profile-content">
-            <div class="container">
-                
-                
-                <!-- Liked Projects Section -->
-                <div class="liked-projects-section" data-cad-surface>
-                    
-                    <!-- Loading State -->
-                    <div class="loading" id="loadingState">
-                        <h3>იტვირთება...</h3>
-                        <p>ავტორიზაციის შემოწმება და შერჩეული პროექტების ჩატვირთვა</p>
+    <main class="main cabinet-main" id="home">
+        <section class="profile-page cabinet-shell cad-object" data-cad-perimeter data-cad-surface>
+            <!-- ზედა პროფილის პასპორტი და სტატისტიკა -->
+            <div class="cabinet-hero">
+                <div class="cabinet-identity">
+                    <span class="cabinet-eyebrow">
+                        <span class="cabinet-eyebrow-dot" aria-hidden="true"></span>
+                        <span>პირადი არქიტექტურული კაბინეტი · ID #{{ '%03d'|format(current_user.id) }}</span>
+                    </span>
+                    <h1 id="cabinetUserName">{{ current_user.display_name() }}</h1>
+                    <div class="cabinet-meta" id="cabinetUserMeta">
+                        <span>{{ current_user.email }}</span>
+                        <span class="cabinet-meta-sep" aria-hidden="true">·</span>
+                        <span id="cabinetUserPhone">{{ current_user.phone or 'ტელეფონი არ არის მითითებული' }}</span>
                     </div>
-                    
-                    <!-- No Projects State -->
-                    <div class="no-projects hidden cad-object" id="noProjectsState">
-                        <h3>ჯერ არ გაქვთ შერჩეული პროექტები</h3>
-                        <p>მთავარ გვერდზე გადადით და დაიწყეთ პროექტების შერჩევა</p>
+                </div>
+
+                <div class="cabinet-hero-right">
+                    <div class="cabinet-kpi">
+                        <span class="cabinet-kpi-num" id="kpiConsultations">0</span>
+                        <span class="cabinet-kpi-label">AI კონსულტაცია</span>
                     </div>
-                    
-                    <!-- Projects Grid -->
-                    <div class="projects-grid hidden" id="likedProjectsGrid">
-                        <!-- Projects will be loaded here dynamically -->
+                    <div class="cabinet-kpi">
+                        <span class="cabinet-kpi-num" id="kpiGenerated">0</span>
+                        <span class="cabinet-kpi-label">სახლის კონცეფცია</span>
+                    </div>
+                    <div class="cabinet-kpi">
+                        <span class="cabinet-kpi-num" id="kpiLiked">0</span>
+                        <span class="cabinet-kpi-label">შენახული პროექტი</span>
+                    </div>
+                    <div class="cabinet-actions-bar">
+                        {% if current_user.is_admin %}
+                        <a href="/admin" class="cabinet-btn is-primary cad-object">ადმინ პანელი ↗</a>
+                        {% endif %}
+                        <button type="button" class="cabinet-btn cad-object" id="cabinetLogoutBtn">გამოსვლა</button>
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
+
+            <!-- 4-ჩანართიანი CAD ნავიგაცია -->
+            <nav class="cabinet-tabs" role="tablist" aria-label="კაბინეტის სექციები">
+                <button type="button" class="cabinet-tab-btn is-active" role="tab" id="tabBtnConsultations" data-tab="consultations" aria-selected="true" aria-controls="panelConsultations">
+                    <span class="cabinet-tab-index">01</span>
+                    <span>AI კონსულტაციები</span>
+                    <span class="cabinet-tab-count" id="badgeConsultations">0</span>
+                </button>
+                <button type="button" class="cabinet-tab-btn" role="tab" id="tabBtnGenerated" data-tab="generated" aria-selected="false" aria-controls="panelGenerated">
+                    <span class="cabinet-tab-index">02</span>
+                    <span>სახლის კონცეფციები</span>
+                    <span class="cabinet-tab-count" id="badgeGenerated">0</span>
+                </button>
+                <button type="button" class="cabinet-tab-btn" role="tab" id="tabBtnLiked" data-tab="liked" aria-selected="false" aria-controls="panelLiked">
+                    <span class="cabinet-tab-index">03</span>
+                    <span>შენახული პორტფოლიო</span>
+                    <span class="cabinet-tab-count" id="badgeLiked">0</span>
+                </button>
+                <button type="button" class="cabinet-tab-btn" role="tab" id="tabBtnProfile" data-tab="profile" aria-selected="false" aria-controls="panelProfile">
+                    <span class="cabinet-tab-index">04</span>
+                    <span>პროფილი</span>
+                </button>
+            </nav>
+
+            <!-- ჩანართი 01: AI კონსულტაციები -->
+            <section class="cabinet-panel" id="panelConsultations" role="tabpanel" aria-labelledby="tabBtnConsultations">
+                <div class="cabinet-panel-head">
+                    <div>
+                        <h2>ნორმატიული AI კონსულტაციების არქივი</h2>
+                        <p>№41, მისაწვდომობის სტანდარტის, №14-39, №261 და სამშენებლო კოდექსის მიხედვით შენახული დიალოგები.</p>
+                    </div>
+                </div>
+
+                <div class="cabinet-empty hidden" id="consultationsEmpty">
+                    <span class="cabinet-empty-tag">AI CONSULTATIONS · ARCHIVE</span>
+                    <h3>შენახული კონსულტაციები ჯერ არ არის</h3>
+                    <p>როგორც კი გაივლით კონსულტაციას Archub-ის AI ასისტენტთან, ყველა კითხვა, პასუხი და მითითებული მუხლი ავტომატურად შეინახება აქ და საჭიროების შემთხვევაში ერთი კლიკით გაუგზავნით არქიტექტორს.</p>
+                    <div class="cabinet-empty-chips">
+                        <span class="cabinet-chip">№41 დადგენილება</span>
+                        <span class="cabinet-chip">მისაწვდომობის სტანდარტი</span>
+                        <span class="cabinet-chip">№14-39 განაშენიანება</span>
+                        <span class="cabinet-chip">№261 დადგენილება</span>
+                        <span class="cabinet-chip">სამშენებლო კოდექსი</span>
+                    </div>
+                </div>
+
+                <div class="consultation-list hidden" id="consultationsList"></div>
+            </section>
+
+            <!-- ჩანართი 02: დაგენერირებული სახლის კონცეფციები -->
+            <section class="cabinet-panel" id="panelGenerated" role="tabpanel" aria-labelledby="tabBtnGenerated" hidden>
+                <div class="cabinet-panel-head">
+                    <div>
+                        <h2>ჩემი დაგენერირებული სახლის კონცეფციები</h2>
+                        <p>AI გამოკითხვის შედეგად შექმნილი 2 არქიტექტურული რენდერი და სართულების გეგმები.</p>
+                    </div>
+                </div>
+
+                <div class="cabinet-empty hidden" id="generatedEmpty">
+                    <span class="cabinet-empty-tag">CONCEPT GENERATOR · 2 RENDERS + PLANS</span>
+                    <h3>დაგენერირებული სახლის კონცეფციები ჯერ არ არის</h3>
+                    <p>აქ შეინახება AI ასისტენტის მიერ თქვენი პარამეტრებით შექმნილი 2 ფასადის რენდერი, სართულების სქემატური გეგმები და მოთხოვნის სტატუსი Archub-ის არქიტექტორებთან.</p>
+                    <div class="cabinet-empty-chips">
+                        <span class="cabinet-chip">2 არქიტექტურული რენდერი</span>
+                        <span class="cabinet-chip">სართულის გეგმები</span>
+                        <span class="cabinet-chip">პირდაპირი შეფასება არქიტექტორთან</span>
+                    </div>
+                </div>
+
+                <div class="generated-grid hidden" id="generatedGrid"></div>
+            </section>
+
+            <!-- ჩანართი 03: შენახული პორტფოლიო -->
+            <section class="cabinet-panel" id="panelLiked" role="tabpanel" aria-labelledby="tabBtnLiked" hidden>
+                <div class="cabinet-panel-head">
+                    <div>
+                        <h2>შენახული Archub პროექტები</h2>
+                        <p>მთავარ გვერდზე მოწონებული პროექტების პირადი კოლექცია.</p>
+                    </div>
+                    <a href="/#section2" class="cabinet-btn is-sm cad-object">ყველა პროექტის ნახვა ↗</a>
+                </div>
+
+                <div class="cabinet-empty" id="loadingState">
+                    <span class="cabinet-empty-tag">LOADING</span>
+                    <h3>იტვირთება...</h3>
+                    <p>შენახული პროექტების ჩატვირთვა</p>
+                </div>
+
+                <div class="cabinet-empty hidden" id="noProjectsState">
+                    <span class="cabinet-empty-tag">PORTFOLIO · FAVORITES</span>
+                    <h3>ჯერ არ გაქვთ შენახული პროექტები</h3>
+                    <p>გადადით მთავარ გვერდზე და მონიშნეთ სასურველი პროექტები, რომ მუდმივად გქონდეთ ხელთ.</p>
+                    <a href="/#section2" class="cabinet-btn is-primary cad-object">პროექტების დათვალიერება ↗</a>
+                </div>
+
+                <div class="projects-grid hidden" id="likedProjectsGrid"></div>
+            </section>
+
+            <!-- ჩანართი 04: პროფილი და პაროლი -->
+            <section class="cabinet-panel" id="panelProfile" role="tabpanel" aria-labelledby="tabBtnProfile" hidden>
+                <div class="cabinet-panel-head">
+                    <div>
+                        <h2>პირადი მონაცემები და უსაფრთხოება</h2>
+                        <p>საკონტაქტო ინფორმაცია ეხმარება არქიტექტორს სწრაფად დაგიკავშირდეთ თქვენს კონსულტაციებსა და პროექტებზე.</p>
+                    </div>
+                </div>
+
+                <div class="profile-forms-grid">
+                    <form class="profile-form-card" id="profileInfoForm">
+                        <h3>საკონტაქტო ინფორმაცია</h3>
+                        <div class="cabinet-field">
+                            <label for="profileEmail">ელ-ფოსტა</label>
+                            <input type="email" id="profileEmail" value="{{ current_user.email }}" disabled aria-describedby="profileEmailHint">
+                            <span class="cabinet-field-hint" id="profileEmailHint">ანგარიშის ელ-ფოსტა უცვლელია</span>
+                        </div>
+                        <div class="cabinet-field">
+                            <label for="profileFirstName">სახელი</label>
+                            <input type="text" id="profileFirstName" maxlength="100" value="{{ current_user.first_name or '' }}" placeholder="მაგ. გიორგი">
+                        </div>
+                        <div class="cabinet-field">
+                            <label for="profileLastName">გვარი</label>
+                            <input type="text" id="profileLastName" maxlength="100" value="{{ current_user.last_name or '' }}" placeholder="მაგ. ბერიძე">
+                        </div>
+                        <div class="cabinet-field">
+                            <label for="profilePhone">ტელეფონის ნომერი</label>
+                            <input type="tel" id="profilePhone" maxlength="50" value="{{ current_user.phone or '' }}" placeholder="+995 5XX XXX XXX">
+                        </div>
+                        <div class="cabinet-form-status" id="profileInfoStatus" role="status"></div>
+                        <button type="submit" class="cabinet-btn is-primary">მონაცემების შენახვა</button>
+                    </form>
+
+                    <form class="profile-form-card" id="profilePasswordForm">
+                        <h3>პაროლის შეცვლა</h3>
+                        <div class="cabinet-field">
+                            <label for="currentPasswordInput">მიმდინარე პაროლი</label>
+                            <div class="pwd-field-wrap">
+                                <input type="password" id="currentPasswordInput" required autocomplete="current-password">
+                                <button type="button" class="pwd-toggle-btn" data-pwd-target="currentPasswordInput" aria-label="პაროლის ჩვენება" aria-pressed="false">ჩვენება</button>
+                            </div>
+                        </div>
+                        <div class="cabinet-field">
+                            <label for="newPasswordInput">ახალი პაროლი (მინ. 8 სიმბოლო)</label>
+                            <div class="pwd-field-wrap">
+                                <input type="password" id="newPasswordInput" required minlength="8" maxlength="128" autocomplete="new-password">
+                                <button type="button" class="pwd-toggle-btn" data-pwd-target="newPasswordInput" aria-label="პაროლის ჩვენება" aria-pressed="false">ჩვენება</button>
+                            </div>
+                        </div>
+                        <div class="cabinet-field">
+                            <label for="confirmPasswordInput">გაიმეორეთ ახალი პაროლი</label>
+                            <div class="pwd-field-wrap">
+                                <input type="password" id="confirmPasswordInput" required minlength="8" maxlength="128" autocomplete="new-password">
+                                <button type="button" class="pwd-toggle-btn" data-pwd-target="confirmPasswordInput" aria-label="პაროლის ჩვენება" aria-pressed="false">ჩვენება</button>
+                            </div>
+                        </div>
+                        <div class="cabinet-form-status" id="profilePasswordStatus" role="status"></div>
+                        <button type="submit" class="cabinet-btn">პაროლის განახლება</button>
+                    </form>
+                </div>
+            </section>
+        </section>
     </main>
 
-    <!-- ვებ-გვერდის ფუტერი (იგივე, რაც მთავარ გვერდზე) -->
-    <footer class="footer" id="footer">
+    <!-- ფუტერი -->
+    <footer class="footer" id="footer" data-cad-surface>
         <div class="container">
             <div class="footer-content">
-                <!-- კომპანიის ინფორმაცია -->
-                <div class="footer-section">
+                <div class="footer-section" data-cad-surface>
                     <h3>არქჰაბი</h3>
-                    <p>ჩვენი კომპანიის მოკლე აღწერა და ინფორმაცია.</p>
+                    <p>არქჰაბი — თანამედროვე არქიტექტურა, 41-ე დადგენილების ექსპერტიზა და ენერგოეფექტური გადაწყვეტილებები.</p>
                 </div>
-                <!-- ნავიგაციის ბმულები -->
-                <div class="footer-section">
+                <div class="footer-section" data-cad-surface>
                     <h3>ბმულები</h3>
                     <ul class="footer-links" role="list">
                         <li><a href="/#home">მთავარი</a></li>
@@ -98,363 +244,767 @@
                         <li><a href="/#contact">კონტაქტი</a></li>
                     </ul>
                 </div>
-                <!-- კონტაქტის ინფორმაცია -->
-                <div class="footer-section">
+                <div class="footer-section" id="contact" data-cad-surface>
                     <h3>კონტაქტი</h3>
-                    <p>Email: <a href="mailto:naormala@gmail.com">naormala@gmail.com</a></p>
-                    <p>mobile: <a href="tel:+995593222033">+995 593 222 033</a></p>
+                    <p><a class="contact-number" href="tel:+995593222033">+995 593 222 033</a></p>
+                    <p><a class="contact-email" href="mailto:naormala@gmail.com">naormala@gmail.com</a></p>
                     <p>თბილისი, საქართველო</p>
                 </div>
             </div>
-            <!-- ფუტერის ქვედა ნაწილი -->
-            <div class="footer-bottom">
-                <p>© {{ now().year }} არქჰაბი. ყველა უფლება დაცულია.{% if current_user.is_authenticated and current_user.is_admin %} | <a href="#" onclick="openAdminPanel()" style="color: rgba(255, 255, 255, 0.7); text-decoration: none;">ადმინ პანელი</a>{% endif %}</p>
+            <div class="footer-bottom" data-cad-surface>
+                <p>© {{ now().year }} არქჰაბი. ყველა უფლება დაცულია.{% if current_user.is_authenticated and current_user.is_admin %} | <a href="/admin" class="footer-admin-link">ადმინ პანელი</a>{% endif %}</p>
             </div>
         </div>
     </footer>
 
-    <!-- Gallery Modal (reused from main page) -->
-    <div class="gallery-modal" id="galleryModal" data-cad-surface>
-        <div class="gallery-modal-content">
-            <!-- Gallery container -->
-            <div class="gallery" id="gallery">
-                <!-- Slides container -->
-                <div class="gallery-container">
-                    <div class="carousel-container" id="galleryCarouselContainer">
-                        <!-- Slides will be added dynamically -->
-                    </div>
-                </div>
-                
-                <!-- Close icon -->
-                <span class="close-icon" id="galleryCloseBtn">✕</span>
-                
-                <!-- Navigation icons -->
-                <span class="nav-icon prev" id="galleryPrevBtn">‹</span>
-                <span class="nav-icon next" id="galleryNextBtn">›</span>
-                
-                <!-- Dots -->
-                <div class="dots" id="galleryDots">
-                    <!-- Dots will be added dynamically -->
-                </div>
+    <!-- კონსულტაციის სრული მიმოწერის მოდალი -->
+    <dialog class="cabinet-dialog" id="consultationDetailModal" aria-label="კონსულტაციის დეტალები">
+        <div class="cabinet-dialog-inner">
+            <div class="cabinet-dialog-head">
+                <h3 id="consultationModalTitle">კონსულტაცია</h3>
+                <button type="button" class="cabinet-btn is-sm" id="consultationModalClose">✕ დახურვა</button>
             </div>
-            
-            <!-- No photos message -->
+            <div class="cabinet-dialog-body" id="consultationModalBody"></div>
+        </div>
+    </dialog>
+
+    <!-- გალერეის მოდალური ფანჯარა -->
+    <dialog class="gallery-modal" id="galleryModal" role="dialog" aria-modal="true" aria-label="პროექტის ფოტოგალერეა" data-cad-surface>
+        <div class="gallery-modal-content">
+            <div class="gallery-counter" id="galleryCounter" aria-live="polite" hidden>1 / 1</div>
+            <button type="button" class="close-icon" id="galleryCloseBtn" aria-label="გალერეის დახურვა" autofocus>✕</button>
+            <div class="gallery" id="gallery">
+                <div class="gallery-container">
+                    <div class="carousel-container" id="galleryCarouselContainer"></div>
+                </div>
+                <button type="button" class="nav-icon prev" id="galleryPrevBtn" aria-label="წინა ფოტო">‹</button>
+                <button type="button" class="nav-icon next" id="galleryNextBtn" aria-label="შემდეგი ფოტო">›</button>
+                <div class="dots" id="galleryDots"></div>
+            </div>
             <div class="no-photos hidden cad-object" id="galleryNoPhotos">
                 <h3>ფოტოები არ არის</h3>
-                <p>ამ ქარდისთვის ფოტოები ჯერ არ არის ატვირთული</p>
+                <p>ამ პროექტისთვის ფოტოები ჯერ არ არის ატვირთული</p>
+            </div>
+            <div class="gallery-caption cad-object" data-cad-perimeter data-cad-surface>
+                <dl class="gallery-title-block">
+                    <div>
+                        <dt>პროექტი</dt>
+                        <dd id="galleryProjectNumber"></dd>
+                    </div>
+                    <div hidden>
+                        <dt>ფართობი</dt>
+                        <dd id="galleryProjectArea"></dd>
+                    </div>
+                </dl>
+                <a id="galleryInquiry" href="mailto:naormala@gmail.com">მოგვწერეთ ამ პროექტზე <span aria-hidden="true">↗</span></a>
             </div>
         </div>
-    </div>
+    </dialog>
 
-    <!-- მთავარი JavaScript ფაილი (საჭიროა კარუსელისთვის) -->
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 
-    <!-- User profile page specific JavaScript -->
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            const loadingState = document.getElementById('loadingState');
-            const noProjectsState = document.getElementById('noProjectsState');
-            const projectsGrid = document.getElementById('likedProjectsGrid');
-            const backToHomeBtn = document.getElementById('backToHomeBtn');
-            const backToHomeHeaderLink = document.getElementById('backToHomeHeaderLink');
-            const mobileLogoutBtn = document.getElementById('mobileLogoutBtn');
-            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-
-            const secureFetch = async (url, options = {}) => {
-                const headers = {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': csrfToken,
-                    ...options.headers,
-                };
-                return fetch(url, { ...options, headers });
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const tabButtons = Array.from(document.querySelectorAll('.cabinet-tab-btn'));
+            const tabPanels = {
+                consultations: document.getElementById('panelConsultations'),
+                generated: document.getElementById('panelGenerated'),
+                liked: document.getElementById('panelLiked'),
+                profile: document.getElementById('panelProfile'),
             };
 
-            if (mobileLogoutBtn) {
-                mobileLogoutBtn.addEventListener('click', async () => {
-                    try {
-                        const response = await secureFetch('/api/logout', { method: 'POST' });
-                        const data = await response.json();
-                        if (response.ok && data.success) {
-                            window.location.href = '/';
-                        }
-                    } catch (error) {
-                        console.error('Logout error:', error);
-                    }
+            const kpiConsultations = document.getElementById('kpiConsultations');
+            const kpiGenerated = document.getElementById('kpiGenerated');
+            const kpiLiked = document.getElementById('kpiLiked');
+            const badgeConsultations = document.getElementById('badgeConsultations');
+            const badgeGenerated = document.getElementById('badgeGenerated');
+            const badgeLiked = document.getElementById('badgeLiked');
+
+            const loadingState = document.getElementById('loadingState');
+            const noProjectsState = document.getElementById('noProjectsState');
+            const likedGrid = document.getElementById('likedProjectsGrid');
+            const consultationsEmpty = document.getElementById('consultationsEmpty');
+            const consultationsList = document.getElementById('consultationsList');
+            const generatedEmpty = document.getElementById('generatedEmpty');
+            const generatedGrid = document.getElementById('generatedGrid');
+
+            const consultModal = document.getElementById('consultationDetailModal');
+            const consultModalTitle = document.getElementById('consultationModalTitle');
+            const consultModalBody = document.getElementById('consultationModalBody');
+            const consultModalClose = document.getElementById('consultationModalClose');
+
+            const cabinetFetch = async (url, options = {}) => {
+                const headers = {
+                    'X-CSRFToken': csrfToken,
+                    ...(options.headers || {}),
+                };
+                if (options.body && !(options.body instanceof FormData) && !headers['Content-Type']) {
+                    headers['Content-Type'] = 'application/json';
+                }
+                return fetch(url, { credentials: 'same-origin', ...options, headers });
+            };
+
+            const formatDateKa = (isoStr) => {
+                if (!isoStr) return '';
+                const d = new Date(isoStr);
+                if (Number.isNaN(d.getTime())) return '';
+                return d.toLocaleDateString('ka-GE', { year: 'numeric', month: '2-digit', day: '2-digit' });
+            };
+
+            const CONSULT_STATUS_LABELS = {
+                active: { text: 'აქტიური', cls: '' },
+                sent_to_architect: { text: 'გაგზავნილია არქიტექტორთან', cls: 'is-pending' },
+                reviewed: { text: 'განხილულია არქიტექტორის მიერ', cls: 'is-done' },
+                archived: { text: 'არქივი', cls: '' },
+            };
+
+            const GEN_STATUS_LABELS = {
+                draft: { text: 'კონცეფცია', cls: '' },
+                quote_requested: { text: 'ფასის დათვლა მოთხოვნილია', cls: 'is-pending' },
+                in_review: { text: 'არქიტექტორის განხილვაშია', cls: 'is-pending' },
+                completed: { text: 'შეფასებულია', cls: 'is-done' },
+            };
+
+            // Tabs
+            function activateTab(tabName) {
+                const target = tabPanels[tabName] ? tabName : 'consultations';
+                tabButtons.forEach((btn) => {
+                    const active = btn.dataset.tab === target;
+                    btn.classList.toggle('is-active', active);
+                    btn.setAttribute('aria-selected', String(active));
+                });
+                Object.entries(tabPanels).forEach(([name, panel]) => {
+                    if (panel) panel.hidden = name !== target;
                 });
             }
-            
-            // Load liked projects
+
+            tabButtons.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const tab = btn.dataset.tab;
+                    activateTab(tab);
+                    if (history.replaceState) {
+                        history.replaceState(null, '', '#' + tab);
+                    }
+                });
+            });
+
+            const initialHash = (window.location.hash || '').replace('#', '').trim();
+            if (tabPanels[initialHash]) {
+                activateTab(initialHash);
+            }
+
+            // Logout
+            async function performCabinetLogout() {
+                try {
+                    const res = await cabinetFetch('/api/logout', { method: 'POST' });
+                    const data = await res.json();
+                    if (res.ok && data.success) window.location.href = '/';
+                } catch (err) {
+                    console.error('Logout error:', err);
+                }
+            }
+
+            document.getElementById('cabinetLogoutBtn')?.addEventListener('click', performCabinetLogout);
+            document.getElementById('mobileLogoutBtn')?.addEventListener('click', performCabinetLogout);
+
+            // Profile Info Form
+            const profileInfoForm = document.getElementById('profileInfoForm');
+            const profileInfoStatus = document.getElementById('profileInfoStatus');
+            profileInfoForm?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                profileInfoStatus.textContent = '';
+                profileInfoStatus.className = 'cabinet-form-status';
+                const payload = {
+                    first_name: document.getElementById('profileFirstName').value.trim(),
+                    last_name: document.getElementById('profileLastName').value.trim(),
+                    phone: document.getElementById('profilePhone').value.trim(),
+                };
+                try {
+                    const res = await cabinetFetch('/api/user/profile', {
+                        method: 'PUT',
+                        body: JSON.stringify(payload),
+                    });
+                    const data = await res.json();
+                    if (res.ok && data.success) {
+                        profileInfoStatus.textContent = data.message || 'შენახულია';
+                        profileInfoStatus.classList.add('is-ok');
+                        const nameEl = document.getElementById('cabinetUserName');
+                        const phoneEl = document.getElementById('cabinetUserPhone');
+                        const mobStatusEl = document.getElementById('mobileUserStatus');
+                        if (nameEl && data.profile?.display_name) nameEl.textContent = data.profile.display_name;
+                        if (mobStatusEl && data.profile?.display_name) mobStatusEl.textContent = data.profile.display_name;
+                        if (phoneEl) phoneEl.textContent = data.profile?.phone || 'ტელეფონი არ არის მითითებული';
+                    } else {
+                        profileInfoStatus.textContent = data.error || 'შენახვა ვერ მოხერხდა';
+                        profileInfoStatus.classList.add('is-err');
+                    }
+                } catch {
+                    profileInfoStatus.textContent = 'კავშირის შეცდომა';
+                    profileInfoStatus.classList.add('is-err');
+                }
+            });
+
+            // Password Form
+            const passwordForm = document.getElementById('profilePasswordForm');
+            const passwordStatus = document.getElementById('profilePasswordStatus');
+            passwordForm?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                passwordStatus.textContent = '';
+                passwordStatus.className = 'cabinet-form-status';
+                const cur = document.getElementById('currentPasswordInput').value;
+                const next = document.getElementById('newPasswordInput').value;
+                const conf = document.getElementById('confirmPasswordInput').value;
+                if (next !== conf) {
+                    passwordStatus.textContent = 'ახალი პაროლები არ ემთხვევა';
+                    passwordStatus.classList.add('is-err');
+                    return;
+                }
+                try {
+                    const res = await cabinetFetch('/api/user/password', {
+                        method: 'PUT',
+                        body: JSON.stringify({ current_password: cur, new_password: next }),
+                    });
+                    const data = await res.json();
+                    if (res.ok && data.success) {
+                        passwordStatus.textContent = data.message || 'პაროლი შეიცვალა';
+                        passwordStatus.classList.add('is-ok');
+                        passwordForm.reset();
+                    } else {
+                        passwordStatus.textContent = data.error || 'შეცდომა';
+                        passwordStatus.classList.add('is-err');
+                    }
+                } catch {
+                    passwordStatus.textContent = 'კავშირის შეცდომა';
+                    passwordStatus.classList.add('is-err');
+                }
+            });
+
+            // Consultations Modal
+            consultModalClose?.addEventListener('click', () => consultModal?.close());
+            consultModal?.addEventListener('click', (e) => {
+                if (e.target === consultModal) consultModal.close();
+            });
+
+            async function openConsultationModal(sessionId) {
+                try {
+                    const res = await cabinetFetch(`/api/user/consultations/${sessionId}`);
+                    const data = await res.json();
+                    if (!res.ok || !data.success) return;
+                    const c = data.consultation;
+                    consultModalTitle.textContent = c.title || `კონსულტაცია #${c.id}`;
+                    consultModalBody.replaceChildren();
+
+                    if (c.architect_note) {
+                        const noteBox = document.createElement('div');
+                        noteBox.className = 'architect-note-box';
+                        const strong = document.createElement('strong');
+                        strong.textContent = 'Archub არქიტექტორის კომენტარი';
+                        const p = document.createElement('div');
+                        p.textContent = c.architect_note;
+                        noteBox.append(strong, p);
+                        consultModalBody.appendChild(noteBox);
+                    }
+
+                    (c.messages || []).forEach((msg) => {
+                        const bubble = document.createElement('div');
+                        bubble.className = `chat-bubble ${msg.role === 'user' ? 'is-user' : 'is-assistant'}`;
+                        const roleEl = document.createElement('div');
+                        roleEl.className = 'chat-bubble-role';
+                        roleEl.textContent = msg.role === 'user' ? 'თქვენი კითხვა' : 'Archub AI კონსულტანტი';
+                        const bodyEl = document.createElement('div');
+                        bodyEl.textContent = msg.content || '';
+                        bubble.append(roleEl, bodyEl);
+                        if (Array.isArray(msg.citations) && msg.citations.length > 0) {
+                            const citWrap = document.createElement('div');
+                            citWrap.className = 'chat-citations';
+                            msg.citations.forEach((cit) => {
+                                const chip = document.createElement('span');
+                                chip.className = 'cabinet-chip';
+                                chip.textContent = typeof cit === 'string' ? cit : (cit.label || cit.article || '');
+                                if (chip.textContent) citWrap.appendChild(chip);
+                            });
+                            bubble.appendChild(citWrap);
+                        }
+                        consultModalBody.appendChild(bubble);
+                    });
+
+                    consultModal.showModal();
+                } catch (err) {
+                    console.error('Consultation detail error:', err);
+                }
+            }
+
+            async function loadConsultations() {
+                try {
+                    const res = await cabinetFetch('/api/user/consultations');
+                    const data = await res.json();
+                    const items = (res.ok && data.success && Array.isArray(data.consultations)) ? data.consultations : [];
+                    kpiConsultations.textContent = String(items.length);
+                    badgeConsultations.textContent = String(items.length);
+
+                    if (!items.length) {
+                        consultationsList.classList.add('hidden');
+                        consultationsEmpty.classList.remove('hidden');
+                        return;
+                    }
+
+                    consultationsEmpty.classList.add('hidden');
+                    consultationsList.classList.remove('hidden');
+                    consultationsList.replaceChildren();
+
+                    items.forEach((item) => {
+                        const card = document.createElement('article');
+                        card.className = 'consultation-card';
+
+                        const top = document.createElement('div');
+                        top.className = 'consultation-card-top';
+                        const title = document.createElement('h3');
+                        title.className = 'consultation-card-title';
+                        title.textContent = item.title || `კონსულტაცია #${item.id}`;
+                        const st = CONSULT_STATUS_LABELS[item.status] || { text: item.status, cls: '' };
+                        const badge = document.createElement('span');
+                        badge.className = `status-badge ${st.cls}`;
+                        badge.textContent = st.text;
+                        top.append(title, badge);
+                        card.appendChild(top);
+
+                        if (Array.isArray(item.topics) && item.topics.length) {
+                            const topicsWrap = document.createElement('div');
+                            topicsWrap.className = 'consultation-topics';
+                            item.topics.forEach((t) => {
+                                const chip = document.createElement('span');
+                                chip.className = 'cabinet-chip';
+                                chip.textContent = String(t);
+                                topicsWrap.appendChild(chip);
+                            });
+                            card.appendChild(topicsWrap);
+                        }
+
+                        if (item.last_preview) {
+                            const preview = document.createElement('p');
+                            preview.className = 'consultation-preview';
+                            preview.textContent = item.last_preview + (item.last_preview.length >= 180 ? '…' : '');
+                            card.appendChild(preview);
+                        }
+
+                        if (item.architect_note) {
+                            const noteBox = document.createElement('div');
+                            noteBox.className = 'architect-note-box';
+                            const stLabel = document.createElement('strong');
+                            stLabel.textContent = 'არქიტექტორის კომენტარი';
+                            const noteTxt = document.createElement('div');
+                            noteTxt.textContent = item.architect_note;
+                            noteBox.append(stLabel, noteTxt);
+                            card.appendChild(noteBox);
+                        }
+
+                        const foot = document.createElement('div');
+                        foot.className = 'consultation-card-foot';
+                        const meta = document.createElement('span');
+                        meta.className = 'consultation-meta-line';
+                        meta.textContent = `${item.messages_count || 0} შეტყობინება · ${formatDateKa(item.updated_at || item.created_at)}`;
+
+                        const actions = document.createElement('div');
+                        actions.className = 'consultation-card-actions';
+
+                        const viewBtn = document.createElement('button');
+                        viewBtn.type = 'button';
+                        viewBtn.className = 'cabinet-btn is-sm';
+                        viewBtn.textContent = 'გახსნა';
+                        viewBtn.addEventListener('click', () => openConsultationModal(item.id));
+                        actions.appendChild(viewBtn);
+
+                        if (item.status === 'active') {
+                            const sendBtn = document.createElement('button');
+                            sendBtn.type = 'button';
+                            sendBtn.className = 'cabinet-btn is-sm is-primary';
+                            sendBtn.textContent = 'არქიტექტორთან გაგზავნა';
+                            sendBtn.addEventListener('click', async () => {
+                                sendBtn.disabled = true;
+                                const r = await cabinetFetch(`/api/user/consultations/${item.id}/request-review`, { method: 'POST' });
+                                if (r.ok) loadConsultations();
+                                else sendBtn.disabled = false;
+                            });
+                            actions.appendChild(sendBtn);
+                        }
+
+                        const delBtn = document.createElement('button');
+                        delBtn.type = 'button';
+                        delBtn.className = 'cabinet-btn is-sm is-danger';
+                        delBtn.textContent = 'წაშლა';
+                        delBtn.addEventListener('click', async () => {
+                            if (!confirm('წავშალოთ ეს კონსულტაცია?')) return;
+                            const r = await cabinetFetch(`/api/user/consultations/${item.id}`, { method: 'DELETE' });
+                            if (r.ok) loadConsultations();
+                        });
+                        actions.appendChild(delBtn);
+
+                        foot.append(meta, actions);
+                        card.appendChild(foot);
+                        consultationsList.appendChild(card);
+                    });
+                } catch (err) {
+                    console.error('Consultations load error:', err);
+                }
+            }
+
+            async function loadGeneratedProjects() {
+                try {
+                    const res = await cabinetFetch('/api/user/generated-projects');
+                    const data = await res.json();
+                    const items = (res.ok && data.success && Array.isArray(data.projects)) ? data.projects : [];
+                    kpiGenerated.textContent = String(items.length);
+                    badgeGenerated.textContent = String(items.length);
+
+                    if (!items.length) {
+                        generatedGrid.classList.add('hidden');
+                        generatedEmpty.classList.remove('hidden');
+                        return;
+                    }
+
+                    generatedEmpty.classList.add('hidden');
+                    generatedGrid.classList.remove('hidden');
+                    generatedGrid.replaceChildren();
+
+                    items.forEach((item) => {
+                        const card = document.createElement('article');
+                        card.className = 'generated-card';
+
+                        const top = document.createElement('div');
+                        top.className = 'consultation-card-top';
+                        const title = document.createElement('h3');
+                        title.className = 'consultation-card-title';
+                        title.textContent = item.title || `სახლის კონცეფცია #${item.id}`;
+                        const st = GEN_STATUS_LABELS[item.status] || { text: item.status, cls: '' };
+                        const badge = document.createElement('span');
+                        badge.className = `status-badge ${st.cls}`;
+                        badge.textContent = st.text;
+                        top.append(title, badge);
+                        card.appendChild(top);
+
+                        const renders = document.createElement('div');
+                        renders.className = 'generated-renders-pair';
+                        [item.render_1_url, item.render_2_url].forEach((url, idx) => {
+                            const slot = document.createElement('div');
+                            slot.className = 'generated-render-slot';
+                            const img = createUploadedImage(url, `${item.title} — რენდერი ${idx + 1}`);
+                            if (img) slot.appendChild(img);
+                            else slot.textContent = `რენდერი #${idx + 1}`;
+                            renders.appendChild(slot);
+                        });
+                        card.appendChild(renders);
+
+                        const brief = item.brief || {};
+                        const briefEntries = Object.entries(brief).filter(([, v]) => v !== null && v !== undefined && String(v).trim() !== '');
+                        if (briefEntries.length) {
+                            const chips = document.createElement('div');
+                            chips.className = 'generated-brief-chips';
+                            briefEntries.forEach(([k, v]) => {
+                                const chip = document.createElement('span');
+                                chip.className = 'cabinet-chip';
+                                chip.textContent = `${k}: ${Array.isArray(v) ? v.join(', ') : v}`;
+                                chips.appendChild(chip);
+                            });
+                            card.appendChild(chips);
+                        }
+
+                        if (item.ai_summary) {
+                            const sum = document.createElement('p');
+                            sum.className = 'consultation-preview';
+                            sum.textContent = item.ai_summary;
+                            card.appendChild(sum);
+                        }
+
+                        if (item.architect_note) {
+                            const noteBox = document.createElement('div');
+                            noteBox.className = 'architect-note-box';
+                            const stLabel = document.createElement('strong');
+                            stLabel.textContent = 'არქიტექტორის კომენტარი';
+                            const noteTxt = document.createElement('div');
+                            noteTxt.textContent = item.architect_note;
+                            noteBox.append(stLabel, noteTxt);
+                            card.appendChild(noteBox);
+                        }
+
+                        const foot = document.createElement('div');
+                        foot.className = 'consultation-card-foot';
+                        const meta = document.createElement('span');
+                        meta.className = 'consultation-meta-line';
+                        const plansCount = Array.isArray(item.floorplans) ? item.floorplans.length : 0;
+                        meta.textContent = `${plansCount} სართულის გეგმა · ${formatDateKa(item.created_at)}`;
+
+                        const actions = document.createElement('div');
+                        actions.className = 'consultation-card-actions';
+
+                        if (item.status === 'draft') {
+                            const quoteBtn = document.createElement('button');
+                            quoteBtn.type = 'button';
+                            quoteBtn.className = 'cabinet-btn is-sm is-primary';
+                            quoteBtn.textContent = 'მოითხოვე ზუსტი პროექტირება ↗';
+                            quoteBtn.addEventListener('click', async () => {
+                                quoteBtn.disabled = true;
+                                const r = await cabinetFetch(`/api/user/generated-projects/${item.id}/request-quote`, { method: 'POST' });
+                                if (r.ok) loadGeneratedProjects();
+                                else quoteBtn.disabled = false;
+                            });
+                            actions.appendChild(quoteBtn);
+                        }
+
+                        const delBtn = document.createElement('button');
+                        delBtn.type = 'button';
+                        delBtn.className = 'cabinet-btn is-sm is-danger';
+                        delBtn.textContent = 'წაშლა';
+                        delBtn.addEventListener('click', async () => {
+                            if (!confirm('წავშალოთ ეს კონცეფცია?')) return;
+                            const r = await cabinetFetch(`/api/user/generated-projects/${item.id}`, { method: 'DELETE' });
+                            if (r.ok) loadGeneratedProjects();
+                        });
+                        actions.appendChild(delBtn);
+
+                        foot.append(meta, actions);
+                        card.appendChild(foot);
+                        generatedGrid.appendChild(card);
+                    });
+                } catch (err) {
+                    console.error('Generated projects load error:', err);
+                }
+            }
+
+            // Liked Portfolio Gallery Modal
+            let myGallerySlides = [];
+            let myGalleryDots = [];
+            let myGalleryIndex = 0;
+            const galleryModal = document.getElementById('galleryModal');
+            const galleryCloseBtn = document.getElementById('galleryCloseBtn');
+            const galleryPrevBtn = document.getElementById('galleryPrevBtn');
+            const galleryNextBtn = document.getElementById('galleryNextBtn');
+            const galleryCounter = document.getElementById('galleryCounter');
+
+            function showMySlide(idx) {
+                if (!myGallerySlides.length) return;
+                myGalleryIndex = (idx + myGallerySlides.length) % myGallerySlides.length;
+                myGallerySlides.forEach((s, i) => {
+                    s.classList.toggle('active', i === myGalleryIndex);
+                    s.inert = i !== myGalleryIndex;
+                });
+                myGalleryDots.forEach((d, i) => d.classList.toggle('active', i === myGalleryIndex));
+                if (galleryCounter) {
+                    galleryCounter.textContent = `${myGalleryIndex + 1} / ${myGallerySlides.length}`;
+                    galleryCounter.hidden = myGallerySlides.length < 1;
+                }
+            }
+
+            galleryCloseBtn?.addEventListener('click', () => galleryModal?.close());
+            galleryPrevBtn?.addEventListener('click', () => showMySlide(myGalleryIndex - 1));
+            galleryNextBtn?.addEventListener('click', () => showMySlide(myGalleryIndex + 1));
+            galleryModal?.addEventListener('click', (e) => {
+                if (e.target === galleryModal) galleryModal.close();
+            });
+            galleryModal?.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowLeft') { e.preventDefault(); showMySlide(myGalleryIndex - 1); }
+                if (e.key === 'ArrowRight') { e.preventDefault(); showMySlide(myGalleryIndex + 1); }
+            });
+
+            function openLikedGallery(project) {
+                if (!galleryModal) return;
+                const container = document.getElementById('galleryCarouselContainer');
+                const dots = document.getElementById('galleryDots');
+                const gallery = document.getElementById('gallery');
+                const noPhotos = document.getElementById('galleryNoPhotos');
+                container.replaceChildren();
+                dots.replaceChildren();
+
+                const urls = Array.isArray(project.photos) && project.photos.length
+                    ? project.photos
+                    : (project.main_image_url ? [project.main_image_url] : []);
+                const safeUrls = urls.map(getSafeUploadedImageUrl).filter(Boolean);
+
+                const number = `№${project.id}`;
+                const title = String(project.title || '').trim();
+                const areaRaw = String(project.area || '').trim();
+                const area = areaRaw === 'ახალი პროექტი' ? '' : areaRaw;
+                document.getElementById('galleryProjectNumber').textContent = title ? `${number} · ${title}` : number;
+                const areaEl = document.getElementById('galleryProjectArea');
+                areaEl.textContent = area;
+                areaEl.parentElement.hidden = !area;
+                const inqEl = document.getElementById('galleryInquiry');
+                if (inqEl) {
+                    const projectLabel = [title || `პროექტი ${number}`, area].filter(Boolean).join(' · ');
+                    inqEl.search = '?subject=' + encodeURIComponent('Archub — ' + projectLabel);
+                }
+
+                myGallerySlides = [];
+                myGalleryDots = [];
+                safeUrls.forEach((url, idx) => {
+                    const slide = document.createElement('div');
+                    slide.className = `slide ${idx === 0 ? 'active' : ''}`;
+                    slide.inert = idx !== 0;
+                    const img = createUploadedImage(url, `${title || area || number} — ფოტო ${idx + 1}/${safeUrls.length}`, 'cad-slide-image', 'eager');
+                    if (img) slide.appendChild(img);
+
+                    const modalLikeBtn = createLikeButton('gallery-like-btn', project.id, true, 22);
+                    if (modalLikeBtn) {
+                        modalLikeBtn.setAttribute('aria-label', 'შენახულებიდან ამოშლა');
+                        modalLikeBtn.addEventListener('click', async (ev) => {
+                            ev.preventDefault();
+                            ev.stopPropagation();
+                            const r = await cabinetFetch(`/api/projects/${project.id}/like`, { method: 'POST' });
+                            if (r.ok) {
+                                galleryModal.close();
+                                loadLikedProjects();
+                                window.dispatchEvent(new CustomEvent('projectUnliked', { detail: { projectId: project.id } }));
+                                if (window.Toast) window.Toast.info('პროექტი ამოიშალა შენახულებიდან');
+                            }
+                        });
+                        slide.appendChild(modalLikeBtn);
+                    }
+
+                    container.appendChild(slide);
+                    myGallerySlides.push(slide);
+
+                    const dot = document.createElement('button');
+                    dot.type = 'button';
+                    dot.className = `dot cad-object ${idx === 0 ? 'active' : ''}`;
+                    dot.setAttribute('aria-label', `ფოტო ${idx + 1} / ${safeUrls.length}`);
+                    dot.addEventListener('click', () => showMySlide(idx));
+                    dots.appendChild(dot);
+                    myGalleryDots.push(dot);
+                });
+
+                const hasAny = safeUrls.length > 0;
+                gallery.style.display = hasAny ? 'block' : 'none';
+                noPhotos.classList.toggle('hidden', hasAny);
+                if (galleryPrevBtn) galleryPrevBtn.hidden = safeUrls.length < 2;
+                if (galleryNextBtn) galleryNextBtn.hidden = safeUrls.length < 2;
+                dots.hidden = safeUrls.length < 2;
+                myGalleryIndex = 0;
+                if (galleryCounter) {
+                    galleryCounter.textContent = hasAny ? `1 / ${safeUrls.length}` : '';
+                    galleryCounter.hidden = !hasAny;
+                }
+                galleryModal.showModal();
+            }
+
             async function loadLikedProjects() {
                 try {
-                    const response = await fetch('/api/user/liked-projects');
-                    const data = await response.json();
-                    
+                    const res = await fetch('/api/user/liked-projects');
+                    const data = await res.json();
+                    const items = (res.ok && data.success && Array.isArray(data.projects)) ? data.projects : [];
                     loadingState.classList.add('hidden');
-                    
-                    if (data.success && data.projects.length > 0) {
-                        projectsGrid.classList.remove('hidden');
-                        displayProjects(data.projects);
-                    } else {
+                    kpiLiked.textContent = String(items.length);
+                    badgeLiked.textContent = String(items.length);
+
+                    if (!items.length) {
+                        likedGrid.classList.add('hidden');
                         noProjectsState.classList.remove('hidden');
+                        return;
                     }
-                } catch (error) {
-                    console.error('Error loading liked projects:', error);
+
+                    noProjectsState.classList.add('hidden');
+                    likedGrid.classList.remove('hidden');
+                    likedGrid.replaceChildren();
+
+                    items.forEach((project, idx) => {
+                        const card = document.createElement('article');
+                        card.className = 'project-card cad-object';
+                        card.setAttribute('data-project-id', project.id);
+
+                        const media = document.createElement('div');
+                        media.className = 'portfolio-card-media';
+                        const img = createUploadedImage(project.main_image_url, project.title || project.area || `პროექტი №${project.id}`, 'card-image');
+                        media.appendChild(img || createImagePlaceholder());
+
+                        const badge = document.createElement('span');
+                        badge.className = 'portfolio-card-index';
+                        badge.textContent = `№ ${String(idx + 1).padStart(2, '0')}`;
+                        media.appendChild(badge);
+
+                        const photosCnt = Array.isArray(project.photos) ? project.photos.length : 0;
+                        if (photosCnt > 0) {
+                            const pBadge = document.createElement('span');
+                            pBadge.className = 'portfolio-card-photos';
+                            pBadge.textContent = `${photosCnt} ფოტო ↗`;
+                            media.appendChild(pBadge);
+                        }
+
+                        const footer = document.createElement('div');
+                        footer.className = 'portfolio-card-footer';
+                        const metaTop = document.createElement('div');
+                        metaTop.className = 'portfolio-card-meta-top';
+
+                        const rawTitle = String(project.title || '').trim();
+                        const rawArea = String(project.area || '').trim();
+                        const isGeneric = !rawArea || rawArea === 'ახალი პროექტი';
+
+                        const catEl = document.createElement('span');
+                        catEl.className = 'portfolio-card-cat';
+                        const dot = document.createElement('span');
+                        dot.className = 'portfolio-card-dot';
+                        const catTxt = document.createElement('span');
+                        catTxt.textContent = rawTitle ? (project.category_label || 'არქიტექტურული პროექტი') : 'შენახული პროექტი';
+                        catEl.append(dot, catTxt);
+                        metaTop.appendChild(catEl);
+
+                        if (rawTitle && !isGeneric) {
+                            const areaEl = document.createElement('span');
+                            areaEl.className = 'portfolio-card-area';
+                            areaEl.textContent = rawArea;
+                            metaTop.appendChild(areaEl);
+                        }
+                        footer.appendChild(metaTop);
+
+                        const h3 = document.createElement('h3');
+                        h3.className = 'portfolio-card-title';
+                        h3.textContent = rawTitle || (!isGeneric ? rawArea : `პროექტი № ${String(project.id).padStart(2, '0')}`);
+                        footer.appendChild(h3);
+
+                        if (project.location) {
+                            const loc = document.createElement('span');
+                            loc.className = 'portfolio-card-location';
+                            loc.textContent = project.location;
+                            footer.appendChild(loc);
+                        }
+
+                        card.append(media, footer);
+                        card.addEventListener('click', () => openLikedGallery(project));
+
+                        const likeBtn = createLikeButton('like-btn cad-object', project.id, true);
+                        if (likeBtn) {
+                            likeBtn.setAttribute('aria-label', 'შენახულებიდან ამოშლა');
+                            likeBtn.addEventListener('click', async (e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                likeBtn.disabled = true;
+                                const r = await cabinetFetch(`/api/projects/${project.id}/like`, { method: 'POST' });
+                                if (r.ok) {
+                                    loadLikedProjects();
+                                    window.dispatchEvent(new CustomEvent('projectUnliked', { detail: { projectId: project.id } }));
+                                    if (window.Toast) window.Toast.info('პროექტი ამოიშალა შენახულებიდან');
+                                } else {
+                                    likeBtn.disabled = false;
+                                }
+                            });
+                            card.appendChild(likeBtn);
+                        }
+
+                        likedGrid.appendChild(card);
+                    });
+                } catch (err) {
+                    console.error('Liked projects error:', err);
                     loadingState.classList.add('hidden');
                     noProjectsState.classList.remove('hidden');
                 }
             }
-            // Expose for other scripts
+
             window.loadLikedProjects = loadLikedProjects;
+            window.addEventListener('projectLiked', loadLikedProjects);
+            window.addEventListener('projectUnliked', loadLikedProjects);
 
-            const refreshLikedProjects = () => loadLikedProjects();
-            window.addEventListener('storage', (event) => {
-                if (event.key === 'projectLiked' || event.key === 'projectUnliked') {
-                    refreshLikedProjects();
-                }
-            });
-            window.addEventListener('projectLiked', refreshLikedProjects);
-            window.addEventListener('projectUnliked', refreshLikedProjects);
-            
-            // Display projects in grid
-            function displayProjects(projects) {
-                const grid = document.getElementById('likedProjectsGrid');
-                grid.replaceChildren();
-                
-                projects.forEach(project => {
-                    const projectCard = document.createElement('div');
-                    projectCard.className = 'project-card cad-object';
-                    projectCard.setAttribute('data-project-id', project.id);
-                    projectCard.onclick = () => openGallery(project);
-
-                    const image = createUploadedImage(project.main_image_url, project.area, 'card-image');
-                    projectCard.appendChild(image || createImagePlaceholder());
-
-                    const cardInfo = document.createElement('div');
-                    cardInfo.className = 'card-info';
-                    const cardArea = document.createElement('div');
-                    cardArea.className = 'card-area';
-                    cardArea.textContent = String(project.area || '');
-                    cardInfo.appendChild(cardArea);
-                    projectCard.appendChild(cardInfo);
-
-                    const likeBtn = createLikeButton('like-btn cad-object', project.id, true);
-                    if (likeBtn) {
-                        likeBtn.addEventListener('click', (e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            handleUnlikeClick(project.id, projectCard);
-                        });
-                        projectCard.appendChild(likeBtn);
-                    }
-                    
-                    grid.appendChild(projectCard);
-                });
-            }
-            
-            // Handle unlike click
-            async function handleUnlikeClick(projectId, projectCard) {
-                // Show confirmation dialog
-                const confirmed = confirm('ნამდვილად გსურთ ამ პროექტის მოწონების გაუქმება? პროექტი წაიშლება თქვენი პირადი გვერდიდან.');
-                
-                if (!confirmed) {
-                    return; // User cancelled, do nothing
-                }
-                
-                try {
-                    const response = await secureFetch(`/api/projects/${projectId}/like`, {
-                        method: 'POST'
-                    });
-                    
-                    const data = await response.json();
-                    
-                    if (response.ok && data.success) {
-                        // Remove the card from the grid
-                        projectCard.remove();
-                        
-                        // რეალ-ტაიმ განახლება მთავარი გვერდისთვის
-                        localStorage.setItem('projectUnliked', JSON.stringify({
-                            projectId: projectId,
-                            timestamp: Date.now()
-                        }));
-                        window.dispatchEvent(new CustomEvent('projectUnliked', {
-                            detail: { projectId: projectId }
-                        }));
-                        
-                        // Check if there are any remaining projects
-                        const remainingProjects = document.querySelectorAll('.project-card');
-                        if (remainingProjects.length === 0) {
-                            // Show "no projects" message
-                            document.getElementById('likedProjectsGrid').classList.add('hidden');
-                            document.getElementById('noProjectsState').classList.remove('hidden');
-                        }
-                    } else {
-                        // Error handling
-                        const errorMessage = data.error || 'შეცდომა მოწონების გაუქმებისას';
-                        alert(`შეცდომა: ${errorMessage}`);
-                    }
-                    
-                } catch (error) {
-                    console.error('Error during unlike:', error);
-                    alert('შეცდომა სერვერთან კავშირისას.');
-                }
-            }
-            
-            // Gallery variables
-            let currentSlide = 0;
-            let totalSlides = 0;
-            
-            // Open gallery modal
-            function openGallery(project) {
-                const modal = document.getElementById('galleryModal');
-                const galleryContainer = document.getElementById('galleryCarouselContainer');
-                const dotsContainer = document.getElementById('galleryDots');
-                const noPhotosDiv = document.getElementById('galleryNoPhotos');
-                
-                if (!modal || !galleryContainer || !dotsContainer) {
-                    console.error('Gallery elements not found');
-                    return;
-                }
-                
-                // Clear previous content
-                galleryContainer.replaceChildren();
-                dotsContainer.replaceChildren();
-                
-                // Get all photos (main image + gallery photos)
-                const allPhotos = [];
-                if (project.main_image_url) {
-                    allPhotos.push(project.main_image_url);
-                }
-                if (Array.isArray(project.photos) && project.photos.length > 0) {
-                    allPhotos.push(...project.photos);
-                }
-                
-                // Only local uploaded images are allowed; duplicates are removed.
-                const validPhotos = Array.from(new Set(
-                    allPhotos.map(window.getSafeUploadedImageUrl).filter(Boolean)
-                ));
-                
-                if (validPhotos.length === 0) {
-                    noPhotosDiv.classList.remove('hidden');
-                    modal.classList.add('active');
-                    document.body.style.overflow = 'hidden';
-                    return;
-                }
-                
-                noPhotosDiv.classList.add('hidden');
-                
-                // Create slides
-                validPhotos.forEach((photoUrl, index) => {
-                    const slide = document.createElement('div');
-                    slide.className = `slide ${index === 0 ? 'active' : ''}`;
-                    const image = createUploadedImage(photoUrl, `Gallery image ${index + 1}`, 'cad-slide-image', index === 0 ? 'eager' : 'lazy');
-                    if (!image) return;
-                    slide.appendChild(image);
-                    galleryContainer.appendChild(slide);
-                    
-                    // Create dot
-                    const dot = document.createElement('button');
-                    dot.type = 'button';
-                    dot.className = `dot cad-object ${index === 0 ? 'active' : ''}`;
-                    dot.onclick = () => goToSlide(index);
-                    dotsContainer.appendChild(dot);
-                });
-                
-                // Set up variables
-                currentSlide = 0;
-                totalSlides = validPhotos.length;
-                
-                // Show modal
-                modal.classList.add('active');
-                document.body.style.overflow = 'hidden';
-            }
-            
-            // Go to specific slide
-            function goToSlide(index) {
-                const slides = document.querySelectorAll('#galleryCarouselContainer .slide');
-                const dots = document.querySelectorAll('#galleryDots .dot');
-                
-                if (slides.length === 0) return;
-                
-                // Hide all slides
-                slides.forEach(slide => slide.classList.remove('active'));
-                dots.forEach(dot => dot.classList.remove('active'));
-                
-                // Show current slide
-                if (slides[index]) {
-                    slides[index].classList.add('active');
-                }
-                if (dots[index]) {
-                    dots[index].classList.add('active');
-                }
-                
-                currentSlide = index;
-            }
-            
-            // Previous slide
-            function prevSlide() {
-                if (totalSlides === 0) return;
-                currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
-                goToSlide(currentSlide);
-            }
-            
-            // Next slide
-            function nextSlide() {
-                if (totalSlides === 0) return;
-                currentSlide = (currentSlide + 1) % totalSlides;
-                goToSlide(currentSlide);
-            }
-            
-            // Close gallery
-            function closeGallery() {
-                const modal = document.getElementById('galleryModal');
-                if (modal) {
-                    modal.classList.remove('active');
-                    document.body.style.overflow = '';
-                }
-            }
-            
-            // Back to home functionality (simple redirect)
-            if (backToHomeBtn) {
-                backToHomeBtn.onclick = (e) => {
-                    window.location.href = '/';
-                };
-            }
-            
-            // Set up gallery event listeners
-            document.getElementById('galleryCloseBtn').onclick = closeGallery;
-            document.getElementById('galleryPrevBtn').onclick = prevSlide;
-            document.getElementById('galleryNextBtn').onclick = nextSlide;
-            
-            // Close gallery when clicking outside
-            document.getElementById('galleryModal').onclick = (e) => {
-                if (e.target.id === 'galleryModal') {
-                    closeGallery();
-                }
-            };
-            
-            // Keyboard navigation
-            document.addEventListener('keydown', (e) => {
-                const modal = document.getElementById('galleryModal');
-                if (!modal.classList.contains('active')) return;
-                
-                if (e.key === 'Escape') {
-                    closeGallery();
-                } else if (e.key === 'ArrowLeft') {
-                    prevSlide();
-                } else if (e.key === 'ArrowRight') {
-                    nextSlide();
-                }
-            });
-            
+            loadConsultations();
+            loadGeneratedProjects();
             loadLikedProjects();
         });
-        
-        // მცირე fallback, თუ მთავარი script.js არ არის ჩატვირთული
-        if (typeof openAdminPanel !== 'function') {
-            function openAdminPanel() {
-                window.location.href = '/admin';
-            }
-        }
     </script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 import itertools
 import os
 
+from flask import g
 import pytest
 
 # The application chooses its configuration at import time. These values must be
@@ -73,6 +74,7 @@ def make_user():
 @pytest.fixture
 def login_as():
     def login(test_client, user_id):
+        g.pop("_login_user", None)
         with test_client.session_transaction() as session:
             session["_user_id"] = str(user_id)
             session["_fresh"] = True

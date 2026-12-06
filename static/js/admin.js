@@ -157,7 +157,7 @@ function createAdminImagePlaceholder(message = 'ფოტო არ არის
     const placeholder = document.createElement('div');
     placeholder.className = 'image-placeholder';
     placeholder.textContent = message;
-    placeholder.style.cssText = 'width: 100%; min-height: 160px; background: #f8f9fa; border: 2px dashed #ddd; display: flex; align-items: center; justify-content: center; color: #666; font-size: 16px; box-sizing: border-box;';
+    placeholder.style.cssText = 'width: 100%; height: 100%; min-height: 120px; background: var(--adm-surface); border: 1px dashed var(--adm-border-strong); display: flex; align-items: center; justify-content: center; color: var(--adm-muted); font-size: 13px; box-sizing: border-box;';
     return placeholder;
 }
 
@@ -244,63 +244,100 @@ async function loadCardsFromAPI() {
     }
 }
 
+function showAdminToast(message, isError = false) {
+    const toast = document.createElement('div');
+    toast.className = 'adm-toast' + (isError ? ' is-err' : '');
+    toast.textContent = String(message || '');
+    document.body.appendChild(toast);
+    setTimeout(() => {
+        if (toast.parentNode) toast.remove();
+    }, 3400);
+}
+
 // შეცდომის ჩვენება
 function showError(message) {
-    const cardsGrid = document.getElementById('cardsGrid');
-    if (cardsGrid) {
-        const errorDiv = document.createElement('div');
-        errorDiv.style.cssText = 'text-align: center; color: #dc3545; padding: 20px; font-size: 16px; width: 90%; margin: 0 auto; background: #f8d7da; border: 1px solid #f5c6cb;';
-        errorDiv.textContent = message;
-        cardsGrid.insertBefore(errorDiv, cardsGrid.querySelector('.add-card-section'));
-    }
+    showAdminToast(message, true);
 }
 
 // წარმატების შეტყობინების ჩვენება
 function showSuccess(message) {
-    const cardsGrid = document.getElementById('cardsGrid');
-    if (cardsGrid) {
-        const successDiv = document.createElement('div');
-        successDiv.style.cssText = 'text-align: center; color: #155724; padding: 20px; font-size: 16px; width: 90%; margin: 0 auto; background: #d4edda; border: 1px solid #c3e6cb;';
-        successDiv.textContent = message;
-        cardsGrid.insertBefore(successDiv, cardsGrid.querySelector('.add-card-section'));
-        
-        // ავტომატურად წაშალოს 3 წამის შემდეგ
-        setTimeout(() => {
-            if (successDiv.parentNode) {
-                successDiv.parentNode.removeChild(successDiv);
-            }
-        }, 3000);
-    }
+    showAdminToast(message, false);
 }
 
-// ქარდების სიის ჩვენება
+// ქარდების სიის ჩვენება (სრული მეტამონაცემებით + ძებნის ფილტრით)
 function loadCardsList() {
     const cardsGrid = document.getElementById('cardsGrid');
     if (!cardsGrid) return;
-    
-    // Clear only the cards, not the add-card-section
-    cardsGrid.querySelectorAll('.card-item').forEach(card => card.remove());
-    cardsGrid.querySelectorAll('[style*="text-align: center"]').forEach(msg => msg.remove());
-    
-    projectsCards.forEach(card => {
+
+    const searchInput = document.getElementById('adminProjectSearch');
+    const term = (searchInput ? searchInput.value : '').trim().toLowerCase();
+    const filtered = term
+        ? projectsCards.filter((c) => (
+            String(c.title || '').toLowerCase().includes(term) ||
+            String(c.area || '').toLowerCase().includes(term) ||
+            String(c.location || '').toLowerCase().includes(term) ||
+            String(c.category_label || '').toLowerCase().includes(term) ||
+            String(c.id || '').includes(term)
+        ))
+        : projectsCards;
+
+    const navBadge = document.getElementById('navCountProjects');
+    if (navBadge) navBadge.textContent = String(projectsCards.length);
+
+    cardsGrid.replaceChildren();
+
+    filtered.forEach((card, idx) => {
         const cardItem = document.createElement('div');
         cardItem.className = 'card-item';
+        const projectId = getSafeNumericId(card.id);
 
         const preview = document.createElement('div');
         preview.className = 'card-preview';
-        const image = createAdminUploadedImage(card.main_image_url, 'ქარდი');
-        preview.appendChild(image || createAdminImagePlaceholder());
+        if (projectId) {
+            preview.title = 'დააკლიკეთ რედაქტირებისთვის';
+            preview.addEventListener('click', () => editCard(projectId));
+        }
+        const image = createAdminUploadedImage(card.main_image_url, card.title || card.area || 'პროექტი');
+        preview.appendChild(image || createAdminImagePlaceholder('ფოტო არ არის'));
+
+        const plateTag = document.createElement('span');
+        plateTag.className = 'card-plate-tag';
+        plateTag.textContent = `#${card.display_order || card.id || (idx + 1)}`;
+        preview.appendChild(plateTag);
+
+        const photoCnt = Array.isArray(card.photos) ? card.photos.length : 0;
+        const photosTag = document.createElement('span');
+        photosTag.className = 'card-photos-tag';
+        photosTag.textContent = `${photoCnt} ფოტო`;
+        preview.appendChild(photosTag);
 
         const details = document.createElement('div');
         details.className = 'card-details';
-        const area = document.createElement('div');
-        area.className = 'card-area';
-        area.textContent = String(card.area || '');
-        details.appendChild(area);
+
+        const metaRow = document.createElement('div');
+        metaRow.className = 'card-meta-row';
+        const catSpan = document.createElement('span');
+        catSpan.className = 'card-cat-badge';
+        catSpan.textContent = card.category_label || 'არქიტექტურული პროექტი';
+        const areaSpan = document.createElement('span');
+        areaSpan.textContent = (card.area && card.area !== 'ახალი პროექტი') ? card.area : '';
+        metaRow.append(catSpan, areaSpan);
+
+        const titleLine = document.createElement('div');
+        titleLine.className = 'card-title-line';
+        const cleanArea = (card.area && card.area !== 'ახალი პროექტი') ? card.area : '';
+        titleLine.textContent = card.title || cleanArea || `პროექტი №${card.id}`;
+
+        details.append(metaRow, titleLine);
+        if (card.location || card.year) {
+            const locLine = document.createElement('div');
+            locLine.className = 'card-loc-line';
+            locLine.textContent = [card.location, card.year].filter(Boolean).join(' · ');
+            details.appendChild(locLine);
+        }
 
         const actions = document.createElement('div');
         actions.className = 'card-actions';
-        const projectId = getSafeNumericId(card.id);
         if (projectId) {
             actions.append(
                 createAdminTextButton('რედაქტირება', 'edit-btn', () => editCard(projectId)),
@@ -311,35 +348,16 @@ function loadCardsList() {
         cardItem.append(preview, details, actions);
         cardsGrid.appendChild(cardItem);
     });
-    
-    // Add the "Add Project" button as a card-like element after all projects
+
     const addCardItem = document.createElement('div');
-    addCardItem.className = 'card-item';
-    const addPreview = document.createElement('div');
-    addPreview.className = 'card-preview';
-    const addPrompt = createAdminImagePlaceholder('+ პროექტის დამატება');
-    addPrompt.style.borderColor = '#007bff';
-    addPrompt.style.color = '#007bff';
-    addPrompt.style.fontWeight = 'bold';
-    addPrompt.style.cursor = 'pointer';
-    addPrompt.addEventListener('click', addNewCard);
-    addPreview.appendChild(addPrompt);
-
-    const addDetails = document.createElement('div');
-    addDetails.className = 'card-details';
-    const addArea = document.createElement('div');
-    addArea.className = 'card-area';
-    addArea.style.cssText = 'color: #007bff; font-weight: bold;';
-    addArea.textContent = 'ახალი პროექტი';
-    addDetails.appendChild(addArea);
-
-    const addActions = document.createElement('div');
-    addActions.className = 'card-actions';
-    const addButton = createAdminTextButton('დამატება', 'edit-btn', addNewCard);
-    addButton.style.background = '#007bff';
-    addActions.appendChild(addButton);
-
-    addCardItem.append(addPreview, addDetails, addActions);
+    addCardItem.className = 'card-item is-add-card';
+    addCardItem.setAttribute('role', 'button');
+    addCardItem.tabIndex = 0;
+    addCardItem.innerHTML = '<div style="font-size:28px;color:var(--adm-orange);line-height:1;">+</div><strong style="font-size:15px;">ახალი პროექტის დამატება</strong><span style="font-size:12px;color:var(--adm-muted);">შექმნის ახალ ბარათს რედაქტირებისთვის</span>';
+    addCardItem.addEventListener('click', addNewCard);
+    addCardItem.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); addNewCard(); }
+    });
     cardsGrid.appendChild(addCardItem);
 }
 
@@ -354,8 +372,10 @@ async function deleteCard(projectId) {
         const data = await response.json();
         
         if (data.success) {
-            showSuccess(`პროექტი ${data.project_info.area} წარმატებით წაიშალა`);
+            const label = data.project_info?.title || data.project_info?.area || `#${projectId}`;
+            showSuccess(`პროექტი „${label}“ წარმატებით წაიშალა`);
             await loadCardsFromAPI();
+            loadAdminOverview();
             refreshMainPageIfOpen();
         } else {
             showError('შეცდომა ქარდის წაშლისას: ' + data.error);
@@ -398,196 +418,110 @@ function editCard(projectId) {
         : 0;
     if (editModalState.mainPhotoIndex === -1) editModalState.mainPhotoIndex = 0;
     editModalState.originalMainIndex = editModalState.mainPhotoIndex;
-    editModalState.originalArea = project.area || '';
+    const initialArea = project.area === 'ახალი პროექტი' ? '' : (project.area || '');
+    editModalState.originalArea = initialArea;
     editModalState.hasChanges = false;
     
+    const existingModal = document.getElementById('editModal');
+    if (existingModal) existingModal.remove();
+
     const modal = document.createElement('div');
     modal.id = 'editModal';
-    modal.style.cssText = `
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background-color: rgba(0, 0, 0, 0.6);
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        z-index: 1000;
-    `;
+    modal.className = 'adm-modal-backdrop';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'პროექტის რედაქტირება');
+    modal.addEventListener('click', (evt) => {
+        if (evt.target === modal) closeEditModal();
+    });
     
     modal.innerHTML = `
-        <div class="edit-modal-content" style="
-            background: white;
-            padding: 0;
-            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.3);
-            max-width: 900px;
-            width: 95%;
-            max-height: 90vh;
-            overflow: hidden;
-            position: relative;
-        ">
-            <!-- ჰედერი X ღილაკით -->
-            <div style="
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                padding: 20px 25px;
-                border-bottom: 1px solid #e0e0e0;
-                background: #f8f9fa;
-            ">
-                <h2 style="margin: 0; color: #333; font-size: 20px;">პროექტის რედაქტირება</h2>
-                <button 
-                    onclick="closeEditModal()"
-                    style="
-                        background: none;
-                        border: none;
-                        font-size: 28px;
-                        cursor: pointer;
-                        color: #666;
-                        padding: 0;
-                        width: 36px;
-                        height: 36px;
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                        transition: all 0.2s;
-                    "
-                    onmouseover="this.style.background='#e0e0e0'; this.style.color='#333';"
-                    onmouseout="this.style.background='none'; this.style.color='#666';"
-                    title="დახურვა"
-                >×</button>
+        <div class="adm-modal edit-modal-content">
+            <div class="adm-modal-head">
+                <h2>პროექტის რედაქტირება #${projectId}</h2>
+                <button type="button" class="adm-modal-close" onclick="closeEditModal()" aria-label="დახურვა" title="დახურვა">×</button>
             </div>
             
-            <!-- კონტენტი -->
-            <div style="padding: 25px; max-height: calc(90vh - 160px); overflow-y: auto;">
-                <!-- ფართობის ველი -->
-                <div style="margin-bottom: 25px;">
-                    <label for="editArea" style="display: block; margin-bottom: 8px; font-weight: 600; color: #444; font-size: 14px;">ფართობი:</label>
-                    <input 
-                        type="text" 
-                        id="editArea" 
-                        value=""
-                        oninput="markEditModalChanged()"
-                        style="
-                            width: 100%;
-                            padding: 12px 15px;
-                            border: 2px solid #ddd;
-                            font-size: 16px;
-                            box-sizing: border-box;
-                            transition: border-color 0.2s;
-                        "
-                        onfocus="this.style.borderColor='#007bff';"
-                        onblur="this.style.borderColor='#ddd';"
-                        placeholder="მაგ: 120 კვ.მ"
-                    >
+            <div class="adm-modal-body">
+                <div class="adm-modal-grid">
+                    <div class="adm-field is-full">
+                        <label for="editTitle">პროექტის სათაური</label>
+                        <input type="text" id="editTitle" oninput="markEditModalChanged()" placeholder="მაგ: რესტორანი სანაპიროზე">
+                    </div>
+                    <div class="adm-field">
+                        <label for="editCategory">კატეგორია</label>
+                        <select id="editCategory" onchange="markEditModalChanged()">
+                            <option value="other">არქიტექტურული პროექტი</option>
+                            <option value="residential">კერძო სახლი</option>
+                            <option value="multifamily">მრავალბინიანი</option>
+                            <option value="hospitality">სასტუმრო და რესტორანი</option>
+                            <option value="commercial">კომერციული</option>
+                        </select>
+                    </div>
+                    <div class="adm-field">
+                        <label for="editArea">ფართობი *</label>
+                        <input type="text" id="editArea" oninput="markEditModalChanged()" placeholder="მაგ: 640 მ²">
+                    </div>
+                    <div class="adm-field">
+                        <label for="editLocation">ქალაქი / უბანი</label>
+                        <input type="text" id="editLocation" oninput="markEditModalChanged()" placeholder="მაგ: თბილისი, ვაკე">
+                    </div>
+                    <div class="adm-field">
+                        <label for="editYear">წელი</label>
+                        <input type="number" id="editYear" min="1990" max="2100" oninput="markEditModalChanged()" placeholder="2025">
+                    </div>
+                    <div class="adm-field">
+                        <label for="editOrder">ჩვენების რიგითობა (1 = პირველი)</label>
+                        <input type="number" id="editOrder" min="0" max="9999" oninput="markEditModalChanged()" placeholder="1">
+                    </div>
+                    <div class="adm-field is-full">
+                        <label for="editDescription">მოკლე აღწერა (არასავალდებულო)</label>
+                        <textarea id="editDescription" rows="2" oninput="markEditModalChanged()" placeholder="პროექტის მოკლე არქიტექტურული აღწერა..."></textarea>
+                    </div>
                 </div>
                 
-                <!-- ფოტოების სექცია -->
-                <div style="margin-bottom: 20px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                        <label style="font-weight: 600; color: #444; font-size: 14px;">
-                            ფოტოები <span style="color: #888; font-weight: normal;">(გადაათრიეთ რიგის შესაცვლელად)</span>
+                <div>
+                    <div class="adm-photos-head">
+                        <label style="font-weight: 600; color: var(--adm-ink); font-size: 13px;">
+                            ფოტოები <span style="color: var(--adm-muted); font-weight: 400;">(გადაათრიეთ რიგის შესაცვლელად)</span>
                         </label>
-                        <button 
-                            onclick="addPhotosToProject(${projectId})" 
-                            style="
-                                background: #007bff;
-                                color: white;
-                                border: none;
-                                padding: 10px 20px;
-                                cursor: pointer;
-                                font-size: 14px;
-                                font-weight: 500;
-                                display: flex;
-                                align-items: center;
-                                gap: 8px;
-                                transition: background 0.2s;
-                            "
-                            onmouseover="this.style.background='#0056b3';"
-                            onmouseout="this.style.background='#007bff';"
-                        >
-                            <span style="font-size: 18px;">+</span> ფოტოების დამატება
-                        </button>
+                        <button type="button" class="adm-btn is-sm is-dark" onclick="addPhotosToProject(${projectId})">+ ფოტოების დამატება</button>
                     </div>
-                    
-                    <div id="editGalleryPhotos" style="
-                        display: grid;
-                        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-                        gap: 15px;
-                        min-height: 100px;
-                        padding: 15px;
-                        background: #f8f9fa;
-                        border: 2px dashed #ddd;
-                    ">
-                        <!-- ფოტოები აქ ჩაიტვირთება -->
-                    </div>
+                    <div id="editGalleryPhotos" class="adm-photos-grid"></div>
                 </div>
             </div>
             
-            <!-- ფუტერი შენახვის ღილაკით -->
-            <div style="
-                padding: 20px 25px;
-                border-top: 1px solid #e0e0e0;
-                background: #f8f9fa;
-                display: flex;
-                justify-content: flex-end;
-                gap: 12px;
-            ">
-                <button 
-                    onclick="closeEditModal()" 
-                    style="
-                        background: #6c757d;
-                        color: white;
-                        border: none;
-                        padding: 12px 25px;
-                        cursor: pointer;
-                        font-size: 15px;
-                        font-weight: 500;
-                        transition: background 0.2s;
-                    "
-                    onmouseover="this.style.background='#5a6268';"
-                    onmouseout="this.style.background='#6c757d';"
-                >
-                    გაუქმება
-                </button>
-                <button 
-                    onclick="saveProjectUpdate(${projectId})" 
-                    style="
-                        background: #28a745;
-                        color: white;
-                        border: none;
-                        padding: 12px 30px;
-                        cursor: pointer;
-                        font-size: 15px;
-                        font-weight: 600;
-                        transition: background 0.2s;
-                    "
-                    onmouseover="this.style.background='#1e7e34';"
-                    onmouseout="this.style.background='#28a745';"
-                >
-                    შენახვა
-                </button>
+            <div class="adm-modal-foot">
+                <button type="button" class="adm-btn" onclick="closeEditModal()">გაუქმება</button>
+                <button type="button" class="adm-btn is-primary" onclick="saveProjectUpdate(${projectId})">შენახვა</button>
             </div>
         </div>
     `;
     
     document.body.appendChild(modal);
     
-    // ფართობის მნიშვნელობის დაყენება
+    // ყველა ველის მნიშვნელობის შევსება
+    const editTitleInput = document.getElementById('editTitle');
+    const editCategoryInput = document.getElementById('editCategory');
     const editAreaInput = document.getElementById('editArea');
-    if (editAreaInput) editAreaInput.value = project.area || '';
+    const editLocationInput = document.getElementById('editLocation');
+    const editYearInput = document.getElementById('editYear');
+    const editOrderInput = document.getElementById('editOrder');
+    const editDescriptionInput = document.getElementById('editDescription');
 
-    // ფოტოების ჩატვირთვა
+    if (editTitleInput) editTitleInput.value = project.title || '';
+    if (editCategoryInput) editCategoryInput.value = project.category || 'other';
+    if (editAreaInput) editAreaInput.value = initialArea;
+    if (editLocationInput) editLocationInput.value = project.location || '';
+    if (editYearInput) editYearInput.value = project.year != null ? String(project.year) : '';
+    if (editOrderInput) editOrderInput.value = project.display_order != null ? String(project.display_order) : String(project.id || 0);
+    if (editDescriptionInput) editDescriptionInput.value = project.description || '';
+
     renderEditGalleryPhotos();
     
-    // ფოკუსი
     setTimeout(() => {
-        if (editAreaInput) {
-            editAreaInput.focus();
-            editAreaInput.select();
-        }
-    }, 100);
+        if (editTitleInput) editTitleInput.focus();
+    }, 60);
 }
 
 // ცვლილების მარკირება
@@ -646,6 +580,12 @@ async function saveProjectUpdate(projectId) {
     try {
         const formData = new FormData();
         formData.append('area', newArea);
+        formData.append('title', (document.getElementById('editTitle')?.value || '').trim());
+        formData.append('category', document.getElementById('editCategory')?.value || 'other');
+        formData.append('location', (document.getElementById('editLocation')?.value || '').trim());
+        formData.append('year', (document.getElementById('editYear')?.value || '').trim());
+        formData.append('display_order', (document.getElementById('editOrder')?.value || '').trim());
+        formData.append('description', (document.getElementById('editDescription')?.value || '').trim());
         
         // ფოტოების რიგი და მთავარი ფოტო
         formData.append('photos_order', JSON.stringify(editModalState.currentPhotos));
@@ -658,9 +598,9 @@ async function saveProjectUpdate(projectId) {
         const data = await response.json();
         
         if (data.success) {
-            showSuccess(`პროექტი "${data.project.area}" წარმატებით განახლდა`);
+            const label = data.project?.title || data.project?.area || `#${projectId}`;
+            showSuccess(`პროექტი „${label}“ წარმატებით განახლდა`);
             
-            // სტეიტის გასუფთავება პირდაპირ (გაფრთხილების გარეშე)
             const modal = document.getElementById('editModal');
             if (modal) modal.remove();
             editModalState = {
@@ -675,6 +615,7 @@ async function saveProjectUpdate(projectId) {
             };
             
             await loadCardsFromAPI();
+            loadAdminOverview();
             refreshMainPageIfOpen();
         } else {
             showError('შეცდომა პროექტის განახლებისას: ' + data.error);
@@ -706,29 +647,26 @@ function renderEditGalleryPhotos() {
 
     editModalState.currentPhotos.forEach((photoUrl, index) => {
         const photoDiv = document.createElement('div');
-        photoDiv.className = 'photo-item';
+        const isMain = index === editModalState.mainPhotoIndex;
+        photoDiv.className = 'photo-item' + (isMain ? ' is-main' : '');
         photoDiv.draggable = true;
         photoDiv.dataset.index = String(index);
 
-        const isMain = index === editModalState.mainPhotoIndex;
-        photoDiv.style.cssText = `position: relative; background: white; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); cursor: grab; transition: transform 0.2s, box-shadow 0.2s; border: ${isMain ? '3px solid #28a745' : '2px solid #e0e0e0'};`;
-
         const safePhotoUrl = getSafeAdminUploadedImageUrl(photoUrl);
         const preview = document.createElement('div');
-        preview.style.cssText = 'width: 100%; aspect-ratio: 16/9; overflow: hidden;';
+        preview.className = 'photo-item-preview';
         if (safePhotoUrl) {
             const image = createAdminUploadedImage(safePhotoUrl, `პროექტის ფოტო ${index + 1}`);
-            image.style.cssText = 'width: 100%; height: 100%; object-fit: cover;';
             preview.appendChild(image);
         } else {
             preview.appendChild(createAdminImagePlaceholder('არასწორი ფოტო'));
         }
 
         const controls = document.createElement('div');
-        controls.style.cssText = 'padding: 10px; background: #fafafa; display: flex; align-items: center; justify-content: space-between;';
+        controls.className = 'photo-item-controls';
 
         const mainLabel = document.createElement('label');
-        mainLabel.style.cssText = `display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px; color: ${isMain ? '#28a745' : '#666'}; font-weight: ${isMain ? '600' : '400'};`;
+        mainLabel.className = 'photo-item-main-label';
         const mainRadio = document.createElement('input');
         mainRadio.type = 'radio';
         mainRadio.name = 'mainPhoto';
@@ -739,28 +677,27 @@ function renderEditGalleryPhotos() {
         mainLabel.append(mainRadio, mainLabelText);
 
         const buttons = document.createElement('div');
-        buttons.style.cssText = 'display: flex; gap: 8px;';
-        const downloadButton = createAdminTextButton('⬇', '', () => {
+        buttons.style.cssText = 'display: flex; gap: 5px;';
+        const downloadButton = createAdminTextButton('⬇', 'adm-btn is-sm', () => {
             if (safePhotoUrl) downloadPhoto(safePhotoUrl, index);
         });
         downloadButton.title = 'ჩამოტვირთვა';
         downloadButton.disabled = !safePhotoUrl;
-        downloadButton.style.cssText = 'background: #17a2b8; color: white; border: none; width: 28px; height: 28px; cursor: pointer; font-size: 14px;';
-        const removeButton = createAdminTextButton('×', '', () => removePhotoFromEdit(index));
+        downloadButton.style.cssText = 'width: 26px; height: 26px; padding: 0; font-size: 12px;';
+        const removeButton = createAdminTextButton('×', 'adm-btn is-sm is-danger', () => removePhotoFromEdit(index));
         removeButton.title = 'წაშლა';
-        removeButton.style.cssText = 'background: #dc3545; color: white; border: none; width: 28px; height: 28px; cursor: pointer; font-size: 16px; font-weight: bold;';
+        removeButton.style.cssText = 'width: 26px; height: 26px; padding: 0; font-size: 15px;';
         buttons.append(downloadButton, removeButton);
         controls.append(mainLabel, buttons);
         photoDiv.append(preview, controls);
 
         if (isMain) {
             const badge = document.createElement('div');
-            badge.style.cssText = 'position: absolute; top: 8px; left: 8px; background: #28a745; color: white; padding: 4px 10px; font-size: 11px; font-weight: 600;';
+            badge.className = 'photo-item-badge';
             badge.textContent = 'მთავარი';
             photoDiv.appendChild(badge);
         }
 
-        // Drag & Drop ივენთები
         photoDiv.addEventListener('dragstart', handleDragStart);
         photoDiv.addEventListener('dragend', handleDragEnd);
         photoDiv.addEventListener('dragover', handleDragOver);
@@ -1020,7 +957,7 @@ function goToMainPage(event) {
     window.location.href = '/';
 }
 
-// ქარდის დამატების ღილაკის ფუნქცია
+// ქარდის დამატების ღილაკის ფუნქცია — 1 კლიკით ქმნის და მაშინვე ხსნის რედაქტირების მოდალს
 async function addNewCard() {
     try {
         const response = await secureFetch('/api/projects/empty', { method: 'POST' });
@@ -1030,7 +967,12 @@ async function addNewCard() {
         
         if (data.success) {
             await loadCardsFromAPI();
+            loadAdminOverview();
             refreshMainPageIfOpen();
+            const newId = getSafeNumericId(data.project?.id);
+            if (newId) {
+                editCard(newId);
+            }
         } else {
             showError('შეცდომა ცარიელი პროექტის შექმნისას: ' + data.error);
         }
@@ -1287,18 +1229,20 @@ async function loadCarouselImages() {
     }
 }
 
-// კარუსელის ფოტოების რენდერი
+// კარუსელის ფოტოების რენდერი (სწორი პოზიციონირება + 1-კლიკიანი რიგითობა)
 function renderCarouselImages() {
     const carouselGrid = document.getElementById('carouselGrid');
     if (!carouselGrid) return;
 
+    const navCount = document.getElementById('navCountCarousel');
+    if (navCount) navCount.textContent = String(carouselImages.length);
+
     carouselGrid.replaceChildren();
     if (carouselImages.length === 0) {
-        carouselGrid.appendChild(createCarouselAddCard());
+        carouselGrid.appendChild(createCarouselAddCard(true));
         return;
     }
 
-    // დალაგება რიგის მიხედვით
     const sortedImages = [...carouselImages].sort(
         (a, b) => Number(a.order || 0) - Number(b.order || 0)
     );
@@ -1311,44 +1255,63 @@ function renderCarouselImages() {
         card.className = 'carousel-card';
         card.dataset.imageId = String(imageId);
 
-        const image = createAdminUploadedImage(imageData.url, 'კარუსელის ფოტო', 'carousel-card-preview');
-        card.appendChild(image || createAdminImagePlaceholder('არასწორი ფოტო'));
+        const imgBox = document.createElement('div');
+        imgBox.className = 'carousel-card-image';
+        const image = createAdminUploadedImage(imageData.url, `ბანერი #${imageId}`);
+        imgBox.appendChild(image || createAdminImagePlaceholder('არასწორი ფოტო'));
 
-        const info = document.createElement('div');
-        info.className = 'carousel-card-info';
-        const title = document.createElement('div');
-        title.className = 'carousel-card-title';
-        const order = document.createElement('span');
-        order.className = 'carousel-card-order';
-        order.textContent = `რიგი: ${Number(imageData.order || 0)}`;
         const status = document.createElement('span');
-        status.className = 'carousel-card-status';
-        status.classList.add(imageData.is_active ? 'active' : 'inactive');
-        status.textContent = imageData.is_active ? 'აქტიური' : 'არააქტიური';
-        title.append(order, status);
+        status.className = `carousel-card-status ${imageData.is_active ? 'active' : 'inactive'}`;
+        status.textContent = imageData.is_active ? 'აქტიური' : 'გათიშული';
+        imgBox.appendChild(status);
 
-        const details = document.createElement('div');
-        details.className = 'carousel-card-details';
-        const createdDate = new Date(imageData.created_at);
-        const createdText = Number.isNaN(createdDate.getTime())
-            ? '—'
-            : createdDate.toLocaleDateString('ka-GE');
-        details.textContent = `ID: ${imageId} · შექმნილი: ${createdText}`;
+        const idTag = document.createElement('span');
+        idTag.className = 'carousel-card-id';
+        idTag.textContent = `#${imageId}`;
+        imgBox.appendChild(idTag);
+
+        const content = document.createElement('div');
+        content.className = 'carousel-card-content';
+
+        const orderRow = document.createElement('div');
+        orderRow.className = 'carousel-order-row';
+        const orderLabel = document.createElement('span');
+        orderLabel.textContent = 'რიგითობა:';
+        const orderControls = document.createElement('div');
+        orderControls.className = 'carousel-order-controls';
+
+        const orderInput = document.createElement('input');
+        orderInput.type = 'number';
+        orderInput.min = '0';
+        orderInput.max = '10000';
+        orderInput.className = 'carousel-order-input';
+        orderInput.value = String(Number(imageData.order || 0));
+        orderInput.setAttribute('aria-label', `ბანერი #${imageId} რიგითობა`);
+        orderInput.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter') {
+                ev.preventDefault();
+                saveCarouselImageOrder(imageId, orderInput.value);
+            }
+        });
+
+        const orderSaveBtn = createAdminTextButton('✓', 'carousel-order-save', () => saveCarouselImageOrder(imageId, orderInput.value));
+        orderSaveBtn.title = 'რიგითობის შენახვა';
+        orderControls.append(orderInput, orderSaveBtn);
+        orderRow.append(orderLabel, orderControls);
 
         const actions = document.createElement('div');
         actions.className = 'carousel-card-actions';
         actions.append(
-            createAdminTextButton('რიგი', 'edit-order-btn', () => editCarouselImageOrder(imageId)),
             createAdminTextButton(
                 imageData.is_active ? 'გათიშვა' : 'ჩართვა',
-                'toggle-status-btn',
+                'carousel-btn toggle',
                 () => toggleCarouselImageStatus(imageId)
             ),
-            createAdminTextButton('წაშლა', 'delete-btn', () => deleteCarouselImage(imageId))
+            createAdminTextButton('წაშლა', 'carousel-btn delete', () => deleteCarouselImage(imageId))
         );
 
-        info.append(title, details, actions);
-        card.appendChild(info);
+        content.append(orderRow, actions);
+        card.append(imgBox, content);
         carouselGrid.appendChild(card);
     });
 
@@ -1383,9 +1346,10 @@ async function addCarouselImage() {
         const data = await response.json();
         
         if (data.success) {
-            showCarouselSuccess('ფოტო წარმატებით დაემატა კარუსელში');
+            showCarouselSuccess(data.message || 'ბანერი წარმატებით დაემატა');
             form.reset();
             loadCarouselImages();
+            loadAdminOverview();
             closeCarouselUploadModal();
         } else {
             showCarouselError('შეცდომა ფოტოს დამატებისას: ' + data.error);
@@ -1436,7 +1400,7 @@ async function saveCarouselImageOrder(imageId, newOrder) {
         const data = await response.json();
         
         if (data.success) {
-            showCarouselSuccess('რიგი წარმატებით განახლდა');
+            showCarouselSuccess(data.message || 'ბანერის რიგითობა განახლდა');
             loadCarouselImages();
         } else {
             showCarouselError('შეცდომა რიგის განახლებისას: ' + data.error);
@@ -1453,8 +1417,9 @@ async function toggleCarouselImageStatus(imageId) {
         const data = await response.json();
         
         if (data.success) {
-            showCarouselSuccess(data.message);
+            showCarouselSuccess(data.message || 'ბანერის სტატუსი განახლდა');
             loadCarouselImages();
+            loadAdminOverview();
         } else {
             showCarouselError('შეცდომა სტატუსის შეცვლისას: ' + data.error);
         }
@@ -1465,15 +1430,16 @@ async function toggleCarouselImageStatus(imageId) {
 
 // კარუსელის ფოტოს წაშლა
 async function deleteCarouselImage(imageId) {
-    if (!confirm('ნამდვილად გსურთ ამ ფოტოს წაშლა კარუსელიდან?')) return;
+    if (!confirm('ნამდვილად გსურთ ამ ბანერის წაშლა?')) return;
     
     try {
         const response = await secureFetch(`/api/carousel/${imageId}`, { method: 'DELETE' });
         const data = await response.json();
         
         if (data.success) {
-            showCarouselSuccess('ფოტო წარმატებით წაიშალა');
+            showCarouselSuccess(data.message || 'ბანერი წარმატებით წაიშალა');
             loadCarouselImages();
+            loadAdminOverview();
         } else {
             showCarouselError('შეცდომა ფოტოს წაშლისას: ' + data.error);
         }
@@ -1482,111 +1448,61 @@ async function deleteCarouselImage(imageId) {
     }
 }
 
-// კარუსელის შეცდომის ჩვენება
 function showCarouselError(message) {
-    const carouselGrid = document.getElementById('carouselGrid');
-    if (carouselGrid) {
-        const errorDiv = document.createElement('div');
-        errorDiv.style.cssText = 'text-align: center; color: #dc3545; padding: 20px; font-size: 16px; width: 90%; margin: 0 auto; background: #f8d7da; border: 1px solid #f5c6cb;';
-        errorDiv.textContent = message;
-        carouselGrid.replaceChildren(errorDiv);
-    }
+    showError(message);
 }
 
-// კარუსელის წარმატების შეტყობინება
 function showCarouselSuccess(message) {
-    // შექმნას წარმატების შეტყობინება
-    const successDiv = document.createElement('div');
-    successDiv.style.cssText = 'position: fixed; top: 20px; right: 20px; background: #d4edda; color: #155724; padding: 15px 20px; border: 1px solid #c3e6cb; z-index: 9999; font-weight: bold;';
-    successDiv.textContent = message;
-    document.body.appendChild(successDiv);
-    
-    // ავტომატურად წაიშალოს 3 წამის შემდეგ
-    setTimeout(() => {
-        if (successDiv.parentNode) {
-            successDiv.parentNode.removeChild(successDiv);
-        }
-    }, 3000);
+    showSuccess(message);
 }
 
-// კარუსელის ფოტოს ატვირთვის მოდალური ფანჯრის ჩვენება
+// კარუსელის ფოტოს ატვირთვის CAD მოდალი
 function showCarouselUploadModal() {
+    closeCarouselUploadModal();
     const modal = document.createElement('div');
-    modal.className = 'carousel-upload-modal';
-    modal.style.cssText = `
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0, 0, 0, 0.5);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        z-index: 10000;
-    `;
+    modal.className = 'carousel-upload-modal adm-modal-backdrop';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.addEventListener('click', (evt) => {
+        if (evt.target === modal) closeCarouselUploadModal();
+    });
     
     modal.innerHTML = `
-        <div class="carousel-upload-modal-content" style="
-            background: white;
-            padding: 30px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-            max-width: 500px;
-            width: 90%;
-        ">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                <h3 style="margin: 0; color: #663399;">ახალი ფოტოს დამატება</h3>
-                <button onclick="closeCarouselUploadModal()" style="
-                    background: none;
-                    border: none;
-                    font-size: 24px;
-                    cursor: pointer;
-                    color: #6c757d;
-                ">×</button>
+        <div class="adm-modal is-sm carousel-upload-modal-content">
+            <div class="adm-modal-head">
+                <h3>ახალი ბანერის დამატება</h3>
+                <button type="button" class="adm-modal-close" onclick="closeCarouselUploadModal()" aria-label="დახურვა">×</button>
             </div>
             <form id="carouselUploadForm" enctype="multipart/form-data">
-                <div style="margin-bottom: 20px;">
-                    <label style="display: block; margin-bottom: 8px; font-weight: 500; color: #495057;">ფოტოს არჩევა:</label>
-                    <input type="file" id="carouselImage" name="image" accept="image/*" required style="
-                        width: 100%;
-                        padding: 12px;
-                        border: 2px dashed #dee2e6;
-                        background: #f8f9fa;
-                        font-size: 14px;
-                        cursor: pointer;
-                    ">
+                <div class="adm-modal-body" style="display:flex;flex-direction:column;gap:14px;">
+                    <div class="adm-field">
+                        <label for="carouselImage">ბანერის ფოტო (პანორამული JPG / PNG / WEBP)</label>
+                        <div class="adm-file-picker">
+                            <input type="file" id="carouselImage" name="image" accept="image/*" required class="adm-file-native">
+                            <label for="carouselImage" class="adm-file-trigger">ფოტოს არჩევა</label>
+                            <span class="adm-file-name" id="carouselImageName">ფოტო არ არის არჩეული</span>
+                        </div>
+                    </div>
+                    <div class="adm-field">
+                        <label for="carouselOrder">რიგითობა (0 = პირველი)</label>
+                        <input type="number" id="carouselOrder" name="order" value="${carouselImages.length + 1}" min="0" max="10000">
+                    </div>
                 </div>
-                <div style="margin-bottom: 20px;">
-                    <label style="display: block; margin-bottom: 8px; font-weight: 500; color: #495057;">რიგითობა:</label>
-                    <input type="number" id="carouselOrder" name="order" value="0" min="0" style="
-                        width: 100%;
-                        padding: 12px;
-                        border: 1px solid #dee2e6;
-                        font-size: 14px;
-                    ">
-                </div>
-                <div style="display: flex; gap: 10px; justify-content: flex-end;">
-                    <button type="button" onclick="closeCarouselUploadModal()" style="
-                        padding: 10px 20px;
-                        border: 1px solid #dee2e6;
-                        background: white;
-                        cursor: pointer;
-                    ">გაუქმება</button>
-                    <button type="submit" style="
-                        padding: 10px 20px;
-                        border: none;
-                        background: #663399;
-                        color: white;
-                        cursor: pointer;
-                    ">დამატება</button>
+                <div class="adm-modal-foot">
+                    <button type="button" onclick="closeCarouselUploadModal()" class="adm-btn">გაუქმება</button>
+                    <button type="submit" class="adm-btn is-primary">ატვირთვა</button>
                 </div>
             </form>
         </div>
     `;
     
     document.body.appendChild(modal);
+    const fileInput = modal.querySelector('#carouselImage');
+    const fileLabel = modal.querySelector('#carouselImageName');
+    fileInput?.addEventListener('change', () => {
+        if (fileLabel) fileLabel.textContent = fileInput.files?.[0]?.name || 'ფოტო არ არის არჩეული';
+    });
     
-    // ფორმის submit event listener
     const form = modal.querySelector('#carouselUploadForm');
     form.addEventListener('submit', function(e) {
         e.preventDefault();
@@ -1602,8 +1518,425 @@ function closeCarouselUploadModal() {
     }
 }
 
-// ფორმის submit event listener
+// ===== ADMIN STUDIO TABS, OVERVIEW, CRM, INBOX & KNOWLEDGE BASE =====
+const ADMIN_TAB_META = {
+    overview: 'ADMIN · 01 / მიმოხილვა',
+    portfolio: 'ADMIN · 02 / პორტფოლიო',
+    carousel: 'ADMIN · 03 / ბანერები',
+    users: 'ADMIN · 04 / კლიენტები & CRM',
+    contacts: 'ADMIN · 05 / მოთხოვნები',
+    knowledge: 'ADMIN · 06 / AI დოკუმენტები',
+};
+
+let adminUsersCache = [];
+let adminContactsCache = [];
+let activeContactsFilter = 'all';
+
+function switchAdminTab(tabKey) {
+    const target = ADMIN_TAB_META[tabKey] ? tabKey : 'overview';
+    document.querySelectorAll('[data-admin-tab]').forEach((btn) => {
+        const active = btn.dataset.adminTab === target;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', String(active));
+    });
+    document.querySelectorAll('[data-admin-panel]').forEach((panel) => {
+        panel.hidden = panel.dataset.adminPanel !== target;
+    });
+    const codeEl = document.getElementById('adminActiveSectionCode');
+    if (codeEl) codeEl.textContent = ADMIN_TAB_META[target];
+    if (history.replaceState) {
+        history.replaceState(null, '', '#' + target);
+    }
+}
+window.switchAdminTab = switchAdminTab;
+
+function formatAdminDate(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    return d.toLocaleString('ka-GE', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+}
+
+function formatFileSize(bytes) {
+    const num = Number(bytes || 0);
+    if (num >= 1024 * 1024) return (num / (1024 * 1024)).toFixed(2) + ' MB';
+    if (num >= 1024) return Math.round(num / 1024) + ' KB';
+    return num + ' B';
+}
+
+function renderContactCard(sub, compact = false) {
+    const card = document.createElement('div');
+    card.className = 'inbox-card' + (sub.is_read ? '' : ' is-unread');
+
+    const head = document.createElement('div');
+    head.className = 'inbox-card-head';
+    const left = document.createElement('div');
+    left.style.cssText = 'display:flex;align-items:center;gap:10px;flex-wrap:wrap;';
+    const sender = document.createElement('span');
+    sender.className = 'inbox-sender';
+    sender.textContent = sub.sender_email;
+    const statusPill = document.createElement('span');
+    statusPill.className = 'role-pill' + (sub.is_read ? '' : ' is-alert');
+    statusPill.textContent = sub.is_read ? 'წაკითხული' : 'ახალი';
+    left.append(sender, statusPill);
+
+    const dateEl = document.createElement('span');
+    dateEl.className = 'inbox-date';
+    dateEl.textContent = formatAdminDate(sub.timestamp);
+    head.append(left, dateEl);
+
+    const msg = document.createElement('div');
+    msg.className = 'inbox-message';
+    msg.textContent = sub.message;
+
+    card.append(head, msg);
+
+    if (compact) {
+        if (!sub.is_read) {
+            const quickBar = document.createElement('div');
+            quickBar.className = 'inbox-actions';
+            quickBar.appendChild(createAdminTextButton('✓ წაკითხულია', 'adm-btn is-sm', async () => {
+                const res = await secureFetch(`/api/admin/contacts/${sub.id}/read`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ is_read: true }),
+                });
+                if (res.ok) { loadAdminContacts(); loadAdminOverview(); }
+            }));
+            card.appendChild(quickBar);
+        }
+    } else {
+        const actions = document.createElement('div');
+        actions.className = 'inbox-actions';
+        const toggleBtn = createAdminTextButton(sub.is_read ? 'მონიშნე ახლად' : 'მონიშნე წაკითხულად', 'adm-btn is-sm', async () => {
+            const res = await secureFetch(`/api/admin/contacts/${sub.id}/read`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ is_read: !sub.is_read }),
+            });
+            if (res.ok) { loadAdminContacts(); loadAdminOverview(); }
+        });
+        const mailLink = document.createElement('a');
+        mailLink.className = 'adm-btn is-sm is-dark';
+        mailLink.href = `mailto:${sub.sender_email}`;
+        mailLink.textContent = 'პასუხი ელ-ფოსტით ↗';
+        const delBtn = createAdminTextButton('წაშლა', 'adm-btn is-sm is-danger', async () => {
+            if (!confirm('წავშალოთ ეს შეტყობინება?')) return;
+            const res = await secureFetch(`/api/admin/contacts/${sub.id}`, { method: 'DELETE' });
+            if (res.ok) { showSuccess('შეტყობინება წაიშალა'); loadAdminContacts(); loadAdminOverview(); }
+        });
+        actions.append(toggleBtn, mailLink, delBtn);
+        card.appendChild(actions);
+    }
+
+    return card;
+}
+
+async function loadAdminOverview() {
+    if (!document.getElementById('statProjects')) return;
+    try {
+        const res = await secureFetch('/api/admin/overview');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data.success) return;
+        const s = data.stats || {};
+        document.getElementById('statProjects').textContent = String(s.projects ?? 0);
+        document.getElementById('statUsers').textContent = String(s.users ?? 0);
+        document.getElementById('statAiTotal').textContent = String((s.consultations || 0) + (s.generated_projects || 0));
+        document.getElementById('statAiSub').textContent = `${s.consultations || 0} კონსულტაცია · ${s.generated_projects || 0} სახლი`;
+        document.getElementById('statUnread').textContent = String(s.unread_contacts ?? 0);
+        document.getElementById('statPendingSub').textContent = `${s.pending_requests || 0} AI მოთხოვნა · ${s.knowledge_docs || 0} დოკუმენტი`;
+
+        const setBadge = (id, val, isAlert = false) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.textContent = String(val ?? 0);
+            el.classList.toggle('is-alert', isAlert && Number(val) > 0);
+        };
+        setBadge('navCountProjects', s.projects);
+        setBadge('navCountCarousel', s.carousel);
+        setBadge('navCountUsers', s.users);
+        setBadge('navCountInbox', s.unread_contacts, true);
+        setBadge('navCountDocs', s.knowledge_docs);
+
+        const recentBox = document.getElementById('overviewRecentContacts');
+        if (recentBox) {
+            recentBox.replaceChildren();
+            const recents = data.recent_contacts || [];
+            if (!recents.length) {
+                const emp = document.createElement('div');
+                emp.className = 'adm-empty';
+                emp.textContent = 'შემოსული მოთხოვნები ჯერ არ არის.';
+                recentBox.appendChild(emp);
+            } else {
+                recents.forEach((sub) => recentBox.appendChild(renderContactCard(sub, true)));
+            }
+        }
+    } catch (err) {
+        console.error('Overview error:', err);
+    }
+}
+
+function renderAdminUsersTable() {
+    const tbody = document.getElementById('adminUsersTableBody');
+    if (!tbody) return;
+    const term = (document.getElementById('adminUserSearch')?.value || '').trim().toLowerCase();
+    const list = term
+        ? adminUsersCache.filter((u) => (
+            String(u.display_name || '').toLowerCase().includes(term) ||
+            String(u.email || '').toLowerCase().includes(term) ||
+            String(u.phone || '').toLowerCase().includes(term)
+        ))
+        : adminUsersCache;
+
+    tbody.replaceChildren();
+    if (!list.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 8;
+        td.className = 'is-empty-cell';
+        td.style.textAlign = 'center';
+        td.style.padding = '28px';
+        td.textContent = 'მომხმარებელი ვერ მოიძებნა';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+    }
+
+    list.forEach((u) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td data-label="ID"><span class="num-pill">#${u.id}</span></td>
+            <td data-label="კლიენტი"><strong></strong></td>
+            <td data-label="კონტაქტი"><div></div><div style="font-size:12px;color:var(--adm-muted);"></div></td>
+            <td data-label="სტატუსი"><span class="role-pill ${u.is_admin ? 'is-admin' : ''}">${u.is_admin ? 'ადმინი' : 'კლიენტი'}</span></td>
+            <td data-label="AI კონს."><span class="num-pill">${u.consultations_count || 0}</span></td>
+            <td data-label="სახლები"><span class="num-pill">${u.generated_count || 0}</span></td>
+            <td data-label="შენახული"><span class="num-pill">${u.liked_count || 0}</span></td>
+            <td data-label="მოქმედება"><div style="display:flex;gap:8px;flex-wrap:wrap;"></div></td>
+        `;
+        tr.children[1].querySelector('strong').textContent = u.display_name || u.username;
+        tr.children[2].children[0].textContent = u.email;
+        tr.children[2].children[1].textContent = u.phone || '—';
+
+        const actWrap = tr.children[7].firstElementChild;
+        const viewLink = document.createElement('a');
+        viewLink.href = `/admin/user/${u.id}`;
+        viewLink.className = 'adm-btn is-sm is-dark';
+        viewLink.textContent = 'CRM ბარათი ↗';
+        actWrap.appendChild(viewLink);
+
+        if (!u.is_admin) {
+            const delBtn = createAdminTextButton('წაშლა', 'adm-btn is-sm is-danger', async () => {
+                if (!confirm(`წავშალოთ კლიენტი "${u.display_name || u.email}"?`)) return;
+                const res = await secureFetch(`/api/admin/delete-user/${u.id}`, { method: 'DELETE' });
+                const d = await res.json();
+                if (res.ok && d.success) {
+                    showSuccess(d.message || 'მომხმარებელი წაიშალა');
+                    loadAdminUsers();
+                    loadAdminOverview();
+                } else {
+                    showError(d.error || 'წაშლა ვერ მოხერხდა');
+                }
+            });
+            actWrap.appendChild(delBtn);
+        }
+        tbody.appendChild(tr);
+    });
+}
+
+async function loadAdminUsers() {
+    if (!document.getElementById('adminUsersTableBody')) return;
+    try {
+        const res = await secureFetch('/api/admin/users');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.success) {
+            adminUsersCache = data.users || [];
+            renderAdminUsersTable();
+        }
+    } catch (err) {
+        console.error('Users load error:', err);
+    }
+}
+
+function renderAdminContactsList() {
+    const listBox = document.getElementById('adminContactsList');
+    if (!listBox) return;
+    listBox.replaceChildren();
+    const items = activeContactsFilter === 'unread'
+        ? adminContactsCache.filter((c) => !c.is_read)
+        : adminContactsCache;
+    if (!items.length) {
+        const emp = document.createElement('div');
+        emp.className = 'adm-empty';
+        emp.textContent = activeContactsFilter === 'unread'
+            ? 'წაუკითხავი მოთხოვნები არ არის.'
+            : 'შემოსული მოთხოვნები ჯერ არ არის.';
+        listBox.appendChild(emp);
+        return;
+    }
+    items.forEach((sub) => listBox.appendChild(renderContactCard(sub, false)));
+}
+
+async function loadAdminContacts() {
+    const listBox = document.getElementById('adminContactsList');
+    if (!listBox) return;
+    try {
+        const res = await secureFetch('/api/admin/contacts');
+        if (!res.ok) return;
+        const data = await res.json();
+        adminContactsCache = (data.success && Array.isArray(data.contacts)) ? data.contacts : [];
+        renderAdminContactsList();
+    } catch (err) {
+        console.error('Contacts load error:', err);
+    }
+}
+
+async function loadKnowledgeDocs() {
+    const tbody = document.getElementById('adminKnowledgeBody');
+    if (!tbody) return;
+    try {
+        const res = await secureFetch('/api/admin/knowledge-docs');
+        if (!res.ok) return;
+        const data = await res.json();
+        tbody.replaceChildren();
+        const docs = (data.success && Array.isArray(data.documents)) ? data.documents : [];
+        if (!docs.length) {
+            const tr = document.createElement('tr');
+            const td = document.createElement('td');
+            td.colSpan = 6;
+            td.className = 'is-empty-cell';
+            td.style.textAlign = 'center';
+            td.style.padding = '28px';
+            td.style.color = 'var(--adm-muted)';
+            td.textContent = 'ნორმატიული დოკუმენტები ჯერ არ არის ატვირთული (№41, №732, №14-39, №261, კოდექსი).';
+            tr.appendChild(td);
+            tbody.appendChild(tr);
+            return;
+        }
+        docs.forEach((doc) => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td data-label="კოდი"><span class="num-pill"></span></td>
+                <td data-label="დოკუმენტი"><strong></strong><div style="font-size:11.5px;color:var(--adm-muted);"></div></td>
+                <td data-label="ფაილი"></td>
+                <td data-label="ზომა"></td>
+                <td data-label="სტატუსი"><span class="role-pill ${doc.is_active ? 'is-active' : ''}">${doc.is_active ? 'აქტიური' : 'გამორთული'}</span></td>
+                <td data-label="მოქმედება"><div style="display:flex;gap:8px;flex-wrap:wrap;"></div></td>
+            `;
+            tr.children[0].firstElementChild.textContent = doc.code;
+            tr.children[1].children[0].textContent = doc.title;
+            tr.children[1].children[1].textContent = doc.code_label || '';
+            tr.children[2].textContent = doc.filename;
+            tr.children[3].textContent = formatFileSize(doc.file_size);
+
+            const act = tr.children[5].firstElementChild;
+            act.appendChild(createAdminTextButton(doc.is_active ? 'გამორთვა' : 'ჩართვა', 'adm-btn is-sm', async () => {
+                const r = await secureFetch(`/api/admin/knowledge-docs/${doc.id}/toggle`, { method: 'PUT' });
+                if (r.ok) { loadKnowledgeDocs(); loadAdminOverview(); }
+            }));
+            act.appendChild(createAdminTextButton('წაშლა', 'adm-btn is-sm is-danger', async () => {
+                if (!confirm(`წავშალოთ დოკუმენტი "${doc.title}"?`)) return;
+                const r = await secureFetch(`/api/admin/knowledge-docs/${doc.id}`, { method: 'DELETE' });
+                if (r.ok) { showSuccess('დოკუმენტი წაიშალა'); loadKnowledgeDocs(); loadAdminOverview(); }
+            }));
+            tbody.appendChild(tr);
+        });
+    } catch (err) {
+        console.error('Knowledge docs error:', err);
+    }
+}
+
+async function performAdminLogout() {
+    if (!confirm('ნამდვილად გსურთ სისტემიდან გამოსვლა?')) return;
+    try {
+        const res = await secureFetch('/api/logout', { method: 'POST' });
+        const data = await res.json();
+        if (res.ok && data.success) window.location.href = '/';
+        else showError('გამოსვლა ვერ მოხერხდა');
+    } catch {
+        showError('კავშირის შეცდომა');
+    }
+}
+window.performAdminLogout = performAdminLogout;
+
+function toggleAdminTheme() {
+    const root = document.documentElement;
+    const goDark = !root.classList.contains('cad-dark');
+    root.classList.remove('cad-blueprint', 'cad-plain');
+    root.classList.toggle('cad-dark', goDark);
+    const mode = goDark ? 'dark' : 'cad';
+    root.dataset.viewMode = mode;
+    try {
+        localStorage.setItem('archub_view_mode', mode);
+        localStorage.setItem('archub_cad_theme', goDark ? 'dark' : 'light');
+        sessionStorage.setItem('archub_cad_blueprint', 'false');
+    } catch {}
+}
+
+// ადმინ სტუდიის სრული ინიციალიზაცია
 document.addEventListener('DOMContentLoaded', function() {
-    // კარუსელის ფოტოების ჩატვირთვა
+    document.querySelectorAll('[data-admin-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => switchAdminTab(btn.dataset.adminTab));
+    });
+    const hashTab = (window.location.hash || '').replace('#', '').trim();
+    if (ADMIN_TAB_META[hashTab]) {
+        switchAdminTab(hashTab);
+    }
+
+    document.getElementById('adminLogoutBtn')?.addEventListener('click', performAdminLogout);
+    document.getElementById('adminThemeToggle')?.addEventListener('click', toggleAdminTheme);
+    document.getElementById('adminProjectSearch')?.addEventListener('input', loadCardsList);
+    document.getElementById('adminUserSearch')?.addEventListener('input', renderAdminUsersTable);
+
+    document.querySelectorAll('#contactsFilterGroup [data-contact-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            activeContactsFilter = btn.dataset.contactFilter || 'all';
+            document.querySelectorAll('#contactsFilterGroup [data-contact-filter]').forEach((b) => {
+                b.classList.toggle('is-dark', b === btn);
+            });
+            renderAdminContactsList();
+        });
+    });
+
+    const kFileInput = document.getElementById('knowledgeFile');
+    const kFileLabel = document.getElementById('knowledgeFileName');
+    kFileInput?.addEventListener('change', () => {
+        if (kFileLabel) kFileLabel.textContent = kFileInput.files?.[0]?.name || 'ფაილი არ არის არჩეული';
+    });
+
+    const kForm = document.getElementById('knowledgeUploadForm');
+    kForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(kForm);
+        try {
+            const res = await secureFetch('/api/admin/knowledge-docs', { method: 'POST', body: fd });
+            const data = await res.json();
+            if (res.ok && data.success) {
+                showSuccess(data.message || 'დოკუმენტი აიტვირთა');
+                kForm.reset();
+                if (kFileLabel) kFileLabel.textContent = 'ფაილი არ არის არჩეული';
+                loadKnowledgeDocs();
+                loadAdminOverview();
+            } else {
+                showError(data.error || 'ატვირთვა ვერ მოხერხდა');
+            }
+        } catch {
+            showError('კავშირის შეცდომა');
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            if (document.getElementById('editModal')) closeEditModal();
+            else if (document.querySelector('.carousel-upload-modal')) closeCarouselUploadModal();
+        }
+    });
+
     loadCarouselImages();
+    loadAdminOverview();
+    loadAdminUsers();
+    loadAdminContacts();
+    loadKnowledgeDocs();
 });

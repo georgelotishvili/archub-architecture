@@ -3,408 +3,479 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>მომხმარებლის გვერდი - ადმინისტრაცია</title>
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Georgian:wght@100;200;300;400;500;600;700;800;900&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{{ user.display_name() }} — კლიენტის CRM ბარათი</title>
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
-    <style>
-        /* Global font family for admin user view */
-        * {
-            font-family: 'DejaVu Sans', sans-serif !important;
-        }
-
-        /* Force font on ALL elements including buttons */
-        html, body, div, span, applet, object, iframe, h1, h2, h3, h4, h5, h6, p, blockquote, pre,
-        a, abbr, acronym, address, big, cite, code, del, dfn, em, img, ins, kbd, q, s, samp,
-        small, strike, strong, sub, sup, tt, var, b, u, i, center, dl, dt, dd, ol, ul, li,
-        fieldset, form, label, legend, table, caption, tbody, tfoot, thead, tr, th, td,
-        article, aside, canvas, details, embed, figure, figcaption, footer, header, hgroup,
-        menu, nav, output, ruby, section, summary, time, mark, audio, video,
-        button, input, select, textarea, a.button, .button, .back-btn {
-            font-family: 'BPG Nino Mtavruli Bold', sans-serif !important;
-        }
-        .admin-user-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-
-        .admin-user-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 30px;
-            padding-bottom: 20px;
-            border-bottom: 2px solid #ffc400;
-        }
-
-        .admin-user-title {
-            font-size: 2rem;
-            color: #242424;
-            font-weight: bold;
-        }
-
-        .back-btn {
-            background: #ffc400;
-            color: #242424;
-            padding: 10px 20px;
-            text-decoration: none;
-            font-weight: 600;
-            transition: background 0.3s ease;
-            font-family: 'DejaVu Sans', sans-serif !important;
-        }
-
-        .back-btn:hover {
-            background: #e68a00;
-        }
-
-        .user-info-card {
-            background: white;
-            padding: 30px;
-            margin-bottom: 30px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        }
-
-        .user-info-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
-            margin-bottom: 20px;
-        }
-
-        .info-item {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .info-label {
-            font-weight: 600;
-            color: #666;
-            font-size: 16px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 5px;
-        }
-
-        .info-value {
-            font-size: 16px;
-            color: #242424;
-            font-weight: 500;
-        }
-
-        .admin-badge {
-            background: #ffc400;
-            color: #242424;
-            padding: 4px 12px;
-            font-size: 16px;
-            font-weight: 600;
-            text-transform: uppercase;
-            display: inline-block;
-            width: fit-content;
-        }
-
-        .user-badge {
-            background: #e9ecef;
-            color: #495057;
-            padding: 4px 12px;
-            font-size: 16px;
-            font-weight: 600;
-            text-transform: uppercase;
-            display: inline-block;
-            width: fit-content;
-        }
-
-        .liked-projects-section {
-            background: white;
-            padding: 30px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        }
-
-        .section-title {
-            font-size: 1.5rem;
-            color: #242424;
-            margin-bottom: 20px;
-            font-weight: 600;
-        }
-
-        .projects-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 20px;
-            margin-top: 20px;
-        }
-
-        .project-card {
-            width: 310px;
-            height: auto;
-            aspect-ratio: 4/3;
-            background: #ffffff;
-            overflow: hidden;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            position: relative;
-        }
-
-        .project-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-        }
-
-        .project-card.admin-view {
-            cursor: default;
-            border: 2px solid #e9ecef;
-        }
-
-        .project-card.admin-view:hover {
-            transform: none;
-            box-shadow: none;
-        }
-
-        .card-image {
-            width: 100%;
-            height: 200px;
-            object-fit: cover;
-            background: #f0f0f0;
-        }
-
-        .card-info {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: rgba(0, 0, 0, 0.53);
-            color: #ffffff;
-            padding: 20px 15px 15px;
-        }
-
-        .card-area {
-            font-size: 16px;
-            font-weight: 600;
-            color: #ffffff;
-        }
-
-        .card-likes {
-            font-size: 16px;
-            color: rgba(255, 255, 255, 0.8);
-            margin-top: 5px;
-        }
-
-        .no-projects {
-            text-align: center;
-            padding: 40px 20px;
-            color: #666;
-            background: #f8f9fa;
-            border: 2px dashed #dee2e6;
-        }
-
-        .no-projects h3 {
-            font-size: 1.2rem;
-            margin-bottom: 10px;
-            color: #242424;
-        }
-
-        .loading {
-            text-align: center;
-            padding: 40px 20px;
-            color: #666;
-        }
-
-        .loading h3 {
-            font-size: 1.2rem;
-            margin-bottom: 10px;
-            color: #242424;
-        }
-
-        /* Mobile responsiveness */
-        @media (max-width: 768px) {
-            .admin-user-container {
-                padding: 10px;
-            }
-
-            .admin-user-header {
-                flex-direction: column;
-                gap: 15px;
-                text-align: center;
-            }
-
-            .admin-user-title {
-                font-size: 1.5rem;
-            }
-
-            .user-info-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .projects-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+    <script src="{{ url_for('static', filename='js/cad-theme-init.js') }}"></script>
 </head>
 <body>
-    <div class="admin-user-container" data-user-id="{{ user.id }}">
-        <div class="admin-user-header">
-            <h1 class="admin-user-title">{{ user.username }} - მომხმარებლის გვერდი</h1>
-            <a href="/admin/users" class="back-btn">← უკან</a>
-        </div>
-
-        <!-- User Information Card -->
-        <div class="user-info-card">
-            <div class="user-info-grid">
-                <div class="info-item">
-                    <span class="info-label">მომხმარებლის ID</span>
-                    <span class="info-value">{{ user.id }}</span>
-                </div>
-                <div class="info-item">
-                    <span class="info-label">მომხმარებლის სახელი</span>
-                    <span class="info-value">{{ user.username }}</span>
-                </div>
-                <div class="info-item">
-                    <span class="info-label">ელ-ფოსტა</span>
-                    <span class="info-value">{{ user.email }}</span>
-                </div>
-                <div class="info-item">
-                    <span class="info-label">სტატუსი</span>
-                    <span class="info-value">
-                        {% if user.is_admin %}
-                            <span class="admin-badge">ადმინი</span>
-                        {% else %}
-                            <span class="user-badge">მომხმარებელი</span>
-                        {% endif %}
-                    </span>
-                </div>
+    <header class="admin-header">
+        <div class="admin-header-container">
+            <div class="admin-brand">
+                <a href="/admin" class="logo-link" aria-label="ადმინ სტუდია">
+                    <svg class="logo-svg" width="324" height="86" viewBox="0 0 324 86" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <title>Archub Logo</title>
+                        <g clip-path="url(#clip0_adm_uv)">
+                        <path d="M117.162 80.774C117.877 82.4584 117.093 84.4013 115.413 85.1164C113.729 85.8315 111.786 85.0475 111.071 83.3674L94.5157 44.7685L79.942 78.7536H97.178C99.0088 78.7536 100.495 80.2399 100.495 82.0707C100.495 83.9016 99.0088 85.3878 97.178 85.3878H74.9146V85.3792C74.4795 85.3792 74.0401 85.293 73.618 85.1121C71.9336 84.397 71.1538 82.4541 71.869 80.7697L91.47 35.0714C91.7931 34.3132 92.4005 33.6713 93.219 33.3224C94.8991 32.6072 96.8462 33.3913 97.5614 35.0714L117.162 80.7697V80.774ZM143.828 44.7513C145.659 44.7513 147.145 46.2375 147.145 48.0683C147.145 49.8992 145.659 51.3854 143.828 51.3854C139.99 51.3854 136.518 52.9406 134.002 55.4564C131.486 57.9722 129.931 61.4444 129.931 65.2828V82.1052C129.931 83.9361 128.445 85.4223 126.614 85.4223C124.783 85.4223 123.297 83.9361 123.297 82.1052V65.2828C123.297 59.6136 125.597 54.4785 129.311 50.7608C133.028 47.0431 138.159 44.7469 143.833 44.7469L143.828 44.7513ZM177.766 73.9158C178.903 72.4856 180.988 72.2444 182.419 73.386C183.849 74.5233 184.09 76.6083 182.949 78.0385C181.036 80.4466 178.589 82.4197 175.784 83.7767C173.075 85.0863 170.046 85.8229 166.863 85.8229C161.194 85.8229 156.059 83.5225 152.341 79.8091C148.623 76.0913 146.327 70.9606 146.327 65.2871C146.327 59.6179 148.627 54.4828 152.341 50.7651C156.059 47.0474 161.189 44.7513 166.863 44.7513C170.046 44.7513 173.075 45.4879 175.784 46.7975C178.589 48.1545 181.036 50.1275 182.949 52.5357C184.086 53.9659 183.849 56.0509 182.419 57.1882C180.988 58.3255 178.903 58.0886 177.766 56.6583C176.465 55.017 174.807 53.6773 172.911 52.7597C171.093 51.8809 169.043 51.3898 166.867 51.3898C163.029 51.3898 159.557 52.9449 157.041 55.4607C154.525 57.9766 152.97 61.4487 152.97 65.2871C152.97 69.1254 154.525 72.6019 157.041 75.1134C159.557 77.6293 163.029 79.1844 166.867 79.1844C169.047 79.1844 171.097 78.6933 172.911 77.8145C174.807 76.8969 176.465 75.5572 177.766 73.9158Z" fill="#FF6633"/>
+                        <path d="M228.6 82.6824C228.6 84.5133 227.113 85.9995 225.282 85.9995C223.452 85.9995 221.965 84.5133 221.965 82.6824V63.5208C221.965 60.2942 220.66 57.3777 218.545 55.2625C216.434 53.1517 213.513 51.8421 210.287 51.8421C207.06 51.8421 204.144 53.1474 202.028 55.2625C199.917 57.3734 198.608 60.2942 198.608 63.5208V82.6824C198.608 84.5133 197.122 85.9995 195.291 85.9995C193.46 85.9995 191.974 84.5133 191.974 82.6824V34.9335C191.974 33.1026 193.46 31.6164 195.291 31.6164C197.122 31.6164 198.608 33.1026 198.608 34.9335V49.4167C201.778 46.7889 205.845 45.2122 210.282 45.2122C215.34 45.2122 219.919 47.2627 223.232 50.5755C226.545 53.8883 228.595 58.4676 228.595 63.5251V82.6867L228.6 82.6824ZM236.612 48.5293C236.612 46.6984 238.099 45.2122 239.929 45.2122C241.76 45.2122 243.246 46.6984 243.246 48.5293V67.6909C243.246 70.9175 244.552 73.834 246.667 75.9492C248.778 78.06 251.699 79.3696 254.925 79.3696C258.152 79.3696 261.068 78.0643 263.183 75.9492C265.294 73.8383 266.604 70.9175 266.604 67.6909V48.5293C266.604 46.6984 268.09 45.2122 269.921 45.2122C271.752 45.2122 273.238 46.6984 273.238 48.5293V67.6909C273.238 72.7484 271.188 77.3277 267.875 80.6405C264.562 83.9533 259.983 86.0038 254.925 86.0038C249.868 86.0038 245.288 83.9533 241.976 80.6405C238.663 77.3277 236.612 72.7484 236.612 67.6909V48.5293ZM293.554 75.1134C296.07 77.6292 299.542 79.1844 303.381 79.1844C307.219 79.1844 310.691 77.6292 313.207 75.1134C315.723 72.5976 317.278 69.1254 317.278 65.2871C317.278 61.4487 315.723 57.9765 313.207 55.4607C310.691 52.9449 307.219 51.3897 303.381 51.3897C299.542 51.3897 296.066 52.9449 293.554 55.4607C291.038 57.9765 289.483 61.4487 289.483 65.2871C289.483 69.1254 291.038 72.6019 293.554 75.1134ZM303.381 85.8186C298.022 85.8186 293.141 83.7637 289.483 80.3992V81.7907C289.483 83.6216 287.997 85.1078 286.166 85.1078C284.335 85.1078 282.849 83.6216 282.849 81.7907V35.2609C282.849 33.43 284.335 31.9438 286.166 31.9438C287.997 31.9438 289.483 33.43 289.483 35.2609V50.1663C293.141 46.8018 298.022 44.7469 303.381 44.7469C309.05 44.7469 314.185 47.0473 317.903 50.7608C321.62 54.4785 323.916 59.6092 323.916 65.2828C323.916 70.952 321.616 76.087 317.903 79.8047C314.185 83.5225 309.054 85.8186 303.381 85.8186Z" fill="#343434"/>
+                        <path fill-rule="evenodd" clip-rule="evenodd" d="M59.7336 85.3533L31.8096 73.3773L43.7857 45.4534L71.7096 57.4294L59.7336 85.3533Z" fill="#343434"/>
+                        <path fill-rule="evenodd" clip-rule="evenodd" d="M0 59.7342L27.9239 71.7102L39.8999 43.7862L11.976 31.8102L0 59.7342Z" fill="#343434"/>
+                        <path fill-rule="evenodd" clip-rule="evenodd" d="M85.3527 25.6198L57.4288 13.6438L45.4485 41.5677L73.3767 53.5437L85.3527 25.6198Z" fill="#343434"/>
+                        <path fill-rule="evenodd" clip-rule="evenodd" d="M25.6192 0.000610352L53.5431 11.9766L41.5671 39.9005L13.6432 27.9245L25.6192 0.000610352Z" fill="#343434"/>
+                        </g>
+                        <defs><clipPath id="clip0_adm_uv"><rect width="323.916" height="86.0002" fill="white"/></clipPath></defs>
+                    </svg>
+                </a>
+                <span class="admin-studio-pill">CLIENT DOSSIER · #{{ user.id }}</span>
+            </div>
+            <div class="admin-header-nav">
+                <a href="/admin#users" class="adm-btn is-sm">← კლიენტების სია</a>
+                <a href="/admin" class="adm-btn is-sm is-dark">ადმინ სტუდია</a>
+                <button type="button" class="adm-btn is-sm" id="crmThemeToggle" title="მუქი / ნათელი რეჟიმი" aria-label="თემის შეცვლა">◐</button>
+                <button type="button" class="adm-btn is-sm is-danger" id="crmLogoutBtn">გამოსვლა</button>
             </div>
         </div>
-
-        <!-- Liked Projects Section -->
-        <div class="liked-projects-section">
-            <h2 class="section-title">მოწონებული პროექტები</h2>
-
-            <!-- Loading State -->
-            <div class="loading" id="loadingState">
-                <h3>იტვირთება...</h3>
-                <p>მოწონებული პროექტების ჩატვირთვა</p>
-            </div>
-
-            <!-- No Projects State -->
-            <div class="no-projects hidden" id="noProjectsState">
-                <h3>პროექტები არ არის მოწონებული</h3>
-                <p>ამ მომხმარებელს ჯერ არ აქვს მოწონებული პროექტები</p>
-            </div>
-
-            <!-- Projects Grid -->
-            <div class="projects-grid hidden" id="projectsGrid">
-                <!-- Projects will be loaded here dynamically -->
+        <div class="admin-ruler-strip">
+            <div class="admin-ruler-inner">
+                <span class="admin-ruler-status">
+                    <span class="admin-ruler-dot" aria-hidden="true"></span>
+                    <span>CRM · {{ user.display_name() }} (#{{ user.id }})</span>
+                </span>
+                <span>{{ current_user.display_name() }} · {{ current_user.email }}</span>
             </div>
         </div>
-    </div>
+    </header>
 
-    <!-- Gallery Modal removed for admin view -->
+    <main class="admin-shell is-single-col" data-target-user-id="{{ user.id }}" data-is-self="{{ 'true' if user.id == current_user.id else 'false' }}">
+        <section class="admin-section">
+            <div class="crm-header-card">
+                <div>
+                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                        <h2 style="font-family:'BPG Nino Mtavruli Bold',sans-serif;font-size:23px;">{{ user.display_name() }}</h2>
+                        <span class="role-pill {% if user.is_admin %}is-admin{% endif %}" id="crmRoleBadge">{{ 'ადმინისტრატორი' if user.is_admin else 'კლიენტი' }}</span>
+                    </div>
 
-    <!-- Admin user view specific JavaScript -->
+                    <div class="crm-info-grid">
+                        <div class="crm-info-item">
+                            <span>ელ-ფოსტა</span>
+                            <strong>{{ user.email }}</strong>
+                        </div>
+                        <div class="crm-info-item">
+                            <span>ტელეფონი</span>
+                            <strong>{{ user.phone or 'არ არის მითითებული' }}</strong>
+                        </div>
+                        <div class="crm-info-item">
+                            <span>მომხმარებლის სახელი</span>
+                            <strong>{{ user.username }}</strong>
+                        </div>
+                        <div class="crm-info-item">
+                            <span>სტატისტიკა</span>
+                            <strong id="crmCountsLine">იტვირთება...</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <form class="crm-controls-box" id="crmUserForm">
+                    <div class="adm-field">
+                        <label for="crmAdminNote">არქიტექტორის შიდა შენიშვნა (კლიენტი ვერ ხედავს)</label>
+                        <textarea id="crmAdminNote" rows="2" placeholder="ობიექტის მისამართი, ბიუჯეტი, ზარის შედეგი...">{{ user.admin_note or '' }}</textarea>
+                    </div>
+                    <div class="adm-field">
+                        <label for="crmAiLimit">AI დღიური ლიმიტი (ცარიელი = სტანდარტული)</label>
+                        <input type="number" id="crmAiLimit" min="0" max="1000" value="{{ user.ai_daily_limit if user.ai_daily_limit is not none else '' }}" placeholder="მაგ. 10">
+                    </div>
+                    {% if user.id != current_user.id %}
+                    <label class="crm-role-toggle">
+                        <input type="checkbox" id="crmIsAdminCheckbox" {% if user.is_admin %}checked{% endif %}>
+                        <span>ადმინისტრატორის უფლებები</span>
+                    </label>
+                    {% endif %}
+                    <button type="submit" class="adm-btn is-primary">CRM მონაცემების შენახვა</button>
+                </form>
+            </div>
+
+            <div class="crm-tabs" role="tablist">
+                <button type="button" class="crm-tab-btn is-active" data-crm-tab="consultations">01 · AI კონსულტაციები (<span id="crmTabConsCnt">0</span>)</button>
+                <button type="button" class="crm-tab-btn" data-crm-tab="generated">02 · გენერირებული სახლები (<span id="crmTabGenCnt">0</span>)</button>
+                <button type="button" class="crm-tab-btn" data-crm-tab="liked">03 · მოწონებული პორტფოლიო (<span id="crmTabLikedCnt">0</span>)</button>
+            </div>
+
+            <div id="crmPanelConsultations"></div>
+            <div id="crmPanelGenerated" hidden></div>
+            <div id="crmPanelLiked" hidden></div>
+        </section>
+    </main>
+
     <script>
-        function getSafeAdminImageUrl(value) {
-            if (typeof value !== 'string') return null;
-            const rawValue = value.trim().replace(/\\/g, '/');
-            if (!rawValue || rawValue.startsWith('//')) return null;
-
-            try {
-                const decodedRawPath = decodeURIComponent(rawValue).split(/[?#]/, 1)[0];
-                if (decodedRawPath.split('/').includes('..')) return null;
-
-                const candidate = new URL(rawValue, window.location.origin);
-                if (candidate.origin !== window.location.origin || candidate.username || candidate.password) {
-                    return null;
-                }
-                const pathname = decodeURIComponent(candidate.pathname);
-                const allowedUpload = /^\/static\/uploads\/(?:main|gallery|carousel)\/[A-Za-z0-9][A-Za-z0-9._-]*\.(?:jpe?g|png|gif|webp)$/i;
-                return allowedUpload.test(pathname) ? pathname : null;
-            } catch (error) {
-                return null;
-            }
-        }
-
-        function createAdminProjectImage(value, altText) {
-            const safeUrl = getSafeAdminImageUrl(value);
-            if (!safeUrl) return null;
-            const image = document.createElement('img');
-            image.src = safeUrl;
-            image.alt = String(altText || '');
-            image.className = 'card-image';
-            image.loading = 'lazy';
-            image.addEventListener('error', () => {
-                if (image.parentNode) {
-                    image.replaceWith(createAdminImagePlaceholder());
-                }
-            }, { once: true });
-            return image;
-        }
-
-        function createAdminImagePlaceholder() {
-            const placeholder = document.createElement('div');
-            placeholder.className = 'image-placeholder';
-            placeholder.textContent = 'ფოტო არ არის';
-            placeholder.style.cssText = 'width: 100%; min-height: 160px; display: flex; align-items: center; justify-content: center; background: #f5f5f5; color: #777;';
-            return placeholder;
-        }
-
         document.addEventListener('DOMContentLoaded', function() {
-            const loadingState = document.getElementById('loadingState');
-            const noProjectsState = document.getElementById('noProjectsState');
-            const projectsGrid = document.getElementById('projectsGrid');
-            const userId = document.querySelector('.admin-user-container').getAttribute('data-user-id');
+            const root = document.querySelector('[data-target-user-id]');
+            const userId = Number(root?.dataset.targetUserId || 0);
+            const isSelf = root?.dataset.isSelf === 'true';
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 
-            // Load user's liked projects
-            async function loadUserLikedProjects() {
+            const panels = {
+                consultations: document.getElementById('crmPanelConsultations'),
+                generated: document.getElementById('crmPanelGenerated'),
+                liked: document.getElementById('crmPanelLiked'),
+            };
+
+            function showToast(msg, isErr = false) {
+                const t = document.createElement('div');
+                t.className = 'adm-toast' + (isErr ? ' is-err' : '');
+                t.textContent = msg;
+                document.body.appendChild(t);
+                setTimeout(() => t.remove(), 3000);
+            }
+
+            async function apiCall(url, options = {}) {
+                const headers = { 'X-CSRFToken': csrfToken, ...(options.headers || {}) };
+                if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+                return fetch(url, { credentials: 'same-origin', ...options, headers });
+            }
+
+            document.getElementById('crmThemeToggle')?.addEventListener('click', () => {
+                const docEl = document.documentElement;
+                const goDark = !docEl.classList.contains('cad-dark');
+                docEl.classList.remove('cad-blueprint', 'cad-plain');
+                docEl.classList.toggle('cad-dark', goDark);
                 try {
-                    const response = await fetch(`/api/admin/user/${userId}/liked-projects`);
-                    const data = await response.json();
+                    localStorage.setItem('archub_view_mode', goDark ? 'dark' : 'cad');
+                    localStorage.setItem('archub_cad_theme', goDark ? 'dark' : 'light');
+                    sessionStorage.setItem('archub_cad_blueprint', 'false');
+                } catch {}
+            });
 
-                    loadingState.classList.add('hidden');
+            document.getElementById('crmLogoutBtn')?.addEventListener('click', async () => {
+                if (!confirm('ნამდვილად გსურთ სისტემიდან გამოსვლა?')) return;
+                const r = await apiCall('/api/logout', { method: 'POST' });
+                if (r.ok) window.location.href = '/';
+            });
 
-                    if (data.success && data.projects.length > 0) {
-                        projectsGrid.classList.remove('hidden');
-                        displayProjects(data.projects);
-                    } else {
-                        noProjectsState.classList.remove('hidden');
+            document.querySelectorAll('.crm-tab-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const target = btn.dataset.crmTab;
+                    document.querySelectorAll('.crm-tab-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+                    Object.entries(panels).forEach(([k, p]) => { if (p) p.hidden = k !== target; });
+                });
+            });
+
+            document.getElementById('crmUserForm')?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const payload = {
+                    admin_note: document.getElementById('crmAdminNote').value.trim(),
+                    ai_daily_limit: document.getElementById('crmAiLimit').value.trim(),
+                };
+                const adminCb = document.getElementById('crmIsAdminCheckbox');
+                if (adminCb && !isSelf) {
+                    payload.is_admin = Boolean(adminCb.checked);
+                }
+                const res = await apiCall(`/api/admin/user/${userId}/crm`, {
+                    method: 'PUT',
+                    body: JSON.stringify(payload),
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    showToast('CRM მონაცემები შენახულია');
+                    const badge = document.getElementById('crmRoleBadge');
+                    if (badge && data.user) {
+                        badge.classList.toggle('is-admin', Boolean(data.user.is_admin));
+                        badge.textContent = data.user.is_admin ? 'ადმინისტრატორი' : 'კლიენტი';
                     }
-                } catch (error) {
-                    console.error('Error loading user liked projects:', error);
-                    loadingState.classList.add('hidden');
-                    noProjectsState.classList.remove('hidden');
+                } else {
+                    showToast(data.error || 'შეცდომა', true);
+                }
+            });
+
+            function safeUrl(val) {
+                if (typeof val !== 'string' || !val.trim()) return null;
+                try {
+                    const u = new URL(val.trim(), window.location.origin);
+                    if (u.origin !== window.location.origin) return null;
+                    return /^\/static\/uploads\/(?:main|gallery|carousel|generated)\/[A-Za-z0-9][A-Za-z0-9._-]*\.(?:jpe?g|png|gif|webp)$/i.test(decodeURIComponent(u.pathname)) ? u.pathname : null;
+                } catch { return null; }
+            }
+
+            async function loadWorkspace() {
+                const res = await apiCall(`/api/admin/user/${userId}/workspace`);
+                const data = await res.json();
+                if (!res.ok || !data.success) return;
+
+                const cons = data.consultations || [];
+                const gens = data.generated_projects || [];
+                const liked = data.liked_projects || [];
+
+                document.getElementById('crmCountsLine').textContent = `${cons.length} კონსულტაცია · ${gens.length} სახლი · ${liked.length} შენახული`;
+                document.getElementById('crmTabConsCnt').textContent = String(cons.length);
+                document.getElementById('crmTabGenCnt').textContent = String(gens.length);
+                document.getElementById('crmTabLikedCnt').textContent = String(liked.length);
+
+                // 01 Consultations (with Topics + Citations!)
+                panels.consultations.replaceChildren();
+                if (!cons.length) {
+                    const emp = document.createElement('div');
+                    emp.className = 'adm-empty';
+                    emp.textContent = 'ამ კლიენტს შენახული AI კონსულტაცია ჯერ არ აქვს.';
+                    panels.consultations.appendChild(emp);
+                } else {
+                    cons.forEach((c) => {
+                        const card = document.createElement('article');
+                        card.className = 'crm-record-card';
+                        const head = document.createElement('div');
+                        head.className = 'inbox-card-head';
+                        const h3 = document.createElement('strong');
+                        h3.textContent = c.title || `კონსულტაცია #${c.id}`;
+                        const meta = document.createElement('span');
+                        meta.className = 'inbox-date';
+                        meta.textContent = `${(c.messages || []).length} შეტყობინება`;
+                        head.append(h3, meta);
+                        card.appendChild(head);
+
+                        if (Array.isArray(c.topics) && c.topics.length) {
+                            const topicsRow = document.createElement('div');
+                            topicsRow.className = 'crm-chips-row';
+                            c.topics.forEach((t) => {
+                                const chip = document.createElement('span');
+                                chip.className = 'crm-chip';
+                                chip.textContent = String(t);
+                                topicsRow.appendChild(chip);
+                            });
+                            card.appendChild(topicsRow);
+                        }
+
+                        const box = document.createElement('div');
+                        box.className = 'crm-messages-box';
+                        (c.messages || []).forEach((m) => {
+                            const row = document.createElement('div');
+                            row.className = `crm-msg ${m.role === 'user' ? 'is-user' : 'is-assistant'}`;
+                            const tag = document.createElement('strong');
+                            tag.style.cssText = 'display:block;font-size:11px;color:var(--adm-muted);margin-bottom:4px;';
+                            tag.textContent = m.role === 'user' ? 'კლიენტი' : 'AI კონსულტანტი';
+                            const txt = document.createElement('div');
+                            txt.textContent = m.content || '';
+                            row.append(tag, txt);
+
+                            if (Array.isArray(m.citations) && m.citations.length) {
+                                const citRow = document.createElement('div');
+                                citRow.className = 'crm-citations';
+                                m.citations.forEach((cit) => {
+                                    const label = typeof cit === 'string' ? cit : (cit.label || cit.article || '');
+                                    if (!label) return;
+                                    const chip = document.createElement('span');
+                                    chip.className = 'crm-chip';
+                                    chip.textContent = label;
+                                    citRow.appendChild(chip);
+                                });
+                                if (citRow.children.length) row.appendChild(citRow);
+                            }
+
+                            box.appendChild(row);
+                        });
+                        card.appendChild(box);
+
+                        const bar = document.createElement('div');
+                        bar.className = 'crm-reply-bar';
+                        const stField = document.createElement('div');
+                        stField.className = 'adm-field';
+                        stField.innerHTML = '<label>სტატუსი</label>';
+                        const sel = document.createElement('select');
+                        [['active','აქტიური'],['sent_to_architect','გაგზავნილია'],['reviewed','განხილულია'],['archived','არქივი']].forEach(([v, lbl]) => {
+                            const opt = document.createElement('option');
+                            opt.value = v; opt.textContent = lbl;
+                            if (c.status === v) opt.selected = true;
+                            sel.appendChild(opt);
+                        });
+                        stField.appendChild(sel);
+
+                        const noteField = document.createElement('div');
+                        noteField.className = 'adm-field';
+                        noteField.innerHTML = '<label>არქიტექტორის კომენტარი (გამოჩნდება კლიენტის გვერდზე)</label>';
+                        const inp = document.createElement('input');
+                        inp.type = 'text';
+                        inp.value = c.architect_note || '';
+                        inp.placeholder = 'მაგ. გადავამოწმე №41 მუხლი — დაგვიკავშირდით დეტალებზე';
+                        noteField.appendChild(inp);
+
+                        const saveBtn = document.createElement('button');
+                        saveBtn.type = 'button';
+                        saveBtn.className = 'adm-btn is-primary';
+                        saveBtn.textContent = 'შენახვა';
+                        saveBtn.addEventListener('click', async () => {
+                            const r = await apiCall(`/api/admin/consultations/${c.id}`, {
+                                method: 'PUT',
+                                body: JSON.stringify({ status: sel.value, architect_note: inp.value.trim() }),
+                            });
+                            if (r.ok) showToast('კონსულტაცია განახლდა');
+                            else showToast('შეცდომა', true);
+                        });
+                        bar.append(stField, noteField, saveBtn);
+                        card.appendChild(bar);
+                        panels.consultations.appendChild(card);
+                    });
+                }
+
+                // 02 Generated House Concepts (Renders + Brief Specs + Floorplans!)
+                panels.generated.replaceChildren();
+                if (!gens.length) {
+                    const emp = document.createElement('div');
+                    emp.className = 'adm-empty';
+                    emp.textContent = 'ამ კლიენტს AI-ით დაგენერირებული სახლის კონცეფცია ჯერ არ აქვს.';
+                    panels.generated.appendChild(emp);
+                } else {
+                    gens.forEach((g) => {
+                        const card = document.createElement('article');
+                        card.className = 'crm-record-card';
+                        const head = document.createElement('div');
+                        head.className = 'inbox-card-head';
+                        const h3 = document.createElement('strong');
+                        h3.textContent = g.title || `კონცეფცია #${g.id}`;
+                        const meta = document.createElement('span');
+                        meta.className = 'inbox-date';
+                        meta.textContent = `#${g.id}`;
+                        head.append(h3, meta);
+                        card.appendChild(head);
+
+                        // 2 Side-by-side renders
+                        const rendersPair = document.createElement('div');
+                        rendersPair.className = 'crm-renders-pair';
+                        [g.render_1_url, g.render_2_url].forEach((rawUrl, idx) => {
+                            const slot = document.createElement('div');
+                            slot.className = 'crm-render-slot';
+                            const url = safeUrl(rawUrl);
+                            if (url) {
+                                const img = document.createElement('img');
+                                img.src = url;
+                                img.alt = `${g.title || 'სახლი'} — რენდერი ${idx + 1}`;
+                                slot.appendChild(img);
+                            } else {
+                                slot.textContent = `რენდერი #${idx + 1} არ არის`;
+                            }
+                            rendersPair.appendChild(slot);
+                        });
+                        card.appendChild(rendersPair);
+
+                        // Brief spec chips
+                        const briefEntries = Object.entries(g.brief || {}).filter(([, v]) => v !== null && v !== undefined && String(v).trim() !== '');
+                        if (briefEntries.length) {
+                            const chipsRow = document.createElement('div');
+                            chipsRow.className = 'crm-chips-row';
+                            briefEntries.forEach(([k, v]) => {
+                                const chip = document.createElement('span');
+                                chip.className = 'crm-chip';
+                                chip.textContent = `${k}: ${Array.isArray(v) ? v.join(', ') : v}`;
+                                chipsRow.appendChild(chip);
+                            });
+                            card.appendChild(chipsRow);
+                        }
+
+                        // Floorplans summary
+                        if (Array.isArray(g.floorplans) && g.floorplans.length) {
+                            const fpBox = document.createElement('div');
+                            fpBox.className = 'crm-floorplans-box';
+                            const fpTitle = document.createElement('strong');
+                            fpTitle.style.cssText = 'display:block;font-size:11.5px;color:var(--adm-ink);margin-bottom:5px;';
+                            fpTitle.textContent = `სართულების გეგმები (${g.floorplans.length})`;
+                            fpBox.appendChild(fpTitle);
+                            g.floorplans.forEach((fp, idx) => {
+                                const line = document.createElement('div');
+                                const floorName = fp.title || (fp.floor ? `სართული ${fp.floor}` : `გეგმა #${idx + 1}`);
+                                const areaTxt = fp.area ? ` · ${fp.area} მ²` : '';
+                                const roomsTxt = Array.isArray(fp.rooms) && fp.rooms.length
+                                    ? ` — ${fp.rooms.map((r) => (typeof r === 'string' ? r : (r.name || ''))).filter(Boolean).join(', ')}`
+                                    : (fp.summary ? ` — ${fp.summary}` : '');
+                                line.textContent = `${floorName}${areaTxt}${roomsTxt}`;
+                                fpBox.appendChild(line);
+                            });
+                            card.appendChild(fpBox);
+                        }
+
+                        if (g.ai_summary) {
+                            const p = document.createElement('p');
+                            p.className = 'inbox-message';
+                            p.textContent = g.ai_summary;
+                            card.appendChild(p);
+                        }
+
+                        const bar = document.createElement('div');
+                        bar.className = 'crm-reply-bar';
+                        const stField = document.createElement('div');
+                        stField.className = 'adm-field';
+                        stField.innerHTML = '<label>სტატუსი</label>';
+                        const sel = document.createElement('select');
+                        [['draft','კონცეფცია'],['quote_requested','ფასის დათვლა'],['in_review','განხილვაშია'],['completed','შეფასებულია']].forEach(([v, lbl]) => {
+                            const opt = document.createElement('option');
+                            opt.value = v; opt.textContent = lbl;
+                            if (g.status === v) opt.selected = true;
+                            sel.appendChild(opt);
+                        });
+                        stField.appendChild(sel);
+
+                        const noteField = document.createElement('div');
+                        noteField.className = 'adm-field';
+                        noteField.innerHTML = '<label>არქიტექტორის პასუხი კლიენტს</label>';
+                        const inp = document.createElement('input');
+                        inp.type = 'text';
+                        inp.value = g.architect_note || '';
+                        noteField.appendChild(inp);
+
+                        const saveBtn = document.createElement('button');
+                        saveBtn.type = 'button';
+                        saveBtn.className = 'adm-btn is-primary';
+                        saveBtn.textContent = 'შენახვა';
+                        saveBtn.addEventListener('click', async () => {
+                            const r = await apiCall(`/api/admin/generated-projects/${g.id}`, {
+                                method: 'PUT',
+                                body: JSON.stringify({ status: sel.value, architect_note: inp.value.trim() }),
+                            });
+                            if (r.ok) showToast('კონცეფცია განახლდა');
+                            else showToast('შეცდომა', true);
+                        });
+                        bar.append(stField, noteField, saveBtn);
+                        card.appendChild(bar);
+                        panels.generated.appendChild(card);
+                    });
+                }
+
+                // 03 Liked Portfolio (clickable links to portfolio)
+                panels.liked.replaceChildren();
+                if (!liked.length) {
+                    const emp = document.createElement('div');
+                    emp.className = 'adm-empty';
+                    emp.textContent = 'ამ კლიენტს პორტფოლიოდან პროექტები არ აქვს შენახული.';
+                    panels.liked.appendChild(emp);
+                } else {
+                    const grid = document.createElement('div');
+                    grid.className = 'cards-grid';
+                    liked.forEach((p) => {
+                        const item = document.createElement('a');
+                        item.className = 'card-item';
+                        item.href = '/admin#portfolio';
+                        const prev = document.createElement('div');
+                        prev.className = 'card-preview';
+                        const url = safeUrl(p.main_image_url);
+                        if (url) {
+                            const img = document.createElement('img');
+                            img.src = url;
+                            img.alt = p.title || p.area || '';
+                            prev.appendChild(img);
+                        }
+                        const det = document.createElement('div');
+                        det.className = 'card-details';
+                        const ttl = document.createElement('div');
+                        ttl.className = 'card-title-line';
+                        ttl.textContent = p.title || p.area || `პროექტი №${p.id}`;
+                        const loc = document.createElement('div');
+                        loc.className = 'card-loc-line';
+                        loc.textContent = [p.category_label, p.area, p.location].filter(Boolean).join(' · ');
+                        det.append(ttl, loc);
+                        item.append(prev, det);
+                        grid.appendChild(item);
+                    });
+                    panels.liked.appendChild(grid);
                 }
             }
 
-            // Display projects in grid
-            function displayProjects(projects) {
-                const grid = document.getElementById('projectsGrid');
-                grid.replaceChildren();
-
-                projects.forEach(project => {
-                    const projectCard = document.createElement('div');
-                    projectCard.className = 'project-card admin-view';
-                    projectCard.setAttribute('data-project-id', project.id);
-                    // Remove onclick event - admin should only view, not interact
-
-                    const image = createAdminProjectImage(project.main_image_url, project.area);
-                    projectCard.appendChild(image || createAdminImagePlaceholder());
-
-                    const cardInfo = document.createElement('div');
-                    cardInfo.className = 'card-info';
-                    const cardArea = document.createElement('div');
-                    cardArea.className = 'card-area';
-                    cardArea.textContent = String(project.area || '');
-                    cardInfo.appendChild(cardArea);
-                    projectCard.appendChild(cardInfo);
-
-                    grid.appendChild(projectCard);
-                });
-            }
-
-            // Gallery functionality removed for admin view
-            // Admin should only view project cards without interaction
-
-            // Load user's liked projects on page load
-            loadUserLikedProjects();
+            loadWorkspace();
         });
     </script>
 </body>

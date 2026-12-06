@@ -299,7 +299,205 @@ def unauthorized():
         return jsonify({'success': False, 'error': 'Unauthorized'}), 401
 
 # მოდელების იმპორტი models.py ფაილიდან
-from app.models import Project, Photo, User, CarouselImage, project_likes, ContactSubmission
+from app.models import (
+    Project,
+    Photo,
+    User,
+    CarouselImage,
+    project_likes,
+    ContactSubmission,
+    ConsultationSession,
+    ConsultationMessage,
+    GeneratedProject,
+    KnowledgeDocument,
+)
+
+PROJECT_CATEGORY_LABELS = {
+    'residential': 'კერძო სახლი',
+    'multifamily': 'მრავალბინიანი',
+    'commercial': 'კომერციული',
+    'hospitality': 'სასტუმრო და რესტორანი',
+    'other': 'არქიტექტურული პროექტი',
+}
+ALLOWED_PROJECT_CATEGORIES = frozenset(PROJECT_CATEGORY_LABELS.keys())
+
+KNOWLEDGE_CODE_LABELS = {
+    '41': 'დადგენილება №41 (უსაფრთხოება)',
+    '732': 'მისაწვდომობის სტანდარტი (№732)',
+    '14-39': 'თბილისის №14-39 (განაშენიანება)',
+    '261': 'დადგენილება №261',
+    'code': 'სივრცისა და მშენებლობის კოდექსი',
+    'other': 'სხვა ნორმატიული აქტი',
+}
+ALLOWED_KNOWLEDGE_EXTENSIONS = frozenset({'.pdf', '.docx', '.txt', '.md'})
+CONSULTATION_STATUSES = frozenset({'active', 'sent_to_architect', 'reviewed', 'archived'})
+GENERATED_PROJECT_STATUSES = frozenset({'draft', 'quote_requested', 'in_review', 'completed'})
+
+
+def _safe_json_loads(raw_text, fallback):
+    import json
+    if not raw_text:
+        return fallback
+    try:
+        parsed = json.loads(raw_text)
+        return parsed if isinstance(parsed, type(fallback)) else fallback
+    except (TypeError, ValueError):
+        return fallback
+
+
+def _parse_optional_int(raw_val, min_val=None, max_val=None):
+    if raw_val is None:
+        return None
+    text_val = str(raw_val).strip()
+    if not text_val:
+        return None
+    try:
+        num = int(text_val)
+    except (TypeError, ValueError):
+        return None
+    if min_val is not None and num < min_val:
+        return None
+    if max_val is not None and num > max_val:
+        return None
+    return num
+
+
+def serialize_project(project, likes_count=0, is_liked=False):
+    category_key = str(getattr(project, 'category', None) or 'other').strip() or 'other'
+    if category_key not in ALLOWED_PROJECT_CATEGORIES:
+        category_key = 'other'
+    return {
+        'id': project.id,
+        'area': project.area,
+        'title': str(getattr(project, 'title', None) or '').strip(),
+        'category': category_key,
+        'category_label': PROJECT_CATEGORY_LABELS.get(category_key, 'არქიტექტურული პროექტი'),
+        'location': str(getattr(project, 'location', None) or '').strip(),
+        'year': getattr(project, 'year', None),
+        'description': str(getattr(project, 'description', None) or '').strip(),
+        'display_order': int(getattr(project, 'display_order', None) or project.id),
+        'main_image_url': project.main_image_url,
+        'photos': project_photo_urls(project),
+        'is_liked': bool(is_liked),
+        'likes_count': int(likes_count or 0),
+    }
+
+
+def _apply_project_metadata_from_form(project, form):
+    if 'title' in form:
+        project.title = clean_text(form.get('title'), 200) or ''
+    if 'category' in form:
+        cat = str(form.get('category') or 'other').strip().lower()
+        project.category = cat if cat in ALLOWED_PROJECT_CATEGORIES else 'other'
+    if 'location' in form:
+        project.location = clean_text(form.get('location'), 150) or ''
+    if 'description' in form:
+        raw_desc = form.get('description')
+        project.description = bleach.clean(raw_desc, tags=[], strip=True).strip()[:2000] if isinstance(raw_desc, str) else ''
+    if 'year' in form:
+        project.year = _parse_optional_int(form.get('year'), min_val=1990, max_val=2100)
+    if 'display_order' in form:
+        parsed_order = _parse_optional_int(form.get('display_order'), min_val=0, max_val=99999)
+        if parsed_order is not None:
+            project.display_order = parsed_order
+
+
+def serialize_consultation(session, include_messages=False):
+    msgs = list(session.messages) if session.messages is not None else []
+    last_preview = ''
+    if msgs:
+        last_preview = (msgs[-1].content or '').strip()[:180]
+    payload = {
+        'id': session.id,
+        'user_id': session.user_id,
+        'title': session.title,
+        'topics': _safe_json_loads(session.topics_json, []),
+        'status': session.status,
+        'architect_note': session.architect_note or '',
+        'messages_count': len(msgs),
+        'last_preview': last_preview,
+        'created_at': session.created_at.isoformat() if session.created_at else None,
+        'updated_at': session.updated_at.isoformat() if session.updated_at else None,
+    }
+    if include_messages:
+        payload['messages'] = [
+            {
+                'id': msg.id,
+                'role': msg.role,
+                'content': msg.content,
+                'citations': _safe_json_loads(msg.citations_json, []),
+                'created_at': msg.created_at.isoformat() if msg.created_at else None,
+            }
+            for msg in msgs
+        ]
+    return payload
+
+
+def serialize_generated_project(gen):
+    return {
+        'id': gen.id,
+        'user_id': gen.user_id,
+        'title': gen.title,
+        'brief': _safe_json_loads(gen.brief_json, {}),
+        'render_1_url': gen.render_1_url or '',
+        'render_2_url': gen.render_2_url or '',
+        'floorplans': _safe_json_loads(gen.floorplans_json, []),
+        'ai_summary': gen.ai_summary or '',
+        'status': gen.status,
+        'architect_note': gen.architect_note or '',
+        'created_at': gen.created_at.isoformat() if gen.created_at else None,
+        'updated_at': gen.updated_at.isoformat() if gen.updated_at else None,
+    }
+
+
+def serialize_knowledge_doc(doc):
+    return {
+        'id': doc.id,
+        'code': doc.code,
+        'code_label': KNOWLEDGE_CODE_LABELS.get(doc.code, doc.code),
+        'title': doc.title,
+        'filename': doc.filename,
+        'file_size': doc.file_size,
+        'chunks_count': doc.chunks_count,
+        'is_active': bool(doc.is_active),
+        'created_at': doc.created_at.isoformat() if doc.created_at else None,
+    }
+
+
+def serialize_contact(sub):
+    return {
+        'id': sub.id,
+        'sender_email': sub.sender_email,
+        'message': sub.message,
+        'timestamp': sub.timestamp.isoformat() if sub.timestamp else None,
+        'is_read': bool(sub.is_read),
+    }
+
+
+def serialize_user_summary(user, liked_count=0, consultations_count=0, generated_count=0):
+    return {
+        'id': user.id,
+        'username': user.username,
+        'display_name': user.display_name(),
+        'email': user.email,
+        'first_name': user.first_name or '',
+        'last_name': user.last_name or '',
+        'phone': user.phone or '',
+        'is_admin': bool(user.is_admin),
+        'admin_note': user.admin_note or '',
+        'ai_daily_limit': user.ai_daily_limit,
+        'created_at': user.created_at.isoformat() if user.created_at else None,
+        'liked_count': int(liked_count or 0),
+        'consultations_count': int(consultations_count or 0),
+        'generated_count': int(generated_count or 0),
+    }
+
+
+def get_knowledge_storage_dir():
+    base_dir = os.path.abspath(os.path.join(app.root_path, '..'))
+    target = os.path.join(base_dir, 'knowledge_docs')
+    os.makedirs(target, exist_ok=True)
+    return target
 
 PROJECT_PHOTOS_ATTRIBUTE = cast(Any, Project.photos)
 
@@ -628,56 +826,11 @@ def get_projects():
             rows = db.session.query(project_likes.c.project_id).filter(project_likes.c.user_id == current_user.id).all()
             liked_ids = {pid for (pid,) in rows}
 
-        # Safely read optional extended metadata columns (title, category, location, year, display_order)
-        # if they exist in the current database schema without breaking older/test schemas.
-        extra_meta = {}
-        try:
-            from sqlalchemy import inspect as sa_inspect, text as sa_text
-            project_cols = {col['name'] for col in sa_inspect(db.engine).get_columns('project')}
-            optional_cols = [c for c in ('title', 'category', 'location', 'year', 'display_order') if c in project_cols]
-            if optional_cols:
-                cols_sql = ', '.join(['id'] + optional_cols)
-                meta_rows = db.session.execute(sa_text(f'SELECT {cols_sql} FROM project')).mappings().all()
-                for row in meta_rows:
-                    extra_meta[row['id']] = dict(row)
-        except Exception:
-            extra_meta = {}
-
-        category_labels = {
-            'residential': 'კერძო სახლი',
-            'multifamily': 'მრავალბინიანი',
-            'commercial': 'კომერციული',
-            'hospitality': 'სასტუმრო და რესტორანი',
-            'other': 'არქიტექტურული პროექტი',
-        }
-
         # Create JSON response
         projects_data = []
         for project, likes_count in projects_with_counts:
-            # Get all photo URLs for this project (ordered)
-            photo_urls = project_photo_urls(project)
-
-            # Check if current user has liked this project
             is_liked = project.id in liked_ids if current_user.is_authenticated else False
-
-            meta = extra_meta.get(project.id, {})
-            category_key = str(meta.get('category') or 'other').strip() or 'other'
-
-            project_data = {
-                'id': project.id,
-                'area': project.area,
-                'title': str(meta.get('title') or '').strip(),
-                'category': category_key,
-                'category_label': category_labels.get(category_key, 'არქიტექტურული პროექტი'),
-                'location': str(meta.get('location') or '').strip(),
-                'year': meta.get('year'),
-                'display_order': int(meta.get('display_order') or project.id),
-                'main_image_url': project.main_image_url,
-                'photos': photo_urls,
-                'is_liked': is_liked,
-                'likes_count': likes_count or 0
-            }
-            projects_data.append(project_data)
+            projects_data.append(serialize_project(project, likes_count=likes_count or 0, is_liked=is_liked))
 
         projects_data.sort(key=lambda item: (item.get('display_order', 0), item.get('id', 0)))
         
@@ -726,6 +879,7 @@ def create_project():
         created_files.append(main_image_url)
 
         project = Project(area=area, main_image_url=main_image_url)
+        _apply_project_metadata_from_form(project, request.form)
         db.session.add(project)
         db.session.flush()
 
@@ -746,12 +900,7 @@ def create_project():
         db.session.flush()
         response = jsonify({
             'success': True,
-            'project': {
-                'id': project.id,
-                'area': project.area,
-                'main_image_url': project.main_image_url,
-                'photos': project_photo_urls(project),
-            },
+            'project': serialize_project(project),
             'message': 'Project created successfully',
         })
         db.session.commit()
@@ -905,15 +1054,11 @@ def update_project(project_id):
                 fallback_order += 1
 
         project.area = area
+        _apply_project_metadata_from_form(project, request.form)
         db.session.flush()
         response = jsonify({
             'success': True,
-            'project': {
-                'id': project.id,
-                'area': project.area,
-                'main_image_url': project.main_image_url,
-                'photos': project_photo_urls(project),
-            },
+            'project': serialize_project(project),
             'message': 'Project updated successfully',
         })
         db.session.commit()
@@ -1151,7 +1296,15 @@ def register():
         logger.exception('Registration failed')
         return jsonify({'success': False, 'error': 'რეგისტრაცია ვერ მოხერხდა'}), 500
 
-    return jsonify({'success': True, 'message': 'რეგისტრაცია წარმატებით დასრულდა'}), 201
+    login_user(new_user, remember=False, fresh=True)
+    return jsonify({
+        'success': True,
+        'message': 'რეგისტრაცია წარმატებით დასრულდა',
+        'user': {
+            'username': new_user.display_name(),
+            'is_admin': new_user.is_admin,
+        },
+    }), 201
 
 
 @app.route('/api/login', methods=['POST'])
@@ -1173,7 +1326,7 @@ def login():
             login_user(user, remember=False, fresh=True)
             return jsonify({
                 'success': True,
-                'user': {'username': user.username, 'is_admin': user.is_admin},
+                'user': {'username': user.display_name(), 'is_admin': user.is_admin},
             })
         return jsonify({'success': False, 'error': 'არასწორი ელ-ფოსტა ან პაროლი'}), 401
     except Exception:
@@ -1370,7 +1523,7 @@ def status():
             return jsonify({
                 'logged_in': True, 
                 'user': {
-                    'username': current_user.username, 
+                    'username': current_user.display_name(), 
                     'is_admin': current_user.is_admin
                 }
             })
@@ -1447,20 +1600,10 @@ def get_user_liked_projects():
         ).options(selectinload(PROJECT_PHOTOS_ATTRIBUTE)).all()
 
         # Create JSON response
-        projects_data = []
-        for project, likes_count in liked_projects_with_counts:
-            # Get all photo URLs for this project
-            photo_urls = [photo.url for photo in project.photos]
-
-            project_data = {
-                'id': project.id,
-                'area': project.area,
-                'main_image_url': project.main_image_url,
-                'photos': photo_urls,
-                'is_liked': True,  # Always true for liked projects
-                'likes_count': likes_count or 0
-            }
-            projects_data.append(project_data)
+        projects_data = [
+            serialize_project(project, likes_count=likes_count or 0, is_liked=True)
+            for project, likes_count in liked_projects_with_counts
+        ]
 
         return jsonify({
             'success': True,
@@ -1506,21 +1649,10 @@ def get_admin_user_liked_projects(user_id):
             likes_count_subquery, Project.id == likes_count_subquery.c.project_id
         ).options(selectinload(PROJECT_PHOTOS_ATTRIBUTE)).all()
         
-        # Create JSON response
-        projects_data = []
-        for project, likes_count in liked_projects_with_counts:
-            # Get all photo URLs for this project
-            photo_urls = [photo.url for photo in project.photos]
-            
-            project_data = {
-                'id': project.id,
-                'area': project.area,
-                'main_image_url': project.main_image_url,
-                'photos': photo_urls,
-                'is_liked': True,  # Always true for liked projects
-                'likes_count': likes_count or 0
-            }
-            projects_data.append(project_data)
+        projects_data = [
+            serialize_project(project, likes_count=likes_count or 0, is_liked=True)
+            for project, likes_count in liked_projects_with_counts
+        ]
         
         return jsonify({
             'success': True,
@@ -1558,6 +1690,13 @@ def delete_user(user_id):
             return jsonify({
                 'success': False,
                 'error': 'საკუთარი თავის წაშლა არ შეიძლება'
+            }), 400
+
+        # Don't allow deleting any administrator account
+        if user.is_admin:
+            return jsonify({
+                'success': False,
+                'error': 'ადმინისტრატორის ანგარიშის წაშლა დაუშვებელია'
             }), 400
         
         # Store username for response
@@ -1706,7 +1845,7 @@ def add_carousel_image():
         db.session.flush()
         response = jsonify({
             'success': True,
-            'message': 'Carousel image added successfully',
+            'message': 'ბანერი წარმატებით დაემატა',
             'image': serialize_carousel_image(carousel_image),
         })
         db.session.commit()
@@ -1742,7 +1881,7 @@ def update_carousel_image_order(image_id):
         carousel_image.order = new_order
         response = jsonify({
             'success': True,
-            'message': 'Carousel image order updated successfully',
+            'message': 'ბანერის რიგითობა განახლდა',
             'image': serialize_carousel_image(carousel_image),
         })
         db.session.commit()
@@ -1763,7 +1902,7 @@ def toggle_carousel_image_status(image_id):
         carousel_image.is_active = not carousel_image.is_active
         response = jsonify({
             'success': True,
-            'message': 'Carousel image status updated successfully',
+            'message': 'ბანერის სტატუსი განახლდა',
             'image': serialize_carousel_image(carousel_image),
         })
         db.session.commit()
@@ -1792,7 +1931,7 @@ def delete_carousel_image(image_id):
         )
         return jsonify({
             'success': True,
-            'message': 'Carousel image deleted successfully',
+            'message': 'ბანერი წარმატებით წაიშალა',
             'deleted_image': {
                 'id': image_id,
                 'url': image_url,
@@ -1803,6 +1942,571 @@ def delete_carousel_image(image_id):
         db.session.rollback()
         logger.exception('Error deleting carousel image %s', image_id)
         return jsonify({'success': False, 'error': 'კარუსელის ფოტოს წაშლა ვერ მოხერხდა'}), 500
+# ===== USER PERSONAL CABINET & AI WORKSPACE APIs =====
+
+@app.route('/api/user/profile', methods=['GET'])
+@login_required
+def get_user_profile():
+    liked_count = db.session.query(func.count(project_likes.c.project_id)).filter(
+        project_likes.c.user_id == current_user.id
+    ).scalar() or 0
+    consultations_count = ConsultationSession.query.filter_by(user_id=current_user.id).count()
+    generated_count = GeneratedProject.query.filter_by(user_id=current_user.id).count()
+    return jsonify({
+        'success': True,
+        'profile': {
+            'id': current_user.id,
+            'username': current_user.username,
+            'display_name': current_user.display_name(),
+            'email': current_user.email,
+            'first_name': current_user.first_name or '',
+            'last_name': current_user.last_name or '',
+            'phone': current_user.phone or '',
+            'is_admin': bool(current_user.is_admin),
+            'created_at': current_user.created_at.isoformat() if current_user.created_at else None,
+            'counts': {
+                'liked': int(liked_count),
+                'consultations': int(consultations_count),
+                'generated': int(generated_count),
+            },
+        },
+    })
+
+
+@app.route('/api/user/profile', methods=['PUT'])
+@login_required
+def update_user_profile():
+    data = get_json_object()
+    if data is None:
+        return jsonify({'success': False, 'error': 'JSON ობიექტი სავალდებულოა'}), 400
+    first_name = clean_text(data.get('first_name'), 100) if data.get('first_name') else ''
+    last_name = clean_text(data.get('last_name'), 100) if data.get('last_name') else ''
+    phone = clean_text(data.get('phone'), 50) if data.get('phone') else ''
+    try:
+        current_user.first_name = first_name or None
+        current_user.last_name = last_name or None
+        current_user.phone = phone or None
+        full_name = ' '.join(part for part in (first_name, last_name) if part).strip()[:140]
+        if full_name:
+            candidate = full_name
+            counter = 1
+            while User.query.filter(User.username == candidate, User.id != current_user.id).first():
+                suffix = f' {counter}'
+                candidate = f'{full_name[:150 - len(suffix)]}{suffix}'
+                counter += 1
+            current_user.username = candidate
+        db.session.commit()
+        return jsonify({
+            'success': True,
+            'message': 'პროფილი წარმატებით განახლდა',
+            'profile': {
+                'username': current_user.username,
+                'first_name': current_user.first_name or '',
+                'last_name': current_user.last_name or '',
+                'phone': current_user.phone or '',
+                'display_name': current_user.display_name(),
+            },
+        })
+    except Exception:
+        db.session.rollback()
+        logger.exception('Error updating user profile for user %s', current_user.id)
+        return jsonify({'success': False, 'error': 'პროფილის განახლება ვერ მოხერხდა'}), 500
+
+
+@app.route('/api/user/password', methods=['PUT'])
+@login_required
+@limiter.limit('10 per hour')
+def change_user_password():
+    data = get_json_object()
+    if data is None:
+        return jsonify({'success': False, 'error': 'JSON ობიექტი სავალდებულოა'}), 400
+    current_password = data.get('current_password')
+    new_password = data.get('new_password')
+    if not isinstance(current_password, str) or not isinstance(new_password, str):
+        return jsonify({'success': False, 'error': 'შეავსეთ პაროლის ველები'}), 400
+    if not current_user.check_password(current_password):
+        return jsonify({'success': False, 'error': 'მიმდინარე პაროლი არასწორია'}), 400
+    if len(new_password) < 8 or len(new_password) > 128:
+        return jsonify({'success': False, 'error': 'ახალი პაროლი უნდა შეიცავდეს 8-დან 128-მდე სიმბოლოს'}), 400
+    try:
+        current_user.set_password(new_password)
+        db.session.commit()
+        return jsonify({'success': True, 'message': 'პაროლი წარმატებით შეიცვალა'})
+    except Exception:
+        db.session.rollback()
+        logger.exception('Error changing password for user %s', current_user.id)
+        return jsonify({'success': False, 'error': 'პაროლის შეცვლა ვერ მოხერხდა'}), 500
+
+
+@app.route('/api/user/consultations', methods=['GET'])
+@login_required
+def list_user_consultations():
+    sessions = ConsultationSession.query.filter_by(user_id=current_user.id).order_by(
+        ConsultationSession.updated_at.desc(), ConsultationSession.id.desc()
+    ).all()
+    return jsonify({
+        'success': True,
+        'consultations': [serialize_consultation(s, include_messages=False) for s in sessions],
+        'count': len(sessions),
+    })
+
+
+@app.route('/api/user/consultations/<int:session_id>', methods=['GET'])
+@login_required
+def get_user_consultation_detail(session_id):
+    session = ConsultationSession.query.filter_by(id=session_id, user_id=current_user.id).first()
+    if not session:
+        return jsonify({'success': False, 'error': 'კონსულტაცია ვერ მოიძებნა'}), 404
+    return jsonify({
+        'success': True,
+        'consultation': serialize_consultation(session, include_messages=True),
+    })
+
+
+@app.route('/api/user/consultations/<int:session_id>/request-review', methods=['POST'])
+@login_required
+def request_consultation_review(session_id):
+    session = ConsultationSession.query.filter_by(id=session_id, user_id=current_user.id).first()
+    if not session:
+        return jsonify({'success': False, 'error': 'კონსულტაცია ვერ მოიძებნა'}), 404
+    try:
+        session.status = 'sent_to_architect'
+        session.updated_at = datetime.utcnow()
+        submission = ContactSubmission(
+            sender_email=current_user.email,
+            message=(
+                f'[AI კონსულტაციის განხილვის მოთხოვნა #{session.id}] '
+                f'{current_user.display_name()} ({current_user.phone or "ტელეფონი არ არის"}) — '
+                f'თემა: {session.title}'
+            ),
+        )
+        db.session.add(submission)
+        db.session.commit()
+        return jsonify({
+            'success': True,
+            'message': 'კონსულტაცია გაეგზავნა Archub-ის არქიტექტორს განსახილველად',
+            'consultation': serialize_consultation(session, include_messages=False),
+        })
+    except Exception:
+        db.session.rollback()
+        logger.exception('Error requesting review for consultation %s', session_id)
+        return jsonify({'success': False, 'error': 'მოთხოვნის გაგზავნა ვერ მოხერხდა'}), 500
+
+
+@app.route('/api/user/consultations/<int:session_id>', methods=['DELETE'])
+@login_required
+def delete_user_consultation(session_id):
+    session = ConsultationSession.query.filter_by(id=session_id, user_id=current_user.id).first()
+    if not session:
+        return jsonify({'success': False, 'error': 'კონსულტაცია ვერ მოიძებნა'}), 404
+    try:
+        db.session.delete(session)
+        db.session.commit()
+        return jsonify({'success': True, 'message': 'კონსულტაცია წაიშალა'})
+    except Exception:
+        db.session.rollback()
+        logger.exception('Error deleting consultation %s', session_id)
+        return jsonify({'success': False, 'error': 'წაშლა ვერ მოხერხდა'}), 500
+
+
+@app.route('/api/user/generated-projects', methods=['GET'])
+@login_required
+def list_user_generated_projects():
+    items = GeneratedProject.query.filter_by(user_id=current_user.id).order_by(
+        GeneratedProject.created_at.desc(), GeneratedProject.id.desc()
+    ).all()
+    return jsonify({
+        'success': True,
+        'projects': [serialize_generated_project(item) for item in items],
+        'count': len(items),
+    })
+
+
+@app.route('/api/user/generated-projects/<int:gen_id>/request-quote', methods=['POST'])
+@login_required
+def request_generated_project_quote(gen_id):
+    gen = GeneratedProject.query.filter_by(id=gen_id, user_id=current_user.id).first()
+    if not gen:
+        return jsonify({'success': False, 'error': 'პროექტი ვერ მოიძებნა'}), 404
+    try:
+        gen.status = 'quote_requested'
+        gen.updated_at = datetime.utcnow()
+        brief = _safe_json_loads(gen.brief_json, {})
+        area_note = brief.get('area') or brief.get('area_sqm') or ''
+        city_note = brief.get('city') or brief.get('location') or ''
+        details = ', '.join(str(x) for x in (area_note, city_note) if x)
+        submission = ContactSubmission(
+            sender_email=current_user.email,
+            message=(
+                f'[AI სახლის პროექტირების მოთხოვნა #{gen.id}] '
+                f'{current_user.display_name()} ({current_user.phone or "ტელეფონი არ არის"}) — '
+                f'{gen.title}' + (f' ({details})' if details else '')
+            ),
+        )
+        db.session.add(submission)
+        db.session.commit()
+        return jsonify({
+            'success': True,
+            'message': 'პროექტირების მოთხოვნა წარმატებით გაიგზავნა — არქიტექტორი დაგიკავშირდებათ',
+            'project': serialize_generated_project(gen),
+        })
+    except Exception:
+        db.session.rollback()
+        logger.exception('Error requesting quote for generated project %s', gen_id)
+        return jsonify({'success': False, 'error': 'მოთხოვნის გაგზავნა ვერ მოხერხდა'}), 500
+
+
+@app.route('/api/user/generated-projects/<int:gen_id>', methods=['DELETE'])
+@login_required
+def delete_user_generated_project(gen_id):
+    gen = GeneratedProject.query.filter_by(id=gen_id, user_id=current_user.id).first()
+    if not gen:
+        return jsonify({'success': False, 'error': 'პროექტი ვერ მოიძებნა'}), 404
+    try:
+        db.session.delete(gen)
+        db.session.commit()
+        return jsonify({'success': True, 'message': 'კონცეფცია წაიშალა'})
+    except Exception:
+        db.session.rollback()
+        logger.exception('Error deleting generated project %s', gen_id)
+        return jsonify({'success': False, 'error': 'წაშლა ვერ მოხერხდა'}), 500
+
+
+# ===== ADMIN STUDIO, CRM, INBOX & KNOWLEDGE BASE APIs =====
+
+@app.route('/api/admin/overview', methods=['GET'])
+@admin_required
+def get_admin_overview():
+    projects_count = Project.query.count()
+    carousel_count = CarouselImage.query.count()
+    users_count = User.query.count()
+    consultations_count = ConsultationSession.query.count()
+    generated_count = GeneratedProject.query.count()
+    unread_contacts = ContactSubmission.query.filter_by(is_read=False).count()
+    quote_requests = GeneratedProject.query.filter_by(status='quote_requested').count()
+    review_requests = ConsultationSession.query.filter_by(status='sent_to_architect').count()
+    docs_count = KnowledgeDocument.query.filter_by(is_active=True).count()
+    recent_contacts = ContactSubmission.query.order_by(
+        ContactSubmission.timestamp.desc(), ContactSubmission.id.desc()
+    ).limit(5).all()
+    return jsonify({
+        'success': True,
+        'stats': {
+            'projects': projects_count,
+            'carousel': carousel_count,
+            'users': users_count,
+            'consultations': consultations_count,
+            'generated_projects': generated_count,
+            'unread_contacts': unread_contacts,
+            'pending_requests': quote_requests + review_requests,
+            'knowledge_docs': docs_count,
+        },
+        'recent_contacts': [serialize_contact(c) for c in recent_contacts],
+    })
+
+
+@app.route('/api/admin/users', methods=['GET'])
+@admin_required
+def get_admin_users_list():
+    likes_map = dict(
+        db.session.query(project_likes.c.user_id, func.count(project_likes.c.project_id))
+        .group_by(project_likes.c.user_id)
+        .all()
+    )
+    consult_map = dict(
+        db.session.query(ConsultationSession.user_id, func.count(ConsultationSession.id))
+        .group_by(ConsultationSession.user_id)
+        .all()
+    )
+    gen_map = dict(
+        db.session.query(GeneratedProject.user_id, func.count(GeneratedProject.id))
+        .group_by(GeneratedProject.user_id)
+        .all()
+    )
+    users = User.query.order_by(User.id.desc()).all()
+    result = [
+        serialize_user_summary(
+            u,
+            liked_count=likes_map.get(u.id, 0),
+            consultations_count=consult_map.get(u.id, 0),
+            generated_count=gen_map.get(u.id, 0),
+        )
+        for u in users
+    ]
+    return jsonify({'success': True, 'users': result, 'count': len(result)})
+
+
+@app.route('/api/admin/user/<int:user_id>/workspace', methods=['GET'])
+@admin_required
+def get_admin_user_workspace(user_id):
+    target_user = db.session.get(User, user_id)
+    if not target_user:
+        return jsonify({'success': False, 'error': 'მომხმარებელი ვერ მოიძებნა'}), 404
+
+    likes_count_subquery = db.session.query(
+        project_likes.c.project_id,
+        func.count(project_likes.c.user_id).label('likes_count')
+    ).group_by(project_likes.c.project_id).subquery()
+
+    liked_rows = db.session.query(
+        Project,
+        likes_count_subquery.c.likes_count
+    ).join(
+        project_likes, Project.id == project_likes.c.project_id
+    ).filter(
+        project_likes.c.user_id == user_id
+    ).outerjoin(
+        likes_count_subquery, Project.id == likes_count_subquery.c.project_id
+    ).options(selectinload(PROJECT_PHOTOS_ATTRIBUTE)).all()
+
+    consultations = ConsultationSession.query.filter_by(user_id=user_id).order_by(
+        ConsultationSession.updated_at.desc(), ConsultationSession.id.desc()
+    ).all()
+    generated = GeneratedProject.query.filter_by(user_id=user_id).order_by(
+        GeneratedProject.created_at.desc(), GeneratedProject.id.desc()
+    ).all()
+
+    return jsonify({
+        'success': True,
+        'user': serialize_user_summary(
+            target_user,
+            liked_count=len(liked_rows),
+            consultations_count=len(consultations),
+            generated_count=len(generated),
+        ),
+        'liked_projects': [
+            serialize_project(p, likes_count=cnt or 0, is_liked=True)
+            for p, cnt in liked_rows
+        ],
+        'consultations': [serialize_consultation(c, include_messages=True) for c in consultations],
+        'generated_projects': [serialize_generated_project(g) for g in generated],
+    })
+
+
+@app.route('/api/admin/user/<int:user_id>/crm', methods=['PUT'])
+@admin_required
+def update_admin_user_crm(user_id):
+    target_user = db.session.get(User, user_id)
+    if not target_user:
+        return jsonify({'success': False, 'error': 'მომხმარებელი ვერ მოიძებნა'}), 404
+    data = get_json_object()
+    if data is None:
+        return jsonify({'success': False, 'error': 'JSON ობიექტი სავალდებულოა'}), 400
+    try:
+        if 'admin_note' in data:
+            raw_note = data.get('admin_note')
+            target_user.admin_note = bleach.clean(raw_note, tags=[], strip=True).strip()[:2000] if isinstance(raw_note, str) else ''
+        if 'ai_daily_limit' in data:
+            raw_limit = data.get('ai_daily_limit')
+            if raw_limit is None or str(raw_limit).strip() == '':
+                target_user.ai_daily_limit = None
+            else:
+                parsed = _parse_optional_int(raw_limit, min_val=0, max_val=1000)
+                if parsed is None:
+                    return jsonify({'success': False, 'error': 'არასწორი ლიმიტის მნიშვნელობა'}), 400
+                target_user.ai_daily_limit = parsed
+        if 'is_admin' in data and target_user.id != current_user.id:
+            target_user.is_admin = bool(data.get('is_admin'))
+        db.session.commit()
+        return jsonify({
+            'success': True,
+            'message': 'კლიენტის CRM მონაცემები შენახულია',
+            'user': serialize_user_summary(target_user),
+        })
+    except Exception:
+        db.session.rollback()
+        logger.exception('Error updating CRM for user %s', user_id)
+        return jsonify({'success': False, 'error': 'შენახვა ვერ მოხერხდა'}), 500
+
+
+@app.route('/api/admin/consultations/<int:session_id>', methods=['PUT'])
+@admin_required
+def admin_update_consultation(session_id):
+    session = db.session.get(ConsultationSession, session_id)
+    if not session:
+        return jsonify({'success': False, 'error': 'კონსულტაცია ვერ მოიძებნა'}), 404
+    data = get_json_object()
+    if data is None:
+        return jsonify({'success': False, 'error': 'JSON ობიექტი სავალდებულოა'}), 400
+    try:
+        if 'status' in data:
+            st = str(data.get('status') or '').strip()
+            if st not in CONSULTATION_STATUSES:
+                return jsonify({'success': False, 'error': 'არასწორი სტატუსი'}), 400
+            session.status = st
+        if 'architect_note' in data:
+            raw_note = data.get('architect_note')
+            session.architect_note = bleach.clean(raw_note, tags=[], strip=True).strip()[:2000] if isinstance(raw_note, str) else ''
+        session.updated_at = datetime.utcnow()
+        db.session.commit()
+        return jsonify({'success': True, 'consultation': serialize_consultation(session, include_messages=True)})
+    except Exception:
+        db.session.rollback()
+        logger.exception('Error updating consultation %s', session_id)
+        return jsonify({'success': False, 'error': 'განახლება ვერ მოხერხდა'}), 500
+
+
+@app.route('/api/admin/generated-projects/<int:gen_id>', methods=['PUT'])
+@admin_required
+def admin_update_generated_project(gen_id):
+    gen = db.session.get(GeneratedProject, gen_id)
+    if not gen:
+        return jsonify({'success': False, 'error': 'პროექტი ვერ მოიძებნა'}), 404
+    data = get_json_object()
+    if data is None:
+        return jsonify({'success': False, 'error': 'JSON ობიექტი სავალდებულოა'}), 400
+    try:
+        if 'status' in data:
+            st = str(data.get('status') or '').strip()
+            if st not in GENERATED_PROJECT_STATUSES:
+                return jsonify({'success': False, 'error': 'არასწორი სტატუსი'}), 400
+            gen.status = st
+        if 'architect_note' in data:
+            raw_note = data.get('architect_note')
+            gen.architect_note = bleach.clean(raw_note, tags=[], strip=True).strip()[:2000] if isinstance(raw_note, str) else ''
+        gen.updated_at = datetime.utcnow()
+        db.session.commit()
+        return jsonify({'success': True, 'project': serialize_generated_project(gen)})
+    except Exception:
+        db.session.rollback()
+        logger.exception('Error updating generated project %s', gen_id)
+        return jsonify({'success': False, 'error': 'განახლება ვერ მოხერხდა'}), 500
+
+
+@app.route('/api/admin/contacts', methods=['GET'])
+@admin_required
+def get_admin_contacts():
+    subs = ContactSubmission.query.order_by(
+        ContactSubmission.is_read.asc(),
+        ContactSubmission.timestamp.desc(),
+        ContactSubmission.id.desc(),
+    ).all()
+    return jsonify({
+        'success': True,
+        'contacts': [serialize_contact(s) for s in subs],
+        'count': len(subs),
+        'unread_count': sum(1 for s in subs if not s.is_read),
+    })
+
+
+@app.route('/api/admin/contacts/<int:sub_id>/read', methods=['PUT'])
+@admin_required
+def toggle_admin_contact_read(sub_id):
+    sub = db.session.get(ContactSubmission, sub_id)
+    if not sub:
+        return jsonify({'success': False, 'error': 'შეტყობინება ვერ მოიძებნა'}), 404
+    data = get_json_object() or {}
+    sub.is_read = bool(data.get('is_read')) if 'is_read' in data else (not sub.is_read)
+    db.session.commit()
+    return jsonify({'success': True, 'contact': serialize_contact(sub)})
+
+
+@app.route('/api/admin/contacts/<int:sub_id>', methods=['DELETE'])
+@admin_required
+def delete_admin_contact(sub_id):
+    sub = db.session.get(ContactSubmission, sub_id)
+    if not sub:
+        return jsonify({'success': False, 'error': 'შეტყობინება ვერ მოიძებნა'}), 404
+    db.session.delete(sub)
+    db.session.commit()
+    return jsonify({'success': True, 'message': 'შეტყობინება წაიშალა'})
+
+
+@app.route('/api/admin/knowledge-docs', methods=['GET'])
+@admin_required
+def list_knowledge_docs():
+    docs = KnowledgeDocument.query.order_by(KnowledgeDocument.created_at.desc(), KnowledgeDocument.id.desc()).all()
+    return jsonify({
+        'success': True,
+        'documents': [serialize_knowledge_doc(d) for d in docs],
+        'codes': KNOWLEDGE_CODE_LABELS,
+        'count': len(docs),
+    })
+
+
+@app.route('/api/admin/knowledge-docs', methods=['POST'])
+@admin_required
+def upload_knowledge_doc():
+    file = request.files.get('document')
+    if not file or not file.filename:
+        return jsonify({'success': False, 'error': 'აირჩიეთ დოკუმენტი (.pdf, .docx, .txt, .md)'}), 400
+    original_name = os.path.basename(file.filename.strip())
+    ext = os.path.splitext(original_name)[1].lower()
+    if ext not in ALLOWED_KNOWLEDGE_EXTENSIONS:
+        return jsonify({'success': False, 'error': 'დასაშვებია მხოლოდ PDF, DOCX, TXT ან MD ფაილები'}), 400
+
+    code = str(request.form.get('code') or 'other').strip()
+    if code not in KNOWLEDGE_CODE_LABELS:
+        code = 'other'
+    title = clean_text(request.form.get('title'), 250) or os.path.splitext(original_name)[0][:250]
+
+    storage_dir = get_knowledge_storage_dir()
+    unique_name = f"{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:8]}{ext}"
+    full_path = os.path.join(storage_dir, unique_name)
+
+    try:
+        file.save(full_path)
+        size_bytes = os.path.getsize(full_path)
+        doc = KnowledgeDocument(
+            code=code,
+            title=title,
+            filename=original_name[:250],
+            stored_path=unique_name,
+            file_size=size_bytes,
+            chunks_count=0,
+            is_active=True,
+            uploaded_by=current_user.id,
+        )
+        db.session.add(doc)
+        db.session.commit()
+        return jsonify({
+            'success': True,
+            'message': 'ნორმატიული დოკუმენტი წარმატებით აიტვირთა',
+            'document': serialize_knowledge_doc(doc),
+        }), 201
+    except Exception:
+        db.session.rollback()
+        if os.path.exists(full_path):
+            try:
+                os.remove(full_path)
+            except OSError:
+                pass
+        logger.exception('Error uploading knowledge document')
+        return jsonify({'success': False, 'error': 'დოკუმენტის ატვირთვა ვერ მოხერხდა'}), 500
+
+
+@app.route('/api/admin/knowledge-docs/<int:doc_id>/toggle', methods=['PUT'])
+@admin_required
+def toggle_knowledge_doc(doc_id):
+    doc = db.session.get(KnowledgeDocument, doc_id)
+    if not doc:
+        return jsonify({'success': False, 'error': 'დოკუმენტი ვერ მოიძებნა'}), 404
+    doc.is_active = not doc.is_active
+    db.session.commit()
+    return jsonify({'success': True, 'document': serialize_knowledge_doc(doc)})
+
+
+@app.route('/api/admin/knowledge-docs/<int:doc_id>', methods=['DELETE'])
+@admin_required
+def delete_knowledge_doc(doc_id):
+    doc = db.session.get(KnowledgeDocument, doc_id)
+    if not doc:
+        return jsonify({'success': False, 'error': 'დოკუმენტი ვერ მოიძებნა'}), 404
+    stored = doc.stored_path
+    try:
+        db.session.delete(doc)
+        db.session.commit()
+        if stored and '/' not in stored and '\\' not in stored and '..' not in stored:
+            full_path = os.path.join(get_knowledge_storage_dir(), stored)
+            if os.path.isfile(full_path):
+                os.remove(full_path)
+        return jsonify({'success': True, 'message': 'დოკუმენტი წაიშალა'})
+    except Exception:
+        db.session.rollback()
+        logger.exception('Error deleting knowledge doc %s', doc_id)
+        return jsonify({'success': False, 'error': 'დოკუმენტის წაშლა ვერ მოხერხდა'}), 500
+
+
 @app.route('/api/csrf-token')
 def get_csrf_token():
     from flask_wtf.csrf import generate_csrf

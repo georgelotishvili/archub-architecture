@@ -5,7 +5,7 @@
 /* ===== Toast Notifications ===== */
 .toast-container {
   position: fixed;
-  top: 20px;
+  top: 142px;
   right: 20px;
   z-index: 99999;
   display: flex;
@@ -189,6 +189,7 @@ html.cad-plain .cad-object {
 
 html.cad-plain .energy-banner::before,
 html.cad-plain .section-2::before,
+html.cad-plain .contact-sheet::before,
 html.cad-plain .auth-modal-content::before,
 html.cad-plain .profile-page::before {
   display: none !important;
@@ -1197,6 +1198,30 @@ html.cad-dark .cad-icon-sun { display: inline-block; }
   background: var(--color-surface);
 }
 
+html.cad-dark .energy-phone-link {
+  color: #F8FAFC;
+  background: rgba(255, 255, 255, 0.06);
+  border-color: #526580;
+}
+
+html.cad-dark .energy-phone-link:hover {
+  color: #60A5FA;
+  border-color: #60A5FA;
+  background: rgba(96, 165, 250, 0.12);
+}
+
+html.cad-blueprint .energy-phone-link {
+  color: #E0F2FE;
+  border-color: rgba(125, 211, 252, 0.55);
+  background: rgba(14, 50, 94, 0.55);
+}
+
+html.cad-blueprint .energy-phone-link:hover {
+  color: #FFFFFF;
+  border-color: #E0F2FE;
+  background: rgba(56, 189, 248, 0.22);
+}
+
 .energy-action-note {
   font-size: 11px;
   line-height: 1.4;
@@ -1528,7 +1553,14 @@ html.cad-dark .cad-icon-sun { display: inline-block; }
   .service-pillar { grid-template-columns: 30px minmax(0, 1fr); gap: 10px; padding: 12px 0; }
   .section-1-left { max-width: 290px; }
   .section-1-left-content { width: 68%; transform: rotate(12deg); }
-  .overlay-element { bottom: 13%; }
+  .overlay-element {
+    bottom: 2%;
+    right: -2px;
+    padding: 6px 10px;
+    gap: 8px;
+  }
+  .overlay-element strong { font-size: 24px; }
+  .overlay-element p { font-size: 11px; max-width: 11ch; }
   .service-group-title { font-size: 18px; }
   .services-list { gap: 6px; }
   .services-list li { font-size: 14px; }
@@ -1600,6 +1632,11 @@ html.cad-dark .cad-icon-sun { display: inline-block; }
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
+}
+
+.portfolio-filter-group[hidden],
+.portfolio-filter-btn[hidden] {
+  display: none !important;
 }
 
 .portfolio-filter-btn {
@@ -2222,20 +2259,260 @@ html.cad-dark .cad-icon-sun { display: inline-block; }
 /* Gallery Like Button */
 .gallery-like-btn {
   position: absolute;
-  top: 20px;
-  left: 20px;
-  background: none;
-  border: none;
-  width: 50px;
-  height: 50px;
+  top: 16px;
+  left: 16px;
+  background: rgba(14, 17, 23, 0.72);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  width: 44px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.3s ease;
-  z-index: 10;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  z-index: 22;
 }
-.gallery-like-btn svg { transition: all 0.3s ease; }
+.gallery-like-btn:hover {
+  background: rgba(14, 17, 23, 0.92);
+  border-color: var(--color-orange);
+}
+.gallery-like-btn.liked {
+  background: var(--color-orange);
+  border-color: var(--color-orange);
+}
+.gallery-like-btn svg { transition: all 0.25s ease; }
+
+/* ===== Quick Contact CAD Sheet (#contact) ===== */
+.contact-sheet {
+  width: 94%;
+  max-width: 1680px;
+  margin: 22px auto 34px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-surface-border);
+  padding: clamp(26px, 3vw, 42px);
+  position: relative;
+}
+
+.contact-sheet-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: clamp(24px, 3.6vw, 56px);
+  align-items: start;
+}
+
+.contact-sheet-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Jost', ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+  margin-bottom: 10px;
+}
+
+.contact-sheet-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--color-orange);
+  display: inline-block;
+}
+
+.contact-sheet-info h2 {
+  font-family: 'BPG Nino Mtavruli Bold', sans-serif;
+  font-size: clamp(22px, 2.15vw, 31px);
+  line-height: 1.2;
+  color: var(--color-graphite);
+  margin: 0 0 10px;
+}
+
+.contact-sheet-lead {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--color-ink-secondary);
+  margin-bottom: 16px;
+}
+
+.contact-quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.contact-topic-chip {
+  appearance: none;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--color-surface-border-strong);
+  background: var(--color-surface-elevated);
+  color: var(--color-graphite);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.contact-topic-chip:hover {
+  border-color: var(--color-orange);
+  color: var(--color-orange);
+}
+
+.contact-direct-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-surface-border);
+}
+
+.contact-direct-list > div:last-child {
+  grid-column: 1 / -1;
+}
+
+.contact-direct-list dt {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+  margin-bottom: 3px;
+}
+
+.contact-direct-list dd {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-graphite);
+}
+
+.contact-direct-list dd a {
+  color: var(--color-graphite);
+  transition: color 0.2s ease;
+}
+
+.contact-direct-list dd a:hover {
+  color: var(--color-orange);
+}
+
+.contact-sheet-form {
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-surface-border);
+  padding: clamp(18px, 2.2vw, 26px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.contact-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.contact-field label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-ink-secondary);
+}
+
+.contact-field input,
+.contact-field textarea {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid var(--color-surface-border-strong);
+  background: var(--color-surface);
+  color: var(--color-graphite);
+  font-size: 14px;
+  line-height: 1.5;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.contact-field input:focus,
+.contact-field textarea:focus {
+  outline: none;
+  border-color: var(--cad-blue);
+  box-shadow: 0 0 0 2px var(--cad-blue-soft);
+}
+
+.contact-field textarea {
+  resize: vertical;
+  min-height: 108px;
+}
+
+.contact-form-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.contact-form-status {
+  font-size: 13px;
+  font-weight: 500;
+  flex: 1;
+  min-width: 180px;
+}
+
+.contact-form-status.is-ok { color: #15803D; }
+html.cad-dark .contact-form-status.is-ok { color: #4ADE80; }
+.contact-form-status.is-err { color: #c53030; }
+html.cad-dark .contact-form-status.is-err { color: #F87171; }
+
+.contact-send-btn {
+  appearance: none;
+  height: 44px;
+  padding: 0 22px;
+  border: 1px solid var(--color-orange);
+  background: var(--color-orange);
+  color: #FFFFFF;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.contact-send-btn:hover {
+  background: #e55220;
+  border-color: #e55220;
+}
+
+.contact-send-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+html.cad-blueprint .contact-send-btn {
+  background: #38BDF8;
+  border-color: #BAE6FD;
+  color: #071A32;
+}
+
+html.cad-blueprint .contact-sheet-dot {
+  background: #38BDF8;
+}
+
+@media (max-width: 900px) {
+  .contact-sheet-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .contact-sheet {
+    width: calc(100% - 24px);
+    padding: 20px 14px;
+  }
+  .contact-direct-list {
+    grid-template-columns: 1fr;
+  }
+  .contact-send-btn {
+    width: 100%;
+  }
+}
 
 /* ===== Section 3 - Projects Grid ===== */
 .section-3 {
@@ -2488,12 +2765,96 @@ html.cad-dark .cad-icon-sun { display: inline-block; }
 .auth-modal-content {
   background: var(--color-surface);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-  width: 90%;
-  max-width: 450px;
-  max-height: 90vh;
+  width: 92%;
+  max-width: 440px;
+  max-height: 92vh;
   overflow-y: auto;
-  animation: slideIn 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  animation: slideIn 0.28s cubic-bezier(0.25, 0.46, 0.45, 0.94);
   border: 1px solid var(--color-surface-border-strong);
+}
+
+.auth-modal-content--wide {
+  max-width: 560px;
+}
+
+.auth-form--compact {
+  padding: 20px 26px 24px;
+}
+
+.auth-form--compact .form-group {
+  margin-bottom: 14px;
+}
+
+.auth-form--compact .form-group label {
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+
+.auth-form--compact .form-group input {
+  padding: 10px 12px;
+  font-size: 14.5px;
+}
+
+.auth-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pwd-field-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.pwd-field-wrap input {
+  width: 100%;
+  padding-right: 76px !important;
+}
+
+.pwd-toggle-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  appearance: none;
+  border: 1px solid var(--color-surface-border);
+  background: var(--color-page-bg);
+  color: var(--color-ink-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 8px;
+  cursor: pointer;
+  line-height: 1.2;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.pwd-toggle-btn:hover {
+  border-color: var(--cad-blue);
+  color: var(--cad-blue);
+}
+
+.auth-inline-error {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border: 1px solid rgba(197, 48, 48, 0.4);
+  border-left: 3px solid #c53030;
+  background: rgba(197, 48, 48, 0.08);
+  color: #b91c1c;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+html.cad-dark .auth-inline-error {
+  color: #FCA5A5;
+  background: rgba(239, 68, 68, 0.14);
+}
+
+@media (max-width: 560px) {
+  .auth-form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
 }
 
 @keyframes slideIn {
@@ -2724,9 +3085,43 @@ dialog.gallery-modal button.close-icon,
 dialog.gallery-modal button.nav-icon {
   min-width: 44px;
   min-height: 44px;
-  border: none;
-  background: transparent;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, .85);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(14, 17, 23, 0.72);
+  backdrop-filter: blur(6px);
+  color: #FFFFFF;
+  text-shadow: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+dialog.gallery-modal button.close-icon:hover,
+dialog.gallery-modal button.nav-icon:hover {
+  background: rgba(14, 17, 23, 0.94);
+  border-color: var(--color-orange);
+}
+
+.gallery-counter {
+  position: absolute;
+  top: 16px;
+  right: 70px;
+  z-index: 22;
+  height: 44px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(14, 17, 23, 0.72);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #F8FAFC;
+  font-family: 'Jost', ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
 
 .gallery-modal .slide:not(.active) {
@@ -2778,7 +3173,7 @@ dialog.gallery-modal button:focus-visible,
   width: 100%;
   height: 100%;
   opacity: 0;
-  transition: opacity 1.2s ease;
+  transition: opacity 0.35s ease;
 }
 .slide.active { opacity: 1; }
 
@@ -2808,29 +3203,33 @@ dialog.gallery-modal button:focus-visible,
 
 .close-icon {
   position: absolute;
-  top: 5px;
-  right: 5px;
+  top: 16px;
+  right: 16px;
+  width: 44px;
+  height: 44px;
   color: white;
-  font-size: 30px;
+  font-size: 20px;
+  line-height: 1;
   cursor: pointer;
-  z-index: 20;
-  transition: all 0.3s ease;
-  padding: 10px;
+  z-index: 22;
+  padding: 0;
 }
 
 .nav-icon {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
+  width: 48px;
+  height: 54px;
   color: white;
-  font-size: 80px;
+  font-size: 36px;
+  line-height: 1;
   cursor: pointer;
-  z-index: 10;
-  transition: all 0.3s ease;
-  padding: 20px;
+  z-index: 22;
+  padding: 0 0 3px;
 }
-.prev { left: -10px; }
-.next { right: -10px; }
+.prev { left: 16px; }
+.next { right: 16px; }
 
 .dots {
   position: absolute;
@@ -2913,14 +3312,15 @@ dialog.gallery-modal button:focus-visible,
   .projects-scroll-1 .next { right: 15px; }
   
   .gallery-modal-content { width: 95vw; height: 85vh; max-width: none; max-height: none; margin: 10px; }
-  .gallery-like-btn { width: 40px; height: 40px; top: 15px; left: 15px; }
+  .gallery-like-btn { width: 42px; height: 42px; top: 12px; left: 12px; }
   .gallery-like-btn svg { width: 20px; height: 20px; }
-  .nav-icon { font-size: 60px; padding: 15px; }
-  .prev { left: -5px; }
-  .next { right: -5px; }
-  .close-icon { font-size: 24px; padding: 8px; }
-  .dots { bottom: 15px; }
-  .dot { width: 6px; height: 6px; }
+  .nav-icon { width: 44px; height: 48px; font-size: 30px; padding: 0 0 2px; }
+  .prev { left: 10px; }
+  .next { right: 10px; }
+  .close-icon { top: 12px; right: 12px; width: 42px; height: 42px; font-size: 18px; }
+  .gallery-counter { top: 12px; right: 62px; height: 42px; font-size: 12px; padding: 0 11px; }
+  .dots { bottom: 14px; }
+  .dot { width: 7px; height: 7px; }
   
   .search-container { max-width: 90%; }
   .search-input { font-size: 13px; }
@@ -2949,7 +3349,7 @@ dialog.gallery-modal button:focus-visible,
     --grid-major-line: rgb(148 184 224 / 0.13);
   }
 
-  .toast-container { left: 10px; right: 10px; top: 10px; }
+  .toast-container { left: 12px; right: 12px; top: 114px; }
   .toast { max-width: 100%; }
   
   .energy-banner,
@@ -2978,14 +3378,15 @@ dialog.gallery-modal button:focus-visible,
   .projects-scroll-1 .next { right: 10px; }
   
   .gallery-modal-content { width: 98vw; height: 90vh; margin: 5px; }
-  .gallery-like-btn { width: 35px; height: 35px; top: 10px; left: 10px; }
+  .gallery-like-btn { width: 40px; height: 40px; top: 10px; left: 10px; }
   .gallery-like-btn svg { width: 18px; height: 18px; }
-  .nav-icon { font-size: 50px; padding: 10px; }
-  .prev { left: -2px; }
-  .next { right: -2px; }
-  .close-icon { font-size: 20px; padding: 6px; }
+  .nav-icon { width: 40px; height: 44px; font-size: 26px; padding: 0 0 2px; }
+  .prev { left: 8px; }
+  .next { right: 8px; }
+  .close-icon { top: 10px; right: 10px; width: 40px; height: 40px; font-size: 17px; }
+  .gallery-counter { top: 10px; right: 56px; height: 40px; font-size: 11.5px; padding: 0 10px; }
   .dots { bottom: 10px; }
-  .dot { width: 5px; height: 5px; }
+  .dot { width: 6px; height: 6px; }
   
   .search-container { max-width: 95%; }
   .search-box { height: 48px; padding: 2px 6px; }
@@ -3009,6 +3410,7 @@ dialog.gallery-modal button:focus-visible,
 
 .energy-banner::before,
 .section-2::before,
+.contact-sheet::before,
 .auth-modal-content::before,
 .profile-page::before {
   content: '';
@@ -3030,7 +3432,8 @@ dialog.gallery-modal button:focus-visible,
 }
 
 .energy-banner:hover::before,
-.section-2:hover::before {
+.section-2:hover::before,
+.contact-sheet:hover::before {
   color: var(--cad-blue);
 }
 
@@ -3559,6 +3962,7 @@ html.cad-blueprint .service-pillar.is-primary .service-pillar-num {
 
 html.cad-blueprint .energy-banner::before,
 html.cad-blueprint .section-2::before,
+html.cad-blueprint .contact-sheet::before,
 html.cad-blueprint .auth-modal-content::before,
 html.cad-blueprint .profile-page::before,
 html.cad-blueprint .main > .carousel::before {

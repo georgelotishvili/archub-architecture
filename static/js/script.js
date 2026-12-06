@@ -406,6 +406,10 @@ function initCadCursor() {
         '[contenteditable="true"]',
         'iframe',
         'video',
+        '.auth-modal.active',
+        '.auth-modal.active *',
+        'dialog.cabinet-dialog[open]',
+        'dialog.cabinet-dialog[open] *',
     ].join(', ');
     const INTERACTIVE_SELECTOR = 'a, button, label, summary, [role="button"], .project-card, .like-btn, .dot, .close-icon, .nav-icon';
 
@@ -471,6 +475,12 @@ function initCadCursor() {
         inspectGroup.replaceChildren();
 
         if (!object || measuring || suppressed || !isCadEnabled()) {
+            inspectDim.classList.remove('is-active');
+            return;
+        }
+
+        // Never draw CAD corner grip squares over buttons, form controls, or open modals
+        if (object.matches('button, input, textarea, select, .cabinet-btn, .contact-submit-btn') || object.closest('.auth-modal, dialog, form')) {
             inspectDim.classList.remove('is-active');
             return;
         }
@@ -974,23 +984,81 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     // --- მოდალური ფანჯრების მართვა ---
+    function setAuthError(boxId, message) {
+        const box = document.getElementById(boxId);
+        if (!box) return;
+        if (message) {
+            box.textContent = String(message);
+            box.hidden = false;
+        } else {
+            box.textContent = '';
+            box.hidden = true;
+        }
+    }
+
+    function clearModalState(modal) {
+        if (!modal) return;
+        modal.querySelectorAll('.auth-inline-error').forEach((box) => {
+            box.textContent = '';
+            box.hidden = true;
+        });
+        const form = modal.querySelector('form');
+        if (form && modal.id !== 'resetPasswordModal') {
+            form.reset();
+        }
+        modal.querySelectorAll('.pwd-toggle-btn').forEach((btn) => {
+            const target = document.getElementById(btn.dataset.pwdTarget || '');
+            if (target) target.type = 'password';
+            btn.textContent = 'ჩვენება';
+            btn.setAttribute('aria-pressed', 'false');
+        });
+    }
+
     function closeModal(modalId) {
         const modal = document.getElementById(modalId);
         if (modal) {
             modal.classList.remove('active');
+            clearModalState(modal);
         }
-        document.body.style.overflow = '';
+        if (!document.querySelector('.auth-modal.active')) {
+            document.body.style.overflow = '';
+        }
     }
 
     function openModal(modalId) {
+        document.querySelectorAll('.auth-modal.active').forEach((openEl) => {
+            if (openEl.id !== modalId) {
+                openEl.classList.remove('active');
+                clearModalState(openEl);
+            }
+        });
         const modal = document.getElementById(modalId);
         if (modal) {
+            modal.querySelectorAll('.auth-inline-error').forEach((box) => {
+                box.textContent = '';
+                box.hidden = true;
+            });
             modal.classList.add('active');
             document.body.style.overflow = 'hidden';
+            const firstInput = modal.querySelector('input:not([type="hidden"])');
+            if (firstInput) setTimeout(() => firstInput.focus(), 60);
         }
     }
 
-    // ყველა დახურვის ღილაკზე მოსმენის დამატება
+    // პაროლის ჩვენება/დამალვის ღილაკები (მთავარ და კაბინეტის გვერდებზე)
+    document.querySelectorAll('.pwd-toggle-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const input = document.getElementById(btn.dataset.pwdTarget || '');
+            if (!input) return;
+            const reveal = input.type === 'password';
+            input.type = reveal ? 'text' : 'password';
+            btn.textContent = reveal ? 'დამალვა' : 'ჩვენება';
+            btn.setAttribute('aria-pressed', String(reveal));
+            btn.setAttribute('aria-label', reveal ? 'პაროლის დამალვა' : 'პაროლის ჩვენება');
+        });
+    });
+
+    // ყველა დახურვის ღილაკზე, backdrop-ზე და Escape-ზე დახურვა
     document.querySelectorAll('.auth-modal-close').forEach(btn => {
         btn.addEventListener('click', () => {
             const modal = btn.closest('.auth-modal');
@@ -998,6 +1066,19 @@ document.addEventListener('DOMContentLoaded', function() {
                 closeModal(modal.id);
             }
         });
+    });
+
+    document.querySelectorAll('.auth-modal').forEach((modal) => {
+        modal.addEventListener('click', (event) => {
+            if (event.target === modal) closeModal(modal.id);
+        });
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            const activeModal = document.querySelector('.auth-modal.active');
+            if (activeModal) closeModal(activeModal.id);
+        }
     });
 
     // --- ავტორიზაციის ღილაკების მოვლენები ---
@@ -1024,6 +1105,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (loginForm) {
         loginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
+            setAuthError('loginErrorBox', '');
             const email = document.getElementById('loginEmail').value;
             const password = document.getElementById('loginPassword').value;
             const submitBtn = loginForm.querySelector('button[type="submit"]');
@@ -1047,7 +1129,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     if (typeof initSection3Projects === 'function') {
                         initSection3Projects().catch(() => {});
                     }
-                    // ადმინის ლინკის ჩვენება თუ ადმინია
                     if (result.user && result.user.is_admin) {
                         const adminLinkContainer = document.getElementById('adminLinkContainer');
                         if (adminLinkContainer) {
@@ -1057,9 +1138,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     Toast.success('წარმატებით შეხვედით სისტემაში!');
                     closeModal('loginModal');
                 } else {
-                    Toast.error('შეცდომა: ' + result.error);
+                    setAuthError('loginErrorBox', result.error || 'ავტორიზაცია ვერ მოხერხდა');
+                    Toast.error('შეცდომა: ' + (result.error || 'ავტორიზაცია ვერ მოხერხდა'));
                 }
             } catch (error) {
+                setAuthError('loginErrorBox', 'სერვერთან დაკავშირების შეცდომა.');
                 Toast.error('სერვერთან დაკავშირების შეცდომა.');
             } finally {
                 submitBtn.disabled = false;
@@ -1068,10 +1151,11 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // --- რეგისტრაციის ფორმის გაგზავნა ---
+    // --- რეგისტრაციის ფორმის გაგზავნა (ავტომატური შესვლით) ---
     if (registerForm) {
         registerForm.addEventListener('submit', async (e) => {
             e.preventDefault();
+            setAuthError('registerErrorBox', '');
             const first_name = document.getElementById('registerFirstName').value;
             const last_name = document.getElementById('registerLastName').value;
             const email = document.getElementById('registerEmail').value;
@@ -1089,13 +1173,29 @@ document.addEventListener('DOMContentLoaded', function() {
                 const result = await response.json();
 
                 if (result.success) {
-                    Toast.success(result.message);
-                    closeModal('registerModal');
-                    openModal('loginModal');
+                    if (result.user) {
+                        userAuthenticated = true;
+                        currentUser = result.user;
+                        window.userAuthenticated = true;
+                        updateAuthButtons('logout');
+                        await loadCardsFromAPI();
+                        renderProjectsCards();
+                        if (typeof initSection3Projects === 'function') {
+                            initSection3Projects().catch(() => {});
+                        }
+                        Toast.success('რეგისტრაცია წარმატებით დასრულდა — კეთილი იყოს თქვენი მობრძანება!');
+                        closeModal('registerModal');
+                    } else {
+                        Toast.success(result.message);
+                        closeModal('registerModal');
+                        openModal('loginModal');
+                    }
                 } else {
-                    Toast.error('შეცდომა: ' + result.error);
+                    setAuthError('registerErrorBox', result.error || 'რეგისტრაცია ვერ მოხერხდა');
+                    Toast.error('შეცდომა: ' + (result.error || 'რეგისტრაცია ვერ მოხერხდა'));
                 }
             } catch (error) {
+                setAuthError('registerErrorBox', 'სერვერთან დაკავშირების შეცდომა.');
                 Toast.error('სერვერთან დაკავშირების შეცდომა.');
             } finally {
                 submitBtn.disabled = false;
@@ -1126,6 +1226,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (forgotPasswordForm) {
         forgotPasswordForm.addEventListener('submit', async (e) => {
             e.preventDefault();
+            setAuthError('forgotErrorBox', '');
             const email = document.getElementById('forgotEmail').value;
             const submitBtn = forgotPasswordForm.querySelector('button[type="submit"]');
             submitBtn.disabled = true;
@@ -1143,9 +1244,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     closeModal('forgotPasswordModal');
                     document.getElementById('forgotEmail').value = '';
                 } else {
+                    setAuthError('forgotErrorBox', result.error || 'მოთხოვნა ვერ გაიგზავნა');
                     Toast.error('შეცდომა: ' + result.error);
                 }
             } catch (error) {
+                setAuthError('forgotErrorBox', 'სერვერთან დაკავშირების შეცდომა.');
                 Toast.error('სერვერთან დაკავშირების შეცდომა.');
             } finally {
                 submitBtn.disabled = false;
@@ -1158,17 +1261,20 @@ document.addEventListener('DOMContentLoaded', function() {
     if (resetPasswordForm) {
         resetPasswordForm.addEventListener('submit', async (e) => {
             e.preventDefault();
+            setAuthError('resetErrorBox', '');
             const token = document.getElementById('resetToken').value;
             const newPassword = document.getElementById('newPassword').value;
             const confirmPassword = document.getElementById('confirmPassword').value;
             const submitBtn = resetPasswordForm.querySelector('button[type="submit"]');
 
             if (newPassword !== confirmPassword) {
+                setAuthError('resetErrorBox', 'პაროლები არ ემთხვევა');
                 Toast.error('პაროლები არ ემთხვევა');
                 return;
             }
 
             if (newPassword.length < 8 || newPassword.length > 128) {
+                setAuthError('resetErrorBox', 'პაროლი უნდა შეიცავდეს 8-დან 128-მდე სიმბოლოს');
                 Toast.error('პაროლი უნდა შეიცავდეს 8-დან 128-მდე სიმბოლოს');
                 return;
             }
@@ -1186,13 +1292,14 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (result.success) {
                     Toast.success('პაროლი წარმატებით შეიცვალა!');
                     closeModal('resetPasswordModal');
-                    // URL-დან token პარამეტრის წაშლა
                     window.history.replaceState({}, document.title, window.location.pathname);
                     openModal('loginModal');
                 } else {
+                    setAuthError('resetErrorBox', result.error || 'პაროლის შეცვლა ვერ მოხერხდა');
                     Toast.error('შეცდომა: ' + result.error);
                 }
             } catch (error) {
+                setAuthError('resetErrorBox', 'სერვერთან დაკავშირების შეცდომა.');
                 Toast.error('სერვერთან დაკავშირების შეცდომა.');
             } finally {
                 submitBtn.disabled = false;
@@ -1860,7 +1967,7 @@ function displayGalleryPhotos(photos) {
             photoUrl,
             `პროექტის ფოტო ${index + 1} / ${safePhotos.length}`,
             'cad-slide-image',
-            index === 0 ? 'eager' : 'lazy'
+            'eager'
         );
         if (!image) return;
         slide.appendChild(image);
@@ -1900,6 +2007,11 @@ function displayGalleryPhotos(photos) {
     document.getElementById('galleryPrevBtn').hidden = galleryTotalSlides < 2;
     document.getElementById('galleryNextBtn').hidden = galleryTotalSlides < 2;
     dotsContainer.hidden = galleryTotalSlides < 2;
+    const counterEl = document.getElementById('galleryCounter');
+    if (counterEl) {
+        counterEl.textContent = galleryTotalSlides > 0 ? `1 / ${galleryTotalSlides}` : '';
+        counterEl.hidden = galleryTotalSlides < 1;
+    }
     return galleryTotalSlides;
 }
 
@@ -1923,6 +2035,10 @@ function showGallerySlide(index) {
     }
     
     galleryCurrentSlide = index;
+    const counterEl = document.getElementById('galleryCounter');
+    if (counterEl && galleryTotalSlides > 0) {
+        counterEl.textContent = `${index + 1} / ${galleryTotalSlides}`;
+    }
 }
 
 // Change slide (previous/next)
@@ -2041,6 +2157,93 @@ function updateProjectCardData(projectId, isLiked, likesCount) {
         
         window.addEventListener('projectLiked', (e) => updateAllLikeButtonsForProject(e.detail.projectId, true));
         window.addEventListener('projectUnliked', (e) => updateAllLikeButtonsForProject(e.detail.projectId, false));
+    }
+
+    // --- სწრაფი საკონტაქტო ფორმა (#quickContactForm) ---
+    const quickContactForm = document.getElementById('quickContactForm');
+    if (quickContactForm) {
+        const contactEmail = document.getElementById('contactEmail');
+        const contactMessage = document.getElementById('contactMessage');
+        const contactStatus = document.getElementById('contactFormStatus');
+        const contactSubmitBtn = document.getElementById('contactSubmitBtn');
+
+        document.querySelectorAll('#contactQuickChips .contact-topic-chip').forEach((chip) => {
+            chip.addEventListener('click', () => {
+                const topic = chip.dataset.topic || '';
+                if (!contactMessage || !topic) return;
+                const current = contactMessage.value.trim();
+                if (!current) {
+                    contactMessage.value = topic;
+                } else if (!current.startsWith(topic)) {
+                    contactMessage.value = `${topic}${current}`;
+                }
+                contactMessage.focus();
+            });
+        });
+
+        quickContactForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (contactStatus) {
+                contactStatus.textContent = '';
+                contactStatus.className = 'contact-form-status';
+            }
+            const senderEmail = (contactEmail?.value || '').trim();
+            const message = (contactMessage?.value || '').trim();
+            if (!senderEmail || !senderEmail.includes('@')) {
+                if (contactStatus) {
+                    contactStatus.textContent = 'მიუთითეთ სწორი ელ-ფოსტის მისამართი';
+                    contactStatus.classList.add('is-err');
+                }
+                contactEmail?.focus();
+                return;
+            }
+            if (!message) {
+                if (contactStatus) {
+                    contactStatus.textContent = 'ჩაწერეთ შეტყობინების ტექსტი';
+                    contactStatus.classList.add('is-err');
+                }
+                contactMessage?.focus();
+                return;
+            }
+
+            if (contactSubmitBtn) {
+                contactSubmitBtn.disabled = true;
+                contactSubmitBtn.textContent = 'იგზავნება...';
+            }
+            try {
+                const response = await secureFetch('/api/contact', {
+                    method: 'POST',
+                    body: JSON.stringify({ senderEmail, message }),
+                });
+                const result = await response.json();
+                if (response.ok && result.success) {
+                    quickContactForm.reset();
+                    if (contactStatus) {
+                        contactStatus.textContent = 'შეტყობინება მიღებულია — არქიტექტორი მალე დაგიკავშირდებათ.';
+                        contactStatus.classList.add('is-ok');
+                    }
+                    Toast.success('თქვენი შეტყობინება წარმატებით გაიგზავნა!');
+                } else {
+                    const errText = result.error || 'შეტყობინების გაგზავნა ვერ მოხერხდა';
+                    if (contactStatus) {
+                        contactStatus.textContent = errText;
+                        contactStatus.classList.add('is-err');
+                    }
+                    Toast.error(errText);
+                }
+            } catch {
+                if (contactStatus) {
+                    contactStatus.textContent = 'სერვერთან დაკავშირების შეცდომა.';
+                    contactStatus.classList.add('is-err');
+                }
+                Toast.error('სერვერთან დაკავშირების შეცდომა.');
+            } finally {
+                if (contactSubmitBtn) {
+                    contactSubmitBtn.disabled = false;
+                    contactSubmitBtn.textContent = 'შეტყობინების გაგზავნა ↗';
+                }
+            }
+        });
     }
 
     // --- ყველაფრის ინიციალიზაცია ---
@@ -2180,9 +2383,9 @@ function initMainCarousel() {
         btn.classList.toggle('is-active', idx === currentSlide);
         btn.setAttribute('aria-pressed', idx === currentSlide ? 'true' : 'false');
         btn.addEventListener('click', () => {
-            if (idx === currentSlide || isAnimating) return;
+            if (idx === currentSlide && !isAnimating) return;
             const dir = idx > currentSlide ? 1 : -1;
-            goToSlide(idx, dir);
+            goToSlide(idx, dir, true);
         });
         nav.appendChild(btn);
         return btn;
@@ -2237,8 +2440,17 @@ function initMainCarousel() {
         syncHud(currentSlide);
     }
 
-    function goToSlide(targetIdx, direction = 1) {
-        if (isAnimating || targetIdx === currentSlide) return;
+    function goToSlide(targetIdx, direction = 1, interruptActive = false) {
+        if (isAnimating) {
+            if (!interruptActive) return;
+            if (carouselWaveCleanup) {
+                carouselWaveCleanup(false);
+            }
+            commitSlide(targetIdx);
+            scheduleNext();
+            return;
+        }
+        if (targetIdx === currentSlide) return;
 
         const fromSlide = slides[currentSlide];
         const toSlide = slides[targetIdx];
@@ -2393,13 +2605,11 @@ function initMainCarousel() {
     });
 
     prevBtn.addEventListener('click', () => {
-        if (isAnimating) return;
-        goToSlide((currentSlide - 1 + slides.length) % slides.length, -1);
+        goToSlide((currentSlide - 1 + slides.length) % slides.length, -1, true);
     });
 
     nextBtn.addEventListener('click', () => {
-        if (isAnimating) return;
-        goToSlide((currentSlide + 1) % slides.length, 1);
+        goToSlide((currentSlide + 1) % slides.length, 1, true);
     });
 
     carousel.addEventListener('mouseenter', () => {
@@ -2631,7 +2841,10 @@ function initCadHeader() {
   if (!header) return;
 
   const navLinks = navList ? Array.from(navList.querySelectorAll('.nav-link[data-nav-section]')) : [];
-  let activeLink = navLinks.find((link) => link.classList.contains('is-active')) || navLinks[0] || null;
+  const isCabinetPage = Boolean(document.querySelector('.cabinet-shell'));
+  let activeLink = isCabinetPage
+    ? null
+    : (navLinks.find((link) => link.classList.contains('is-active')) || navLinks[0] || null);
   let hoveredLink = null;
 
   function moveCaliper(targetLink) {
@@ -2673,7 +2886,12 @@ function initCadHeader() {
       hoveredLink = link;
       moveCaliper(link);
     });
-    link.addEventListener('click', () => {
+    link.addEventListener('click', (evt) => {
+      if (!isCabinetPage && link.dataset.navSection === 'home') {
+        evt.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (history.replaceState) history.replaceState(null, '', '#home');
+      }
       setActiveNav(link);
     });
   });
@@ -2692,13 +2910,15 @@ function initCadHeader() {
   }
 
   // Track sections on homepage for live telemetry + sliding caliper
-  const trackedSections = navLinks
-    .map((link) => ({
-      link,
-      id: link.dataset.navSection,
-      el: document.getElementById(link.dataset.navSection),
-    }))
-    .filter((entry) => entry.el);
+  const trackedSections = isCabinetPage
+    ? []
+    : navLinks
+      .map((link) => ({
+        link,
+        id: link.dataset.navSection,
+        el: document.getElementById(link.dataset.navSection),
+      }))
+      .filter((entry) => entry.el);
 
   let rafPending = false;
   function updateHeaderOnScroll() {
@@ -2714,10 +2934,12 @@ function initCadHeader() {
 
     if (trackedSections.length > 0) {
       let current = trackedSections[0];
-      if (maxScroll > 0 && scrollY >= maxScroll - 36) {
-        current = trackedSections[trackedSections.length - 1];
+      const lastItem = trackedSections[trackedSections.length - 1];
+      const lastTop = lastItem.el.getBoundingClientRect().top;
+      if (maxScroll > 0 && scrollY >= maxScroll - 24 && lastTop < window.innerHeight * 0.85) {
+        current = lastItem;
       } else {
-        const probeY = scrollY + 170;
+        const probeY = scrollY + 180;
         for (let i = 0; i < trackedSections.length; i += 1) {
           const item = trackedSections[i];
           const top = item.el.getBoundingClientRect().top + scrollY;
