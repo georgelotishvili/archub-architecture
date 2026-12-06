@@ -12,8 +12,9 @@
         hall:    { fill: 'rgba(148, 163, 184, 0.11)', accent: '#64748B' },
         terrace: { fill: 'rgba(34, 197, 94, 0.09)',   accent: '#16A34A' },
         utility: { fill: 'rgba(100, 116, 139, 0.10)', accent: '#475569' },
-        garage:  { fill: 'rgba(71, 85, 105, 0.13)',   accent: '#334155' },
-        office:  { fill: 'rgba(168, 85, 247, 0.08)',  accent: '#7C3AED' },
+        garage:   { fill: 'rgba(71, 85, 105, 0.13)',   accent: '#334155' },
+        office:   { fill: 'rgba(168, 85, 247, 0.08)',  accent: '#7C3AED' },
+        basement: { fill: 'rgba(100, 116, 139, 0.14)', accent: '#475569' },
     };
 
     function svgEl(tag, attrs = {}) {

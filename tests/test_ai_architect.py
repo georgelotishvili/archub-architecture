@@ -97,9 +97,9 @@ def test_full_interview_and_concept_generation_persists_renders_and_floorplans(
     db.session.commit()
     admin_id = make_user(username='Studio Admin', email='studio@example.com', is_admin=True)
 
-    # Set daily limit = 1 to also verify quota enforcement
+    # Default allowance is strictly 1 free variant per client
     login_as(client, admin_id)
-    client.put('/api/admin/ai/architect/config', json={'daily_limit': 1})
+    assert client.get('/api/admin/ai/architect/config').get_json()['config']['daily_limit'] == 1
 
     # Fake Gemini Interactions API client (no real network calls)
     render_1_b64 = base64.b64encode(_make_sample_jpeg_bytes((200, 120, 80))).decode('ascii')
@@ -166,12 +166,19 @@ def test_full_interview_and_concept_generation_persists_renders_and_floorplans(
                 'project_title_ka': '2-სართულიანი სახლი მცხეთაში',
                 'brief': {
                     'ლოკაცია': 'მცხეთა',
-                    'ნაკვეთის ზომა': '600 მ² (20x30მ)',
-                    'რელიეფი': 'სწორი',
-                    'სართულიანობა': '2 სართული',
-                    'სავარაუდო ფართობი': '210 მ²',
+                    'რეგულაცია': '№261 დადგენილება',
+                    'ნაკვეთის ფართობი': '600 მ²',
+                    'ნაკვეთის ზომები': '20x30მ',
+                    'საზღვრები (გზა/მეზობელი)': '20მ წინ ქუჩა, 3 მხარეს მეზობელი',
+                    'ქანობი და დონეთა სხვაობა': 'სწორი',
+                    'შენობის ფუნქცია': 'ინდივიდუალური საცხოვრებელი სახლი',
                     'ოთახები': '3 საძინებელი, მისაღები, სამზარეულო',
+                    'საერთო ფართობი': '210 მ²',
+                    'სართულიანობა და სარდაფი': '2 სართული, სარდაფით',
+                    'სახურავი': 'ბრტყელი',
                     'სტილი': 'თანამედროვე მინიმალიზმი',
+                    'აუზი': 'ღია აუზი ეზოში',
+                    'ავტოფარეხი': 'დახურული ავტოფარეხი',
                 },
                 'missing_topics': [],
                 'progress_pct': 95,
@@ -237,24 +244,43 @@ def test_full_interview_and_concept_generation_persists_renders_and_floorplans(
     assert len(my_items) == 1
     assert my_items[0]['id'] == project['id']
 
-    # 5. Daily quota (limit=1) blocks second generation today
+    # 5. Free 1-variant limit blocks second generation with 402 + upgrade_required
     s2 = client.post('/api/ai/architect/sessions').get_json()['session']
     client.post(f"/api/ai/architect/sessions/{s2['id']}/message", json={'message': 'მეორე სახლი'})
     quota_res = client.post(f"/api/ai/architect/sessions/{s2['id']}/generate")
-    assert quota_res.status_code == 429
+    assert quota_res.status_code == 402
+    assert quota_res.get_json()['upgrade_required'] is True
+
+    # Client can submit a paid-variant upgrade request into Admin Inbox
+    upg_res = client.post('/api/ai/architect/request-upgrade', json={'note': 'მინდა მე-2 ვარიანტი'})
+    assert upg_res.status_code == 201
 
     # 6. Visible in Admin CRM dossier (/api/admin/user/<id>/workspace)
     login_as(client, admin_id)
     crm_res = client.get(f'/api/admin/user/{regular_id}/workspace')
     assert crm_res.status_code == 200
-    assert len(crm_res.get_json()['generated_projects']) == 1
+    crm_data = crm_res.get_json()
+    assert len(crm_data['generated_projects']) == 1
+    assert crm_data['user']['ai_generations_used'] == 1
 
-    # 7. Deleting the generated project cleans up the render files on disk
+    # 7. Deleting the generated project cleans up render files on disk,
+    #    AND does NOT reset the 1-free-variant allowance (anti-abuse check!)
     login_as(client, regular_id)
     del_res = client.delete(f"/api/user/generated-projects/{project['id']}")
     assert del_res.status_code == 200
     assert not r1_file.exists()
     assert not r2_file.exists()
+    still_blocked = client.post(f"/api/ai/architect/sessions/{s2['id']}/generate")
+    assert still_blocked.status_code == 402
+
+    # 8. Admin raising user limit to 2 in CRM unlocks a paid 2nd variant cleanly
+    login_as(client, admin_id)
+    bump_res = client.put(f'/api/admin/user/{regular_id}/crm', json={'ai_daily_limit': 2})
+    assert bump_res.status_code == 200
+    login_as(client, regular_id)
+    s2_check = client.get(f"/api/ai/architect/sessions/{s2['id']}").get_json()
+    assert s2_check['quota']['remaining'] == 1
+    assert s2_check['quota']['upgrade_required'] is False
 
 
 def test_admin_test_connection_reports_missing_key_cleanly(client, make_user, login_as, monkeypatch):
@@ -266,3 +292,24 @@ def test_admin_test_connection_reports_missing_key_cleanly(client, make_user, lo
     res = client.post('/api/admin/ai/architect/test')
     assert res.status_code == 503
     assert 'GEMINI_API_KEY' in res.get_json()['error']
+
+
+def test_default_prompt_covers_regulation_slope_styles_pool_garage_and_basement_sort():
+    prompt = ai_architect_mod.DEFAULT_SYSTEM_PROMPT
+    assert '14-39' in prompt
+    assert '261' in prompt
+    assert 'ქანობი' in prompt
+    assert 'სარდაფ' in prompt
+    assert 'აუზი' in prompt
+    assert 'ავტოფარეხი' in prompt
+    assert 'რამეს ხომ არ დაამატებდით' in prompt
+
+    # Basement (-1) should sort cleanly before Floor 1 and Floor 2
+    plans = ai_architect_mod.sanitize_floorplans([
+        {'floor': 2, 'overall_width_m': 11, 'overall_depth_m': 9, 'total_area_sqm': 95, 'rooms': []},
+        {'floor': -1, 'overall_width_m': 11, 'overall_depth_m': 9, 'total_area_sqm': 76, 'rooms': []},
+        {'floor': 1, 'overall_width_m': 11, 'overall_depth_m': 9, 'total_area_sqm': 105, 'rooms': []},
+    ], {})
+    assert [p['floor'] for p in plans] == [-1, 1, 2]
+    assert plans[0]['title'] == 'სარდაფის სართული'
+    assert all(ai_architect_mod._geometry_is_clean(p['rooms']) for p in plans)

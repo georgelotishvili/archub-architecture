@@ -36,6 +36,7 @@ class User(UserMixin, db.Model):
     created_at = db.Column(db.DateTime, nullable=True, default=datetime.utcnow)
     admin_note = db.Column(db.Text, nullable=True, default='')
     ai_daily_limit = db.Column(db.Integer, nullable=True)
+    ai_generations_used = db.Column(db.Integer, nullable=False, default=0)
 
     # პაროლის აღდგენის ველები
     reset_token = db.Column(db.String(100), nullable=True)
@@ -319,7 +320,7 @@ class AiAgentConfig(db.Model):
     max_output_tokens = db.Column(db.Integer, nullable=False, default=2048)
     image_aspect_ratio = db.Column(db.String(20), nullable=False, default='16:9')
     image_size = db.Column(db.String(20), nullable=False, default='1K')
-    daily_limit = db.Column(db.Integer, nullable=False, default=5)
+    daily_limit = db.Column(db.Integer, nullable=False, default=1)
     updated_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
     updated_by = db.Column(db.Integer, db.ForeignKey('user.id', ondelete='SET NULL'), nullable=True)
 

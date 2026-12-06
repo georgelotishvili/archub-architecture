@@ -702,6 +702,60 @@ html.cad-blueprint {
   flex-shrink: 0;
 }
 
+/* Paid Variant Upgrade Banner */
+.ai-arch-upgrade-bar {
+  padding: 11px 15px;
+  background: var(--aia-surface);
+  border-top: 2px solid var(--aia-orange);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.ai-arch-upgrade-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--aia-ink-2);
+}
+
+.ai-arch-upgrade-text strong {
+  color: var(--aia-ink);
+  font-size: 12.5px;
+}
+
+.ai-arch-upgrade-text a {
+  color: var(--aia-orange);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.ai-arch-upgrade-btn {
+  appearance: none;
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 1px solid var(--aia-dark);
+  background: var(--aia-dark);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ai-arch-upgrade-btn:hover:not(:disabled) {
+  background: var(--aia-orange);
+  border-color: var(--aia-orange);
+}
+
+.ai-arch-upgrade-btn:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
 html.cad-dark .ai-arch-error-banner {
   color: #FCA5A5;
 }

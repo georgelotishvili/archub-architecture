@@ -17,6 +17,8 @@
         const briefChipsEl = document.getElementById('aiArchBriefChips');
         const messagesEl = document.getElementById('aiArchMessages');
         const errorBanner = document.getElementById('aiArchErrorBanner');
+        const upgradeBar = document.getElementById('aiArchUpgradeBar');
+        const upgradeBtn = document.getElementById('aiArchUpgradeBtn');
         const generateBar = document.getElementById('aiArchGenerateBar');
         const generateBtn = document.getElementById('aiArchGenerateBtn');
         const quotaTextEl = document.getElementById('aiArchQuotaText');
@@ -119,11 +121,19 @@
         }
 
         function updateQuotaUI() {
-            if (!quotaTextEl || !currentQuota) return;
-            if (currentQuota.unlimited) {
-                quotaTextEl.textContent = 'ულიმიტო (ადმინი)';
-            } else {
-                quotaTextEl.textContent = `დღიური ლიმიტი: ${currentQuota.remaining} / ${currentQuota.limit}`;
+            if (!currentQuota) return;
+            const exhausted = Boolean(!currentQuota.unlimited && currentQuota.remaining <= 0);
+            if (quotaTextEl) {
+                if (currentQuota.unlimited) {
+                    quotaTextEl.textContent = 'ულიმიტო (ადმინი)';
+                } else if (exhausted) {
+                    quotaTextEl.textContent = `უფასო ლიმიტი ამოწურულია (${currentQuota.used} / ${currentQuota.limit})`;
+                } else {
+                    quotaTextEl.textContent = `უფასო ვარიანტი: ${currentQuota.remaining} / ${currentQuota.limit}`;
+                }
+            }
+            if (upgradeBar) {
+                upgradeBar.hidden = !exhausted;
             }
         }
 
@@ -333,15 +343,16 @@
                 messagesEl.appendChild(buildConceptCard(activeSession.generated_project));
             }
 
-            // Show Generate CTA bar once user sent at least 1 message (highlighted once ready!)
+            // Show Generate CTA bar once user sent at least 1 message (and still has remaining allowance)
             if (generateBar && generateBtn) {
-                const canShow = userMsgCount >= 1 && activeSession.status !== 'generated';
+                const exhausted = Boolean(currentQuota && !currentQuota.unlimited && currentQuota.remaining <= 0);
+                const canShow = userMsgCount >= 1 && activeSession.status !== 'generated' && !exhausted;
                 generateBar.hidden = !canShow;
-                const isReady = Boolean(activeSession.ready_to_generate) || pct >= 70;
+                const isReady = Boolean(activeSession.ready_to_generate) || pct >= 85;
                 generateBtn.classList.toggle('is-ready', isReady);
                 generateBtn.textContent = isReady
                     ? 'დააგენერირე 2 რენდერი + სართულების გეგმები ↗'
-                    : 'უკვე დააგენერირე 2 რენდერი + გეგმები (ან გააგრძელე კითხვები)';
+                    : 'დააგენერირე 2 რენდერი + გეგმები (ან გააგრძელე კითხვები)';
             }
 
             updateQuotaUI();
@@ -484,6 +495,10 @@
                     }
                     window.dispatchEvent(new CustomEvent('aiConceptGenerated', { detail: { project: data.project } }));
                 } else {
+                    if (data.quota) {
+                        currentQuota = data.quota;
+                        updateQuotaUI();
+                    }
                     setError(data.error || 'კონცეფციის გენერაცია ვერ მოხერხდა');
                 }
             } catch {
@@ -558,6 +573,28 @@
         });
 
         generateBtn?.addEventListener('click', triggerConceptGeneration);
+
+        upgradeBtn?.addEventListener('click', async () => {
+            if (!upgradeBtn || upgradeBtn.disabled) return;
+            upgradeBtn.disabled = true;
+            try {
+                const res = await apiFetch('/api/ai/architect/request-upgrade', {
+                    method: 'POST',
+                    body: JSON.stringify({}),
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    upgradeBtn.textContent = 'მოთხოვნა გაგზავნილია — დაგიკავშირდებით ✓';
+                    if (window.Toast) window.Toast.success(data.message || 'მოთხოვნა გაგზავნილია');
+                } else {
+                    upgradeBtn.disabled = false;
+                    setError(data.error || 'მოთხოვნის გაგზავნა ვერ მოხერხდა');
+                }
+            } catch {
+                upgradeBtn.disabled = false;
+                setError('სერვერთან კავშირის შეცდომა');
+            }
+        });
 
         composerForm?.addEventListener('submit', (e) => {
             e.preventDefault();

@@ -499,6 +499,7 @@ def serialize_user_summary(user, liked_count=0, consultations_count=0, generated
         'is_admin': bool(user.is_admin),
         'admin_note': user.admin_note or '',
         'ai_daily_limit': user.ai_daily_limit,
+        'ai_generations_used': int(getattr(user, 'ai_generations_used', 0) or 0),
         'created_at': user.created_at.isoformat() if user.created_at else None,
         'liked_count': int(liked_count or 0),
         'consultations_count': int(consultations_count or 0),
@@ -2193,34 +2194,43 @@ def delete_user_generated_project(gen_id):
 # ===== AI არქიტექტორის API (მომხმარებელი + ადმინის მართვა) =====
 
 INITIAL_ARCHITECT_QUICK_REPLIES = [
-    'მაქვს მიწის ნაკვეთი და მინდა კერძო სახლი',
-    'მინდა 2-სართულიანი თანამედროვე სახლი',
-    'მინდა 1-სართულიანი სახლი ტერასით',
+    'თბილისი',
+    'მცხეთა / საგურამო',
+    'ბათუმი / აჭარა',
+    'სხვა რეგიონი',
 ]
 
 
 def _get_user_daily_generation_quota(user, cfg):
-    """Return daily limit, used today, and remaining generations for a user."""
+    """Return lifetime free/paid variant allowance and usage for a user (1 free by default)."""
     if user.is_admin:
         limit = None
     elif user.ai_daily_limit is not None:
         limit = max(0, int(user.ai_daily_limit))
     else:
-        limit = max(0, int(cfg.daily_limit if cfg.daily_limit is not None else 5))
+        limit = max(0, int(cfg.daily_limit if cfg.daily_limit is not None else 1))
 
-    day_start = datetime.utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
-    used_today = GeneratedProject.query.filter(
-        GeneratedProject.user_id == user.id,
-        GeneratedProject.created_at >= day_start,
-    ).count()
+    existing_projects = GeneratedProject.query.filter_by(user_id=user.id).count()
+    recorded_used = int(getattr(user, 'ai_generations_used', 0) or 0)
+    used_total = max(recorded_used, existing_projects)
 
     if limit is None:
-        return {'limit': None, 'used_today': used_today, 'remaining': None, 'unlimited': True}
+        return {
+            'limit': None,
+            'used': used_total,
+            'used_today': used_total,
+            'remaining': None,
+            'unlimited': True,
+            'upgrade_required': False,
+        }
+    remaining = max(0, limit - used_total)
     return {
         'limit': limit,
-        'used_today': used_today,
-        'remaining': max(0, limit - used_today),
+        'used': used_total,
+        'used_today': used_total,
+        'remaining': remaining,
         'unlimited': False,
+        'upgrade_required': remaining <= 0,
     }
 
 
@@ -2423,9 +2433,13 @@ def generate_ai_architect_concept(session_id):
     if not quota['unlimited'] and quota['remaining'] <= 0:
         return jsonify({
             'success': False,
-            'error': f'დღიური გენერაციის ლიმიტი ({quota["limit"]}) ამოიწურა. სცადეთ ხვალ ან დაუკავშირდით Archub-ის არქიტექტორს.',
+            'error': (
+                f'უფასო {quota["limit"]} ვარიანტი უკვე გამოყენებულია. '
+                'დამატებითი ვარიანტების გენერაცია ფასიანია — გაგზავნეთ მოთხოვნა ან დაგვიკავშირდით (+995 593 222 033).'
+            ),
+            'upgrade_required': True,
             'quota': quota,
-        }), 429
+        }), 402
 
     messages = _safe_json_loads(chat_session.messages_json, [])
     brief = _safe_json_loads(chat_session.brief_json, {})
@@ -2479,6 +2493,8 @@ def generate_ai_architect_concept(session_id):
         chat_session.generated_project_id = gen_project.id
         chat_session.messages_json = json.dumps(updated_messages, ensure_ascii=False)
         chat_session.updated_at = datetime.utcnow()
+        # Persist lifetime generation counter so deleting a project cannot reset the free allowance
+        current_user.ai_generations_used = quota['used'] + 1
         db.session.commit()
 
         return jsonify({
@@ -2494,6 +2510,37 @@ def generate_ai_architect_concept(session_id):
                 safely_delete_upload_if_unreferenced(url)
         logger.exception('Failed to persist generated house concept for session %s', session_id)
         return jsonify({'success': False, 'error': 'კონცეფციის შენახვა ვერ მოხერხდა'}), 500
+
+
+@app.route('/api/ai/architect/request-upgrade', methods=['POST'])
+@login_required
+@limiter.limit('3 per hour')
+def request_ai_architect_upgrade():
+    cfg = get_or_create_architect_config()
+    quota = _get_user_daily_generation_quota(current_user, cfg)
+    data = get_json_object() or {}
+    raw_note = data.get('note')
+    note = bleach.clean(str(raw_note or ''), tags=[], strip=True).strip()[:500]
+    try:
+        submission = ContactSubmission(
+            sender_email=current_user.email,
+            message=(
+                f'[AI არქიტექტორი — დამატებითი ფასიანი ვარიანტების მოთხოვნა] '
+                f'{current_user.display_name()} (ID #{current_user.id}, ტელ: {current_user.phone or "არ არის"}) · '
+                f'გამოყენებულია: {quota["used"]} / {quota["limit"] if quota["limit"] is not None else "∞"}'
+                + (f' · შენიშვნა: {note}' if note else '')
+            ),
+        )
+        db.session.add(submission)
+        db.session.commit()
+        return jsonify({
+            'success': True,
+            'message': 'მოთხოვნა გაიგზავნა — Archub-ის არქიტექტორი დაგიკავშირდებათ დამატებითი ვარიანტების გასახსნელად.',
+        }), 201
+    except Exception:
+        db.session.rollback()
+        logger.exception('Failed to record AI architect upgrade request')
+        return jsonify({'success': False, 'error': 'მოთხოვნის გაგზავნა ვერ მოხერხდა'}), 500
 
 
 @app.route('/api/ai/architect/sessions/<int:session_id>', methods=['DELETE'])
