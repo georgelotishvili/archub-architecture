@@ -1,82 +1,303 @@
-/* ===== ARCHUB - Header & Navigation Styles ===== */
+/* ===== ARCHUB - CAD Caliper & Architectural Scale Ruler Header ===== */
 
-/* ===== Header ===== */
 .header {
-  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  background: var(--color-surface);
   width: 100%;
-  height: 80px;
+  height: 82px;
   position: fixed;
   top: 0;
   left: 0;
   z-index: 1000;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
   display: flex;
   align-items: center;
   justify-content: center;
+  border-bottom: 1px solid var(--color-surface-border);
+  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.header.is-scrolled {
+  background: color-mix(in srgb, var(--color-surface) 90%, transparent);
   backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
 }
 
 .header-container {
+  position: relative;
+  z-index: 1002;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: 85%;
+  width: 94%;
+  max-width: 1680px;
+  height: 100%;
+  padding-top: 12px;
+  gap: 24px;
+}
+
+.logo {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
 }
 
 .logo-link {
-  display: block;
-  transition: transform 0.45s var(--motion-ease);
-}
-.logo-link:hover { transform: translateY(-1px) scale(1.015); }
-
-.logo-svg { width: 200px; height: auto; }
-
-/* Navigation */
-.nav {
-  width: 500px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
+}
+
+.logo-svg {
+  width: 188px;
+  height: auto;
+  display: block;
+  transform: translateY(-19%);
+}
+
+/* Navigation with Sliding CAD Caliper */
+.nav {
+  display: flex;
+  align-items: stretch;
   justify-content: center;
+  height: 100%;
 }
 
 .nav-list {
-  width: 100%;
+  position: relative;
   list-style: none;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  align-items: stretch;
+  gap: clamp(10px, 1.8vw, 30px);
+  height: 100%;
+}
+
+.nav-list > li:not(.nav-caliper-wrap) {
+  display: flex;
+  align-items: stretch;
 }
 
 .nav-link {
-  color: var(--color-black);
-  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  color: var(--color-graphite);
+  font-size: 15.5px;
   font-weight: 500;
-  padding: 8px 16px;
-  border-radius: 3px;
-  transition: color 0.35s ease, background-color 0.35s ease;
+  letter-spacing: 0.01em;
   position: relative;
+  white-space: nowrap;
+  transition: color 0.22s ease;
 }
 
-.nav-link:hover {
-  color: #24282b;
-  background: rgba(255, 102, 51, 0.06);
+.nav-index {
+  font-family: 'Jost', ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--color-ink-muted);
+  transition: color 0.22s ease;
 }
 
-.nav-link::after {
+.nav-link:hover,
+.nav-link.is-active {
+  color: var(--color-graphite);
+}
+
+.nav-link:hover .nav-index,
+.nav-link.is-active .nav-index {
+  color: var(--color-orange);
+}
+
+/* Sliding CAD Caliper Bracket (└────────┘) */
+.nav-caliper-wrap {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 0;
+  pointer-events: none;
+  list-style: none;
+}
+
+.nav-caliper {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  width: 0;
+  opacity: 0;
+  background: var(--color-orange);
+  transform: translateX(0);
+  transition:
+    transform 0.34s var(--motion-ease),
+    width 0.34s var(--motion-ease),
+    opacity 0.2s ease,
+    background-color 0.22s ease;
+}
+
+.nav-caliper.is-ready {
+  opacity: 1;
+}
+
+.nav-caliper::before,
+.nav-caliper::after {
   content: '';
   position: absolute;
   bottom: 0;
-  left: 50%;
-  width: 0;
-  height: 2px;
-  background: var(--color-orange);
-  transition: width 0.4s var(--motion-ease);
-  transform: translateX(-50%);
+  width: 1.5px;
+  height: 6px;
+  background: inherit;
 }
 
-.nav-link:hover::after {
-  width: 60%;
+.nav-caliper::before { left: 0; }
+.nav-caliper::after { right: 0; }
+
+/* Header Right Actions (Minimalist Architectural 4-Mode Switcher + Mobile Burger) */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.header-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.header-mode-btn {
+  appearance: none;
+  position: relative;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--color-graphite);
+  opacity: 0.78;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.header-mode-btn .mode-glyph {
+  display: block;
+  transition: transform 0.2s ease;
+}
+
+.header-mode-btn::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  bottom: 0;
+  height: 2px;
+  background: var(--color-orange);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.22s var(--motion-ease);
+}
+
+.header-mode-btn:hover {
+  opacity: 1;
+}
+
+.header-mode-btn:hover .mode-glyph {
+  transform: translateY(-1px);
+}
+
+.header-mode-btn.is-active {
+  opacity: 1;
+}
+
+.header-mode-btn.is-active::before {
+  transform: scaleX(1);
+}
+
+.header-mode-btn:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--cad-blue);
+  outline-offset: 2px;
+}
+
+/* Precision micro-tooltip on hover (sits cleanly inside upper header band above icons) */
+@media (hover: hover) and (pointer: fine) {
+  .header-mode-switch .header-mode-btn[data-tooltip]::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + 4px);
+    left: 50%;
+    transform: translateX(-50%) translateY(3px);
+    padding: 3px 7px;
+    background: #1A2029;
+    color: #F1F5F9;
+    border: 1px solid #2E3744;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 1100;
+    transition: opacity 0.16s ease, transform 0.16s ease;
+  }
+
+  .header-mode-switch .header-mode-btn[data-tooltip]:last-child::after {
+    left: auto;
+    right: 0;
+    transform: translateY(3px);
+  }
+
+  .header-mode-switch .header-mode-btn[data-tooltip]:hover::after,
+  .header-mode-switch .header-mode-btn[data-tooltip]:focus-visible::after {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .header-mode-switch .header-mode-btn[data-tooltip]:last-child:hover::after,
+  .header-mode-switch .header-mode-btn[data-tooltip]:last-child:focus-visible::after {
+    transform: translateY(0);
+  }
+}
+
+/* Mobile drawer 4-mode bar */
+.mobile-mode-section {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-surface-border);
+  margin-bottom: 14px;
+}
+
+.mobile-mode-title {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+  margin-bottom: 10px;
+}
+
+.mobile-mode-switch {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mobile-mode-switch .header-mode-btn {
+  width: 100%;
+  height: 40px;
+  border-color: var(--color-surface-border);
+  background: var(--color-surface);
+  opacity: 0.72;
+}
+
+.mobile-mode-switch .header-mode-btn.is-active {
+  opacity: 1;
+  border-color: var(--color-surface-border-strong);
+  background: var(--color-surface-elevated);
 }
 
 /* Burger Menu */
@@ -84,18 +305,20 @@
   display: none;
   flex-direction: column;
   cursor: pointer;
-  padding: 12px;
-  border-radius: 3px;
-  transition: background-color 0.35s ease;
+  padding: 8px;
+  background: transparent;
+  border: 1px solid var(--color-surface-border);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
 .burger-menu:hover {
-  background: rgba(255, 102, 51, 0.08);
+  border-color: var(--cad-blue);
+  background: color-mix(in srgb, var(--cad-blue) 8%, transparent);
 }
 
 .burger-icon {
-  width: 28px;
-  height: 22px;
+  width: 22px;
+  height: 16px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -103,168 +326,268 @@
 
 .burger-icon span {
   width: 100%;
-  height: 3px;
-  background: var(--color-black);
-  border-radius: 3px;
-  transition: transform 0.4s var(--motion-ease),
-              opacity 0.3s ease,
-              width 0.4s var(--motion-ease);
-  transform-origin: center;
+  height: 2px;
+  background: var(--color-graphite);
 }
 
 .burger-icon span:nth-child(2) {
-  width: 70%;
+  width: 72%;
 }
 
-.burger-icon:hover span:nth-child(2) {
-  width: 100%;
+.burger-menu:hover .burger-icon span {
+  background: var(--cad-blue);
 }
 
-.burger-icon.active span:nth-child(1) { 
-  transform: rotate(45deg) translate(6px, 6px); 
-}
-.burger-icon.active span:nth-child(2) { 
-  opacity: 0;
-  transform: translateX(-10px);
-}
-.burger-icon.active span:nth-child(3) { 
-  transform: rotate(-45deg) translate(6px, -6px); 
-}
-
-/* Header Bottom Line */
+/* ===== Second Horizontal Bar — Architectural Millimeter Scale Ruler & Telemetry ===== */
 .header-bottom-line {
   width: 100%;
-  height: 50px;
-  background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
+  height: 48px;
+  background: var(--color-bar-bg);
+  border-bottom: 1px solid var(--color-bar-border);
   display: flex;
   align-items: center;
   justify-content: center;
   position: absolute;
-  bottom: -50px;
+  bottom: -48px;
   left: 0;
   z-index: 1001;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+/* Crisp 3-Tier Architectural Millimeter Scale Ruler along Top Edge */
+.header-bottom-line::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 11px;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(
+      to right,
+      rgba(241, 245, 249, 0.70) 0 1px,
+      transparent 1px 100px
+    ),
+    repeating-linear-gradient(
+      to right,
+      rgba(203, 224, 248, 0.48) 0 1px,
+      transparent 1px 50px
+    ),
+    repeating-linear-gradient(
+      to right,
+      rgba(148, 184, 224, 0.28) 0 1px,
+      transparent 1px 10px
+    );
+  background-size: 100% 11px, 100% 8px, 100% 4px;
+  background-position: left top, left top, left top;
+  background-repeat: no-repeat;
 }
 
 .header-bottom-line-container {
-  display: flex;
+  position: relative;
+  z-index: 2;
+  width: 94%;
+  max-width: 1680px;
+  height: 100%;
+  padding-top: 6px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
-  width: 85%;
+  gap: 20px;
 }
 
-.header-bottom-line h1 {
-  color: var(--color-white);
-  font-size: 22px;
-  margin: 0;
+.header-phone {
+  justify-self: start;
+  color: rgba(241, 245, 249, 0.94);
+  font-family: 'Jost', ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 15.5px;
   font-weight: 600;
-  letter-spacing: 1px;
-  display: flex;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  min-height: 36px;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.header-phone:hover {
+  color: var(--color-orange);
 }
 
 .phone-icon {
-  width: 26px;
-  height: 26px;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: var(--color-orange);
+}
+
+/* Live CAD Section Telemetry (Dead-Center) */
+.header-telemetry {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1;
+  color: rgba(203, 213, 225, 0.88);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.header-telemetry-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--color-orange);
   flex-shrink: 0;
 }
 
-/* User Status */
+.header-telemetry-code {
+  font-family: 'Jost', ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #F1F5F9;
+}
+
+.header-telemetry-sep {
+  color: rgba(148, 163, 184, 0.45);
+}
+
+.header-telemetry-label {
+  font-size: 12px;
+  color: rgba(203, 213, 225, 0.86);
+}
+
+/* Right Ruler Controls */
+.header-ruler-right {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .user-status {
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 14px;
+  color: rgba(226, 232, 240, 0.88);
+  font-size: 12.5px;
   font-weight: 500;
-  margin-right: 15px;
   white-space: nowrap;
 }
 
-/* Auth Buttons */
+.user-status.is-guest,
+.user-status:empty {
+  display: none;
+}
+
 .auth-buttons-container {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   align-items: center;
 }
 
-.auth-btn, .my-page-btn {
-  width: 140px;
-  height: 40px;
-  padding: 0;
-  display: flex;
+.auth-btn,
+.my-page-btn {
+  min-width: 104px;
+  height: 30px;
+  padding: 0 14px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   background: transparent;
-  color: var(--color-white);
-  border: 2px solid rgba(255, 255, 255, 0.6);
-  font-size: 15px;
+  color: #F1F5F9;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  font-size: 12.5px;
   font-weight: 500;
+  letter-spacing: 0.02em;
   cursor: pointer;
-  overflow: hidden;
-  border-radius: 3px;
-  transition: transform 0.4s var(--motion-ease),
-              background-color 0.4s ease,
-              border-color 0.4s ease,
-              box-shadow 0.4s var(--motion-ease);
+  white-space: nowrap;
+  transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease;
   position: relative;
 }
 
 .auth-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
-  color: var(--color-white);
-  border-color: var(--color-white);
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+  border-color: var(--cad-blue);
 }
 
 .my-page-btn {
-  width: 150px;
-  height: 42px;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--color-yellow);
-  border: 2px solid var(--color-black);
-  color: var(--color-black);
+  min-width: 112px;
+  background: var(--color-orange);
+  border-color: var(--color-orange);
+  color: #FFFFFF;
 }
 
 .my-page-btn:hover {
-  background: #ffcd33;
-  color: var(--color-black);
-  border-color: var(--color-black);
+  background: transparent;
+  border-color: var(--cad-blue);
+  color: var(--cad-blue);
+}
+
+/* Live Scroll Progress Track & Glowing Marker on Bottom Edge of Ruler */
+.header-ruler-progress {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 2px;
+  width: var(--scroll-pct, 0%);
+  background: var(--color-orange);
+  pointer-events: none;
+  z-index: 3;
+  will-change: width;
+}
+
+.header-ruler-progress::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 2px;
+  height: 6px;
+  background: var(--color-orange);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.header.is-scrolled .header-ruler-progress::after {
+  opacity: 1;
 }
 
 .nav-link:focus-visible,
+.logo-link:focus-visible,
+.header-phone:focus-visible,
+.mobile-nav-panel :focus-visible,
 .auth-btn:focus-visible,
 .my-page-btn:focus-visible,
 .burger-menu:focus-visible {
-  outline: 2px solid rgba(255, 102, 51, 0.7);
+  outline: 2px solid var(--cad-blue);
   outline-offset: 3px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .auth-btn:hover,
-  .my-page-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
-  }
 }
 
 /* ===== Mobile Navigation ===== */
 .mobile-nav-panel {
   position: fixed;
-  top: 0;
-  left: -100%;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
   width: 100%;
+  max-width: none;
+  max-height: none;
   height: 100vh;
-  background: linear-gradient(180deg, #ffffff 0%, #f8f9fa 50%, #f0f0f0 100%);
-  z-index: 9999;
-  transition: left 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  height: 100dvh;
+  background: var(--color-page-bg);
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
-.mobile-nav-panel.active { left: 0; }
+
+body.nav-open { overflow: hidden; }
 
 .mobile-nav-content {
-  padding: 100px 30px 30px;
-  height: 100%;
+  padding: 96px 26px 30px;
+  min-height: 100%;
   display: flex;
   flex-direction: column;
   position: relative;
@@ -272,182 +595,306 @@
 
 .mobile-nav-close {
   position: absolute;
-  top: 25px;
-  right: 25px;
-  width: 50px;
-  height: 50px;
-  background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
-  border: none;
-  border-radius: 50%;
+  top: 22px;
+  right: 22px;
+  width: 46px;
+  height: 46px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-surface-border);
   cursor: pointer;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   z-index: 10000;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  transition: all 0.25s ease;
 }
-.mobile-nav-close:hover { 
-  background: var(--color-purple);
-  transform: rotate(90deg);
-  box-shadow: 0 6px 20px rgba(66, 0, 146, 0.3);
+
+.mobile-nav-close:hover {
+  background: var(--cad-blue);
 }
 
 .mobile-nav-close span {
-  width: 20px;
-  height: 3px;
-  background: var(--color-black);
-  border-radius: 2px;
+  width: 18px;
+  height: 2px;
+  background: var(--color-graphite);
   position: absolute;
   transition: all 0.3s ease;
 }
+
 .mobile-nav-close span:nth-child(1) { transform: rotate(45deg); }
 .mobile-nav-close span:nth-child(2) { transform: rotate(-45deg); }
 .mobile-nav-close:hover span { background: white; }
 
 .mobile-nav-list {
   list-style: none;
-  margin-bottom: 40px;
+  margin-bottom: 32px;
 }
 
-.mobile-nav-list li { 
+.mobile-nav-list li {
   margin-bottom: 8px;
-  opacity: 0;
-  transform: translateX(-20px);
-  animation: slideInNav 0.5s ease forwards;
 }
 
-.mobile-nav-panel.active .mobile-nav-list li:nth-child(1) { animation-delay: 0.1s; }
-.mobile-nav-panel.active .mobile-nav-list li:nth-child(2) { animation-delay: 0.2s; }
-.mobile-nav-panel.active .mobile-nav-list li:nth-child(3) { animation-delay: 0.3s; }
-.mobile-nav-panel.active .mobile-nav-list li:nth-child(4) { animation-delay: 0.4s; }
-
-@keyframes slideInNav {
-  to { opacity: 1; transform: translateX(0); }
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-nav-panel[open] { animation: slideInNav 0.25s ease-out; }
+  @keyframes slideInNav {
+    from { transform: translateX(-100%); }
+  }
 }
 
 .mobile-nav-link {
   display: flex;
   align-items: center;
-  padding: 18px 20px;
-  color: var(--color-black);
-  font-size: 18px;
+  gap: 12px;
+  padding: 16px 18px;
+  color: var(--color-graphite);
+  font-size: 17px;
   font-weight: 500;
-  background: white;
-  border-radius: 3px;
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-  border-left: 4px solid transparent;
+  background: var(--color-surface);
+  border: 1px solid var(--color-surface-border);
+  border-left: 3px solid transparent;
+  transition: color 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
 }
 
-.mobile-nav-link:hover { 
-  color: var(--color-purple);
-  background: linear-gradient(90deg, rgba(66, 0, 146, 0.08) 0%, white 100%);
-  border-left-color: var(--color-purple);
-  transform: translateX(8px);
-  box-shadow: 0 4px 15px rgba(66, 0, 146, 0.15);
+.mobile-nav-link:hover {
+  color: var(--cad-blue);
+  border-left-color: var(--color-orange);
 }
 
-/* Mobile User Status */
 .mobile-user-status {
   display: block;
   text-align: center;
-  color: var(--color-black);
-  font-size: 16px;
+  color: var(--color-graphite);
+  font-size: 15px;
   font-weight: 600;
-  padding: 15px 0;
-  margin-bottom: 10px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  padding: 12px 0;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--color-surface-border);
 }
 
-/* Mobile Auth Buttons */
-.mobile-auth-btn, .mobile-my-page-btn {
+.mobile-user-status:empty {
+  display: none;
+}
+
+.mobile-auth-btn,
+.mobile-my-page-btn {
   width: 100%;
-  height: 60px;
+  height: 52px;
   display: flex;
   align-items: center;
   justify-content: center;
   border: none;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.25s ease;
   overflow: hidden;
-  border-radius: 3px;
   margin-bottom: 12px;
 }
 
 .mobile-auth-btn {
-  background: var(--color-white);
-  color: var(--color-black);
-  border: 2px solid var(--color-black);
-  box-shadow: none;
+  background: var(--color-surface);
+  color: var(--color-graphite);
+  border: 1px solid var(--color-surface-border-strong);
 }
 
 .mobile-auth-btn:hover {
-  transform: translateY(-3px);
-  background: #f0f0f0;
+  border-color: var(--cad-blue);
 }
 
 .mobile-my-page-btn {
-  background: var(--color-yellow);
-  color: var(--color-black);
-  border: none;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+  background: var(--color-orange);
+  color: #FFFFFF;
+  border: 1px solid var(--color-orange);
   text-decoration: none;
-  border-radius: 3px;
 }
 
-.mobile-my-page-btn:hover { 
-  background: #e6b000;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+/* ===== Dark Mode & 1:100 Blueprint Adaptations ===== */
+/* Keep warm architectural stone/paper top bar in Dark Mode so both header tiers retain crisp contrast
+   and the Archub logo stays in its authentic original colors without harsh pure-white glare. */
+html.cad-dark:not(.cad-blueprint) .header {
+  background: #E8E5DE;
+  border-bottom-color: #C4BFB4;
 }
 
-.mobile-auth-btn:active, .mobile-my-page-btn:active { transform: translateY(0); }
-.mobile-auth-btn:focus, .mobile-my-page-btn:focus { outline: none; }
+html.cad-dark:not(.cad-blueprint) .header.is-scrolled {
+  background: rgba(232, 229, 222, 0.94);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+}
+
+html.cad-dark:not(.cad-blueprint) .nav-link,
+html.cad-dark:not(.cad-blueprint) .nav-link.is-active {
+  color: #1A2029;
+}
+
+html.cad-dark:not(.cad-blueprint) .nav-link:hover {
+  color: #0B0E14;
+}
+
+html.cad-dark:not(.cad-blueprint) .nav-index {
+  color: #5C6470;
+}
+
+html.cad-dark:not(.cad-blueprint) .nav-link:hover .nav-index,
+html.cad-dark:not(.cad-blueprint) .nav-link.is-active .nav-index {
+  color: #E04F1F;
+}
+
+html.cad-dark:not(.cad-blueprint) .header-mode-btn {
+  color: #1A2029;
+}
+
+html.cad-dark:not(.cad-blueprint) .mobile-mode-switch .header-mode-btn {
+  color: #F1F5F9;
+  border: 1px solid var(--color-surface-border);
+  background: var(--color-surface);
+}
+
+html.cad-dark:not(.cad-blueprint) .mobile-mode-switch .header-mode-btn.is-active {
+  border-color: var(--color-surface-border-strong);
+  background: var(--color-surface-elevated);
+}
+
+html.cad-blueprint .header-mode-btn {
+  color: #E0F2FE;
+}
+
+html.cad-blueprint .header-mode-btn::before {
+  background: #38BDF8;
+}
+
+html.cad-blueprint .header-mode-switch .header-mode-btn[data-tooltip]::after {
+  background: #071A32;
+  color: #E0F2FE;
+  border-color: rgba(125, 211, 252, 0.45);
+}
+
+html.cad-dark:not(.cad-blueprint) .burger-menu {
+  border-color: #BEB9AE;
+}
+
+html.cad-dark:not(.cad-blueprint) .burger-icon span {
+  background: #1A2029;
+}
+
+html.cad-blueprint .nav-caliper,
+html.cad-blueprint .header-telemetry-dot,
+html.cad-blueprint .header-ruler-progress,
+html.cad-blueprint .header-ruler-progress::after {
+  background: #38BDF8;
+}
+
+html.cad-blueprint .nav-link:hover .nav-index,
+html.cad-blueprint .nav-link.is-active .nav-index,
+html.cad-blueprint .phone-icon,
+html.cad-blueprint .header-phone:hover {
+  color: #7DD3FC;
+}
+
+html.cad-blueprint .header-bottom-line {
+  background: #071A32;
+  border-bottom-color: rgba(125, 211, 252, 0.35);
+}
+
+html.cad-blueprint .header-bottom-line::before {
+  background-image:
+    repeating-linear-gradient(
+      to right,
+      rgba(224, 242, 254, 0.78) 0 1px,
+      transparent 1px 100px
+    ),
+    repeating-linear-gradient(
+      to right,
+      rgba(125, 211, 252, 0.56) 0 1px,
+      transparent 1px 50px
+    ),
+    repeating-linear-gradient(
+      to right,
+      rgba(125, 211, 252, 0.30) 0 1px,
+      transparent 1px 10px
+    );
+  background-size: 100% 11px, 100% 8px, 100% 4px;
+}
 
 /* ===== Header Responsive Design ===== */
-
-/* Tablet (max-width: 900px) */
 @media (max-width: 900px) {
-  .nav, .auth-btn { display: none; }
-  .burger-menu { display: flex; }
-  
-  /* Hide header auth buttons and user status when burger appears */
-  .auth-buttons-container { display: none; }
-  .user-status { display: none; }
-  .my-page-btn { display: none; }
-  .header-bottom-line-container { justify-content: center; }
+  .header {
+    height: 74px;
+  }
+  .header-container {
+    padding-top: 10px;
+    gap: 12px;
+  }
+  .logo-svg {
+    width: 160px;
+  }
+  .header-bottom-line {
+    height: 42px;
+    bottom: -42px;
+  }
+  .nav,
+  .header-ruler-right {
+    display: none;
+  }
+  .burger-menu {
+    display: flex;
+  }
+  .header-bottom-line-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
 }
 
-/* Mobile (max-width: 600px) */
 @media (max-width: 600px) {
-  .logo-svg { width: 150px; }
-  .header-bottom-line h1 { font-size: 18px; }
+  .header {
+    height: 68px;
+  }
+  .header-bottom-line {
+    height: 40px;
+    bottom: -40px;
+  }
+  .logo-svg {
+    width: 132px;
+  }
+  .header-actions {
+    gap: 8px;
+  }
+  .header-mode-switch {
+    gap: 4px;
+  }
+  .header-mode-switch .header-mode-btn {
+    width: 30px;
+    height: 30px;
+  }
+  .header-phone {
+    font-size: 13.5px;
+  }
+  .header-telemetry-label,
+  .header-telemetry-sep {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .logo-svg {
+    width: 116px;
+  }
+  .header-mode-switch .header-mode-btn {
+    width: 27px;
+    height: 27px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .logo-link,
   .nav-link,
-  .nav-link::after,
+  .nav-caliper,
   .burger-menu,
-  .burger-icon span,
   .auth-btn,
   .my-page-btn,
   .mobile-nav-link,
   .mobile-auth-btn,
   .mobile-my-page-btn {
     transition-duration: 0.01ms !important;
-  }
-
-  .logo-link:hover,
-  .auth-btn:hover,
-  .my-page-btn:hover,
-  .mobile-nav-link:hover,
-  .mobile-auth-btn:hover,
-  .mobile-my-page-btn:hover {
-    transform: none !important;
   }
 }

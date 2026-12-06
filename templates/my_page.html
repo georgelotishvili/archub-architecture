@@ -22,13 +22,15 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/header.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/my_page.css') }}">
+    <script src="{{ url_for('static', filename='js/cad-theme-init.js') }}"></script>
 </head>
-<body>
+<body class="portfolio-page cad-page">
+    {% include '_cad_cursor.html' %}
     {% include '_header.html' %}
     
     <main class="main" id="home">
     <!-- ფოტოების ავტომატური კარუსელი (იგივე, რაც მთავარ გვერდზე) -->
-    <div class="carousel">
+    <div class="carousel" data-cad-surface>
         <div class="carousel-container" id="carouselContainer">
             <!-- კარუსელის სლაიდები დინამიურად დაემატება აქ -->
         </div>
@@ -38,11 +40,11 @@
     <!-- User Profile Page -->
     <div class="profile-page">
         <!-- Profile Header -->
-        <div class="profile-header">
+        <div class="profile-header cad-object" data-cad-surface>
 
             <div class="container">
                 <h1>ჩემი გვერდი</h1>
-                <h3>შერჩეული პროექტები</h3>                
+                <h3>შერჩეული პროექტები</h3>
             </div>
 
         </div>
@@ -53,7 +55,7 @@
                 
                 
                 <!-- Liked Projects Section -->
-                <div class="liked-projects-section">
+                <div class="liked-projects-section" data-cad-surface>
                     
                     <!-- Loading State -->
                     <div class="loading" id="loadingState">
@@ -62,7 +64,7 @@
                     </div>
                     
                     <!-- No Projects State -->
-                    <div class="no-projects hidden" id="noProjectsState">
+                    <div class="no-projects hidden cad-object" id="noProjectsState">
                         <h3>ჯერ არ გაქვთ შერჩეული პროექტები</h3>
                         <p>მთავარ გვერდზე გადადით და დაიწყეთ პროექტების შერჩევა</p>
                     </div>
@@ -90,10 +92,10 @@
                 <div class="footer-section">
                     <h3>ბმულები</h3>
                     <ul class="footer-links" role="list">
-                        <li><a href="#home">მთავარი</a></li>
-                        <li><a href="#section2">პროექტები</a></li>
-                        <li><a href="#section3">ჩვენს შესახებ</a></li>
-                        <li><a href="#footer">კონტაქტი</a></li>
+                        <li><a href="/#home">მთავარი</a></li>
+                        <li><a href="/#services">მომსახურება</a></li>
+                        <li><a href="/#section2">პროექტები</a></li>
+                        <li><a href="/#contact">კონტაქტი</a></li>
                     </ul>
                 </div>
                 <!-- კონტაქტის ინფორმაცია -->
@@ -112,7 +114,7 @@
     </footer>
 
     <!-- Gallery Modal (reused from main page) -->
-    <div class="gallery-modal" id="galleryModal">
+    <div class="gallery-modal" id="galleryModal" data-cad-surface>
         <div class="gallery-modal-content">
             <!-- Gallery container -->
             <div class="gallery" id="gallery">
@@ -137,7 +139,7 @@
             </div>
             
             <!-- No photos message -->
-            <div class="no-photos hidden" id="galleryNoPhotos">
+            <div class="no-photos hidden cad-object" id="galleryNoPhotos">
                 <h3>ფოტოები არ არის</h3>
                 <p>ამ ქარდისთვის ფოტოები ჯერ არ არის ატვირთული</p>
             </div>
@@ -220,7 +222,7 @@
                 
                 projects.forEach(project => {
                     const projectCard = document.createElement('div');
-                    projectCard.className = 'project-card';
+                    projectCard.className = 'project-card cad-object';
                     projectCard.setAttribute('data-project-id', project.id);
                     projectCard.onclick = () => openGallery(project);
 
@@ -235,7 +237,7 @@
                     cardInfo.appendChild(cardArea);
                     projectCard.appendChild(cardInfo);
 
-                    const likeBtn = createLikeButton('like-btn', project.id, true);
+                    const likeBtn = createLikeButton('like-btn cad-object', project.id, true);
                     if (likeBtn) {
                         likeBtn.addEventListener('click', (e) => {
                             e.preventDefault();
@@ -344,7 +346,7 @@
                 validPhotos.forEach((photoUrl, index) => {
                     const slide = document.createElement('div');
                     slide.className = `slide ${index === 0 ? 'active' : ''}`;
-                    const image = createUploadedImage(photoUrl, `Gallery image ${index + 1}`, '', index === 0 ? 'eager' : 'lazy');
+                    const image = createUploadedImage(photoUrl, `Gallery image ${index + 1}`, 'cad-slide-image', index === 0 ? 'eager' : 'lazy');
                     if (!image) return;
                     slide.appendChild(image);
                     galleryContainer.appendChild(slide);
@@ -352,7 +354,7 @@
                     // Create dot
                     const dot = document.createElement('button');
                     dot.type = 'button';
-                    dot.className = `dot ${index === 0 ? 'active' : ''}`;
+                    dot.className = `dot cad-object ${index === 0 ? 'active' : ''}`;
                     dot.onclick = () => goToSlide(index);
                     dotsContainer.appendChild(dot);
                 });

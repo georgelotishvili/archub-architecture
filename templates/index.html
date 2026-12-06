@@ -417,7 +417,7 @@
         {
           "@type": "Question",
           "name": "როგორ დაგვიკავშირდეთ?",
-          "acceptedAnswer": { "@type": "Answer", "text": "დაგვიკავშირდით: ტელეფონი: +995 593 222 033, ელ-ფოსტა: naormala@gmail.com. ასევე შეგიძლიათ შეავსოთ საკონტაქტო ფორმა ჩვენს ვებსაიტზე archub.ge და ჩვენი სპეციალისტი დაგიკავშირდებათ უმოკლეს ვადაში." }
+          "acceptedAnswer": { "@type": "Answer", "text": "დაგვირეკეთ ნომერზე +995 593 222 033 ან მოგვწერეთ ელფოსტაზე naormala@gmail.com." }
         },
         {
           "@type": "Question",
@@ -435,17 +435,19 @@
       "@type": "BreadcrumbList",
       "itemListElement": [
         { "@type": "ListItem", "position": 1, "name": "მთავარი", "item": "https://archub.ge/#home" },
-        { "@type": "ListItem", "position": 2, "name": "პროექტები", "item": "https://archub.ge/#section2" },
-        { "@type": "ListItem", "position": 3, "name": "ჩვენს შესახებ", "item": "https://archub.ge/#section3" },
-        { "@type": "ListItem", "position": 4, "name": "კონტაქტი", "item": "https://archub.ge/#footer" }
+        { "@type": "ListItem", "position": 2, "name": "მომსახურება", "item": "https://archub.ge/#services" },
+        { "@type": "ListItem", "position": 3, "name": "პროექტები", "item": "https://archub.ge/#section2" },
+        { "@type": "ListItem", "position": 4, "name": "კონტაქტი", "item": "https://archub.ge/#contact" }
       ]
     }
     </script>
     
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/header.css') }}">
+    <script src="{{ url_for('static', filename='js/cad-theme-init.js') }}"></script>
 </head>
-<body data-reset-error="{{ reset_error|default('', true)|e }}">
+<body class="portfolio-page cad-page" data-reset-error="{{ reset_error|default('', true)|e }}">
+    {% include '_cad_cursor.html' %}
     {% include '_header.html' %}
 
     <!-- SEO Hidden Content - Detailed Service Descriptions for Search Engines -->
@@ -511,81 +513,146 @@
             </div>
         </div>
 
-        <!-- ენერგოეფექტურობის რეკლამა -->
-        <div class="energy-banner">
-            <div class="energy-banner-left">
-                <svg class="energy-logo-img" viewBox="0 0 2439 1540" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <g clip-path="url(#clip0_38_22)">
-                    <path fill-rule="evenodd" clip-rule="evenodd" d="M1044.97 18.8977L1144.85 118.777L1044.97 218.656H18.8977V18.8977H1044.97Z" fill="#009A00"/>
-                    <path fill-rule="evenodd" clip-rule="evenodd" d="M1251.99 235.825L1351.87 335.704L1251.99 435.583L18.8977 435.582V235.825H1251.99Z" fill="#8DD400"/>
-                    <path fill-rule="evenodd" clip-rule="evenodd" d="M1459.02 452.751L1558.9 552.63L1459.02 652.509L18.8977 652.509V452.751H1459.02Z" fill="#CCFF66"/>
-                    <path fill-rule="evenodd" clip-rule="evenodd" d="M1666.04 669.678L1765.92 769.557L1666.04 869.436H18.8977V669.678H1666.04Z" fill="#FFFF00"/>
-                    <path fill-rule="evenodd" clip-rule="evenodd" d="M1873.06 886.605L1972.94 986.484L1873.06 1086.36H18.8977V886.605H1873.06Z" fill="#FFCC00"/>
-                    <path fill-rule="evenodd" clip-rule="evenodd" d="M2080.09 1103.53L2179.97 1203.41L2080.09 1303.29H18.8977V1103.53H2080.09Z" fill="#FF9D26"/>
-                    <path fill-rule="evenodd" clip-rule="evenodd" d="M2287.11 1320.46L2386.99 1420.34L2287.11 1520.22H18.8977V1320.46H2287.11Z" fill="#FF0000"/>
-                    </g>
-                    <defs>
-                    <clipPath id="clip0_38_22">
-                    <rect width="2438.02" height="1539.11" fill="white"/>
-                    </clipPath>
-                    </defs>
-                </svg>                        
+        <!-- ენერგოეფექტურობის CAD შტამპის ქარდი -->
+        <section class="energy-banner cad-object" data-cad-perimeter aria-labelledby="energy-title" data-cad-surface>
+            <div class="energy-scale-panel">
+                <div class="energy-scale-head">
+                    <span class="energy-scale-code">EPC · A+—G</span>
+                    <span class="energy-scale-active" id="energyActiveBadge" data-grade="A+">A+</span>
+                </div>
+                <div class="energy-scale-bars" id="energyScaleBars" role="radiogroup" aria-label="ენერგოეფექტურობის კლასების სკალა">
+                    <button type="button" class="energy-grade-row is-active" role="radio" aria-checked="true" data-grade="A+" data-summary="ნულოვანთან მიახლოებული მოხმარება · მაქსიმალური თბოიზოლაცია">
+                        <span class="energy-bar-fill">A+</span>
+                        <span class="energy-bar-pointer" aria-hidden="true">◀</span>
+                    </button>
+                    <button type="button" class="energy-grade-row" role="radio" aria-checked="false" data-grade="A" data-summary="მაღალი ენერგოეფექტურობა · თანამედროვე სტანდარტის შენობა">
+                        <span class="energy-bar-fill">A</span>
+                        <span class="energy-bar-pointer" aria-hidden="true">◀</span>
+                    </button>
+                    <button type="button" class="energy-grade-row" role="radio" aria-checked="false" data-grade="B" data-summary="კარგი მაჩვენებელი · ოპტიმალური გათბობა-გაგრილების ბალანსი">
+                        <span class="energy-bar-fill">B</span>
+                        <span class="energy-bar-pointer" aria-hidden="true">◀</span>
+                    </button>
+                    <button type="button" class="energy-grade-row" role="radio" aria-checked="false" data-grade="C" data-summary="სტანდარტული დონე · აკმაყოფილებს საბაზისო ნორმებს">
+                        <span class="energy-bar-fill">C</span>
+                        <span class="energy-bar-pointer" aria-hidden="true">◀</span>
+                    </button>
+                    <button type="button" class="energy-grade-row" role="radio" aria-checked="false" data-grade="D" data-summary="საშუალოზე დაბალი · რეკომენდებულია იზოლაციის გაძლიერება">
+                        <span class="energy-bar-fill">D</span>
+                        <span class="energy-bar-pointer" aria-hidden="true">◀</span>
+                    </button>
+                    <button type="button" class="energy-grade-row" role="radio" aria-checked="false" data-grade="E" data-summary="მომატებული ხარჯი · მიზანშეწონილია ფასადის დათბუნება">
+                        <span class="energy-bar-fill">E</span>
+                        <span class="energy-bar-pointer" aria-hidden="true">◀</span>
+                    </button>
+                    <button type="button" class="energy-grade-row" role="radio" aria-checked="false" data-grade="F" data-summary="მაღალი თბოდანაკარგი · საჭიროებს ენერგო-მოდერნიზაციას">
+                        <span class="energy-bar-fill">F</span>
+                        <span class="energy-bar-pointer" aria-hidden="true">◀</span>
+                    </button>
+                    <button type="button" class="energy-grade-row" role="radio" aria-checked="false" data-grade="G" data-summary="კრიტიკული დანაკარგი · აუცილებელია აუდიტი და რენოვაცია">
+                        <span class="energy-bar-fill">G</span>
+                        <span class="energy-bar-pointer" aria-hidden="true">◀</span>
+                    </button>
+                </div>
             </div>
-            <div class="energy-banner-center">
-                <h2 class="energy-text"><span>შენობების</span> <span>ენერგოეფექტურობის</span> <span>სერტიფიკატი</span></h2>
+
+            <div class="energy-body">
+                <div class="energy-eyebrow">
+                    <span class="energy-eyebrow-tag"><span class="energy-eyebrow-dot" aria-hidden="true"></span>EPC · ენერგეტიკული პასპორტი</span>
+                    <span class="energy-eyebrow-note">დამატებითი მიმართულება</span>
+                </div>
+                <h2 class="energy-text" id="energy-title">შენობების ენერგოეფექტურობის სერტიფიკატი</h2>
+                <div class="energy-readout" aria-live="polite">
+                    <span class="energy-readout-grade" id="energyReadoutGrade" data-grade="A+">კლასი A+</span>
+                    <span class="energy-readout-text" id="energyReadoutText">ნულოვანთან მიახლოებული მოხმარება · მაქსიმალური თბოიზოლაცია</span>
+                </div>
+                <dl class="energy-specs">
+                    <div class="energy-spec-cell">
+                        <dt>ობიექტი</dt>
+                        <dd>საცხოვრებელი და კომერციული</dd>
+                    </div>
+                    <div class="energy-spec-cell">
+                        <dt>დოკუმენტი</dt>
+                        <dd>ოფიციალური EPC &amp; ენერგოაუდიტი</dd>
+                    </div>
+                    <div class="energy-spec-cell">
+                        <dt>ვადა</dt>
+                        <dd>5–10 სამუშაო დღე</dd>
+                    </div>
+                </dl>
             </div>
-        </div>
+
+            <div class="energy-action-col">
+                <a class="energy-inquiry cad-object" href="mailto:naormala@gmail.com?subject={{ 'შენობების ენერგოეფექტურობის სერტიფიკატი'|urlencode }}" aria-label="მოგვწერეთ ენერგოეფექტურობის სერტიფიკატზე">მოგვწერეთ <span aria-hidden="true">↗</span></a>
+                <a class="energy-phone-link" href="tel:+995593222033">+995 593 222 033</a>
+                <span class="energy-action-note">საკადასტრო კოდით და ნახაზით</span>
+            </div>
+        </section>
 
         <!-- სექცია 1 - არქიტექტურული სერვისების შესახებ -->
-        <div class="section-1">
+        <section class="section-1" id="services" aria-labelledby="services-title" itemscope itemtype="https://schema.org/ProfessionalService" data-cad-surface>
+            <header class="service-heading">
+                <h1 id="services-title" itemprop="name">არქიტექტურული პროექტირება და ექსპერტიზა</h1>
+                <p>თქვენს ხედვას ვაქცევთ არქიტექტურად</p>
+            </header>
             <!-- სექცია 1-ის მარცხენა ნაწილი - ფოტოების გალერეა -->
-            <div class="section-1-left">
+            <div class="section-1-left" data-cad-surface>
                 <div class="section-1-left-content">
-                    <!-- პირველი ფოტო -->
-                    <div class="photo-1"></div>
-                    <!-- მეორე ფოტო -->
-                    <div class="photo-2"></div>
-                    <!-- მესამე ფოტო -->
-                    <div class="photo-3"></div>
-                    <!-- მეოთხე ფოტო -->
-                    <div class="photo-4"></div>
+                    {% for number in range(1, 5) %}
+                    <div class="photo-{{ number }} cad-object" aria-hidden="true">
+                        {% for corner in ['nw', 'ne', 'se', 'sw'] %}
+                        <span class="cad-corner" data-corner="{{ corner }}"></span>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
                 </div>
                 <!-- გამოცდილების წლების ოვერლეი -->
-                <div class="overlay-element">
-                    <h3>30+</h3>
+                <div class="overlay-element cad-object">
+                    <strong>30+</strong>
                     <p>წლის გამოცდილება</p>
                 </div>
             </div>
 
-            <!-- სექცია 1-ის მარჯვენა ნაწილი - ტექსტური კონტენტი -->
-            <article class="section-1-right" itemscope itemtype="https://schema.org/ProfessionalService">
-                <h1 itemprop="name">არქიტექტურული პროექტირება და სერვისები თბილისში</h1>
-                <h2>თქვენს ხედვასა და სურვილებს ვაქცევთ არქიტექტურად</h2>
-                
-                <!-- კომპანიის აღწერა - SEO optimized services list -->
-                <div itemprop="description">
-                    <p>ჩვენ დაგეხმარებით შენობის პროექტირების, მშენებლობის და დასრულების ყველა ეტაპზე:</p>
-                    <ul class="services-list" role="list">
-                        <li itemscope itemtype="https://schema.org/Service"><span itemprop="name">მიწის ნაკვეთის შერჩევა და შეფასება</span> არქიტექტურული კუთხით</li>
-                        <li itemscope itemtype="https://schema.org/Service"><span itemprop="name">გაპის აღება</span> — განაშენიანების პარამეტრების დოკუმენტაცია</li>
-                        <li itemscope itemtype="https://schema.org/Service"><span itemprop="name">განაშენიანების რეგულირების გეგმა (გრგ)</span> — მომზადება და შეთანხმება</li>
-                        <li itemscope itemtype="https://schema.org/Service"><span itemprop="name">არქიტექტურული პროექტის შეთანხმება</span></li>
-                        <li itemscope itemtype="https://schema.org/Service"><span itemprop="name">მაღალხარისხიანი არქიტექტურული რენდერები</span> — 3D ვიზუალიზაცია</li>
-                        <li itemscope itemtype="https://schema.org/Service"><span itemprop="name">მშენებლობის ნებართვის აღება</span> — სრული თანხლება</li>
-                        <li itemscope itemtype="https://schema.org/Service"><span itemprop="name">41 დადგენილება და მისაწვდომობის ექსპერტიზა</span> / კონსულტაცია</li>
-                        <li itemscope itemtype="https://schema.org/Service"><span itemprop="name">ფასადებზე ღიობების და რეკლამების შეთანხმება</span></li>
-                        <li itemscope itemtype="https://schema.org/Service"><span itemprop="name">კონსტრუქციული პროექტი / ექსპერტიზა</span></li>
-                        <li itemscope itemtype="https://schema.org/Service"><span itemprop="name">გეოლოგიური დასკვნა / ექსპერტიზა</span></li>
-                        <li itemscope itemtype="https://schema.org/Service"><span itemprop="name">სახანძრო და კომუნალური ქსელების პროექტი</span></li>
-                        <li itemscope itemtype="https://schema.org/Service"><span itemprop="name">დენდროლოგიური პროექტი და ტაქსაცია</span></li>
-                        <li itemscope itemtype="https://schema.org/Service"><span itemprop="name">სატრანსპორტო სქემები / შეთანხმება</span></li>
-                    </ul>
-                    <p>არქიტექტურული სასწავლო და სასერტიფიკაციო პლატფორმა</p>
-                </div>
-                <!-- GIPC-ის ბმულები -->
-                <div class="gipc-buttons">
-                    <a href="https://gipc.ge" target="_blank" rel="noopener noreferrer" class="projects-btn">gipc.ge</a>
-                    <a href="https://gipc.org.ge" target="_blank" rel="noopener noreferrer" class="projects-btn">gipc.org.ge</a>
+            <!-- სექცია 1-ის მარჯვენა ნაწილი - 4 ძირითადი მიმართულება -->
+            <div class="section-1-right">
+                <ol class="service-pillars" itemprop="description" role="list">
+                    <li class="service-pillar is-primary" itemscope itemtype="https://schema.org/Service">
+                        <span class="service-pillar-num" aria-hidden="true">01</span>
+                        <div class="service-pillar-body">
+                            <h2 itemprop="name">არქიტექტურული პროექტირება და 3D</h2>
+                            <p>შენობების პროექტირება, შეთანხმება და ფოტორეალისტური 3D ვიზუალიზაცია.</p>
+                        </div>
+                    </li>
+                    <li class="service-pillar is-primary" itemscope itemtype="https://schema.org/Service">
+                        <span class="service-pillar-num" aria-hidden="true">02</span>
+                        <div class="service-pillar-body">
+                            <h2 itemprop="name">41-ე დადგენილების საექსპერტო შეფასება</h2>
+                            <p>შშმ მისაწვდომობის სტანდარტების ექსპერტიზა, დასკვნის მომზადება და კონსულტაცია.</p>
+                        </div>
+                    </li>
+                    <li class="service-pillar" itemscope itemtype="https://schema.org/Service">
+                        <span class="service-pillar-num" aria-hidden="true">03</span>
+                        <div class="service-pillar-body">
+                            <h2 itemprop="name">მშენებლობის ნებართვა, გაპი და გრგ</h2>
+                            <p>მიწის ნაკვეთის შეფასება, გაპისა და გრგ-ის მომზადება და სანებართვო თანხლება.</p>
+                        </div>
+                    </li>
+                    <li class="service-pillar" itemscope itemtype="https://schema.org/Service">
+                        <span class="service-pillar-num" aria-hidden="true">04</span>
+                        <div class="service-pillar-body">
+                            <h2 itemprop="name">კონსულტაციები და საინჟინრო ნაწილები</h2>
+                            <p>კონსტრუქცია, გეოლოგია, სახანძრო, კომუნალური, დენდროლოგია და სატრანსპორტო სქემები.</p>
+                        </div>
+                    </li>
+                </ol>
+
+                <!-- GIPC-ის ბმულები (ერთ კომპაქტურ ხაზზე) -->
+                <div class="education-links" data-cad-surface>
+                    <p>სასწავლო პლატფორმა</p>
+                    <div class="gipc-buttons">
+                        <a href="https://gipc.ge" target="_blank" rel="noopener noreferrer">gipc.ge <span aria-hidden="true">↗</span></a>
+                        <a href="https://gipc.org.ge" target="_blank" rel="noopener noreferrer">gipc.org.ge <span aria-hidden="true">↗</span></a>
+                    </div>
                 </div>
                 
                 <!-- Hidden contact info for Schema -->
@@ -595,94 +662,84 @@
                     <meta itemprop="addressLocality" content="თბილისი">
                     <meta itemprop="addressCountry" content="საქართველო">
                 </span>
-            </article>
-
-        </div>
-
-        <!-- სექცია 2 - პროექტების გალერეა -->
-        <div class="section-2" id="section2">
-            <!-- ზედა ჰორიზონტალური ზოლი -->
-            <div class="section-2-top-bar">
-                <h3>შეარჩიეთ პროექტი</h3>
             </div>
+        </section>
 
-            <!-- პროექტების კარუსელი (გამარტივებული ერთსაფეხურიანი სქროლის ტრეკი) -->
-            <div class="projects-scroll-1">
-                <div class="cards-container" id="cardsWrapper" role="group" aria-label="Projects carousel">
-                    <!-- ბარათები დინამიურად დაემატება აქ -->
+        <!-- სექცია 2 - ერთიანი არქიტექტურული პორტფოლიო (2 ფლაგმანი + 3×2 სიმეტრიული ბადე) -->
+        <section class="section-2 portfolio-sheet cad-object" data-cad-perimeter id="section2" aria-labelledby="portfolioSheetHeading" data-cad-surface>
+            <div class="portfolio-sheet-head">
+                <div class="portfolio-sheet-title-wrap">
+                    <h2 id="portfolioSheetHeading">შერჩეული პროექტები</h2>
+                    <span class="portfolio-count" id="portfolioCount" aria-live="polite">08</span>
                 </div>
-                
-                <!-- სქროლის ისრები -->
-                <span class="nav-icon prev" id="section2PrevBtn">‹</span>
-                <span class="nav-icon next" id="section2NextBtn">›</span>
-            </div>
 
-            <!-- ქვედა ჰორიზონტალური ზოლი -->
-            <div class="section-2-bottom-bar">
-                <!-- ძებნის ველი -->
-                <div class="search-container">
-                    <div class="search-box">
-                        <input type="text" id="projectSearchInput" placeholder="ძებნა პროექტებში..." class="search-input">
-                        <button class="search-btn" id="searchBtn">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <div class="portfolio-sheet-tools">
+                    <div class="portfolio-filter-group" id="portfolioCategoryFilters" role="group" aria-label="პროექტების კატეგორიები">
+                        <button type="button" class="portfolio-filter-btn cad-object is-active" data-category="all" aria-pressed="true">ყველა</button>
+                        <button type="button" class="portfolio-filter-btn cad-object" data-category="residential" aria-pressed="false">კერძო სახლი</button>
+                        <button type="button" class="portfolio-filter-btn cad-object" data-category="multifamily" aria-pressed="false">მრავალბინიანი</button>
+                        <button type="button" class="portfolio-filter-btn cad-object" data-category="hospitality" aria-pressed="false">სასტუმრო &amp; რესტორანი</button>
+                        <button type="button" class="portfolio-filter-btn cad-object" data-category="commercial" aria-pressed="false">კომერციული</button>
+                    </div>
+
+                    <div class="search-box cad-object portfolio-search-box">
+                        <input type="text" id="projectSearchInput" placeholder="ფართობი, ქალაქი, ტიპი..." class="search-input" aria-label="პროექტის ძებნა" aria-controls="projectsGrid">
+                        <button type="button" class="search-btn" id="searchBtn" aria-label="პროექტის ძებნა">
+                            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <circle cx="11" cy="11" r="8"></circle>
                                 <path d="M21 21l-4.35-4.35"></path>
                             </svg>
                         </button>
-                        <button class="clear-search-btn hidden" id="clearSearchBtn">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <button type="button" class="clear-search-btn hidden" id="clearSearchBtn" aria-label="ძიების გასუფთავება">
+                            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <line x1="18" y1="6" x2="6" y2="18"></line>
                                 <line x1="6" y1="6" x2="18" y2="18"></line>
                             </svg>
                         </button>
                     </div>
-                    
                 </div>
             </div>
-        </div>
 
-       <!-- სექცია 3 - პროექტების გამოფენა -->
-        <div class="section-3" id="section3">
-            <div class="section-3-content">
-                <!-- პროექტების ქარდების კონტეინერი -->
-                <div class="projects-grid" id="projectsGrid">
-                    <!-- პროექტების ქარდები დინამიურად დაემატება აქ -->
-                </div>
+            <span id="projectSearchStatus" class="project-search-status" role="status"></span>
+
+            <!-- პროექტების ერთიანი არქიტექტურული ბადე -->
+            <div class="portfolio-sheet-grid is-flagship" id="projectsGrid" data-cad-surface>
+                <!-- პროექტების ბარათები დინამიურად ჩაიტვირთება აქ -->
             </div>
-        </div>
+        </section>
         
     </main>
 
     <!-- ვებ-გვერდის ფუტერი -->
-    <footer class="footer" id="footer">
+    <footer class="footer" id="footer" data-cad-surface>
         
         <div class="container">
             <div class="footer-content">
                 <!-- კომპანიის ინფორმაცია -->
-                <div class="footer-section">
+                <div class="footer-section" data-cad-surface>
                     <h3>არქჰაბი</h3>
                     <p>არქჰაბი — თანამედროვე არქიტექტურა და ენერგოეფექტური გადაწყვეტილებები. შექმენი შენი მომავლის სახლი ჩვენთან ერთად. ინოვაცია, სისადავე, ხარისხი!</p>
                 </div>
                 <!-- ნავიგაციის ბმულები -->
-                <div class="footer-section">
+                <div class="footer-section" data-cad-surface>
                     <h3>ბმულები</h3>
                     <ul class="footer-links" role="list">
                         <li><a href="#home">მთავარი</a></li>
+                        <li><a href="#services">მომსახურება</a></li>
                         <li><a href="#section2">პროექტები</a></li>
-                        <li><a href="#section3">ჩვენს შესახებ</a></li>
-                        <li><a href="#footer">კონტაქტი</a></li>
+                        <li><a href="#contact">კონტაქტი</a></li>
                     </ul>
                 </div>
                 <!-- კონტაქტის ინფორმაცია -->
-                <div class="footer-section">
+                <div class="footer-section" id="contact" data-cad-surface>
                     <h3>კონტაქტი</h3>
-                    <p>Email: <a href="mailto:naormala@gmail.com">naormala@gmail.com</a></p>
-                    <p>mobile: <a href="tel:+995593222033">+995 593 222 033</a></p>
+                    <p><a class="contact-number" href="tel:+995593222033">+995 593 222 033</a></p>
+                    <p><a class="contact-email" href="mailto:naormala@gmail.com">naormala@gmail.com</a></p>
                     <p>თბილისი, საქართველო</p>
                 </div>
             </div>
             <!-- ფუტერის ქვედა ნაწილი -->
-            <div class="footer-bottom">
+            <div class="footer-bottom" data-cad-surface>
                 <p>© {{ now().year }} არქჰაბი. ყველა უფლება დაცულია.<span id="adminLinkContainer" class="{% if not (current_user.is_authenticated and current_user.is_admin) %}hidden{% endif %}"> | <a href="#" onclick="openAdminPanel()" class="footer-admin-link">ადმინ პანელი</a></span></p>
             </div>
         </div>
@@ -691,8 +748,9 @@
 
 
     <!-- გალერიის მოდალური ფანჯარა -->
-    <div class="gallery-modal" id="galleryModal">
+    <dialog class="gallery-modal" id="galleryModal" aria-label="პროექტის ფოტოგალერეა" data-cad-surface>
         <div class="gallery-modal-content">
+            <button type="button" class="close-icon" id="galleryCloseBtn" aria-label="გალერეის დახურვა" autofocus>✕</button>
             <!-- გალერიის კონტეინერი -->
             <div class="gallery" id="gallery">
                 <!-- სლაიდების კონტეინერი -->
@@ -703,12 +761,9 @@
                 </div>
                 
                 
-                <!-- დახურვის აიქონი - მარჯვენა ზედა კუთხე -->
-                <span class="close-icon" id="galleryCloseBtn">✕</span>
-                
                 <!-- ნავიგაციის აიქონები -->
-                <span class="nav-icon prev" id="galleryPrevBtn">‹</span>
-                <span class="nav-icon next" id="galleryNextBtn">›</span>
+                <button type="button" class="nav-icon prev" id="galleryPrevBtn" aria-label="წინა ფოტო">‹</button>
+                <button type="button" class="nav-icon next" id="galleryNextBtn" aria-label="შემდეგი ფოტო">›</button>
                 
                 <!-- ღილაკები (dots) -->
                 <div class="dots" id="galleryDots">
@@ -717,30 +772,43 @@
             </div>
             
             <!-- ფოტოების არარსებობის შეტყობინება -->
-            <div class="no-photos hidden" id="galleryNoPhotos">
+            <div class="no-photos hidden cad-object" id="galleryNoPhotos">
                 <h3>ფოტოები არ არის</h3>
-                <p>ამ ქარდისთვის ფოტოები ჯერ არ არის ატვირთული</p>
+                <p>ამ პროექტისთვის ფოტოები ჯერ არ არის ატვირთული</p>
+            </div>
+            <div class="gallery-caption cad-object" data-cad-perimeter data-cad-surface>
+                <dl class="gallery-title-block">
+                    <div>
+                        <dt>პროექტი</dt>
+                        <dd id="galleryProjectNumber"></dd>
+                    </div>
+                    <div hidden>
+                        <dt>ფართობი</dt>
+                        <dd id="galleryProjectArea"></dd>
+                    </div>
+                </dl>
+                <a id="galleryInquiry" href="mailto:naormala@gmail.com">მოგვწერეთ ამ პროექტზე <span aria-hidden="true">↗</span></a>
             </div>
         </div>
-    </div>
+    </dialog>
 
     <!-- შესვლის მოდალური ფანჯარა -->
-    <div class="auth-modal" id="loginModal">
+    <div class="auth-modal" id="loginModal" data-cad-surface>
         <div class="auth-modal-content">
             <div class="auth-modal-header">
                 <h2>შესვლა</h2>
-                <button class="auth-modal-close">✕</button>
+                <button class="auth-modal-close cad-object">✕</button>
             </div>
             <form class="auth-form" id="loginForm">
                 <div class="form-group">
                     <label for="loginEmail">ელ-ფოსტა:</label>
-                    <input type="email" id="loginEmail" required>
+                    <input class="cad-object" type="email" id="loginEmail" required>
                 </div>
                 <div class="form-group">
                     <label for="loginPassword">პაროლი:</label>
-                    <input type="password" id="loginPassword" required>
+                    <input class="cad-object" type="password" id="loginPassword" required>
                 </div>
-                <button type="submit" class="contact-submit-btn">შესვლა</button>
+                <button type="submit" class="contact-submit-btn cad-object">შესვლა</button>
                 <p class="text-center mt-15"><a href="#" id="showForgotPasswordModal">დამავიწყდა პაროლი</a></p>
                 <p class="text-center mt-15">არ გაქვს ანგარიში? <a href="#" id="showRegisterModal">რეგისტრაცია</a></p>
             </form>
@@ -748,75 +816,75 @@
     </div>
     
     <!-- პაროლის აღდგენის მოთხოვნის მოდალური ფანჯარა -->
-    <div class="auth-modal" id="forgotPasswordModal">
+    <div class="auth-modal" id="forgotPasswordModal" data-cad-surface>
         <div class="auth-modal-content">
             <div class="auth-modal-header">
                 <h2>პაროლის აღდგენა</h2>
-                <button class="auth-modal-close">✕</button>
+                <button class="auth-modal-close cad-object">✕</button>
             </div>
             <form class="auth-form" id="forgotPasswordForm">
                 <p style="margin-bottom: 20px; color: #666;">შეიყვანეთ თქვენი ელ-ფოსტა და მიიღებთ პაროლის აღდგენის ინსტრუქციას.</p>
                 <div class="form-group">
                     <label for="forgotEmail">ელ-ფოსტა:</label>
-                    <input type="email" id="forgotEmail" required>
+                    <input class="cad-object" type="email" id="forgotEmail" required>
                 </div>
-                <button type="submit" class="contact-submit-btn">გაგზავნა</button>
+                <button type="submit" class="contact-submit-btn cad-object">გაგზავნა</button>
                 <p class="text-center mt-15"><a href="#" id="backToLoginFromForgot">უკან შესვლაზე</a></p>
             </form>
         </div>
     </div>
     
     <!-- პაროლის შეცვლის მოდალური ფანჯარა (reset token-ით) -->
-    <div class="auth-modal" id="resetPasswordModal">
+    <div class="auth-modal" id="resetPasswordModal" data-cad-surface>
         <div class="auth-modal-content">
             <div class="auth-modal-header">
                 <h2>ახალი პაროლი</h2>
-                <button class="auth-modal-close">✕</button>
+                <button class="auth-modal-close cad-object">✕</button>
             </div>
             <form class="auth-form" id="resetPasswordForm">
                 <input type="hidden" id="resetToken" value="">
                 <div class="form-group">
                     <label for="newPassword">ახალი პაროლი:</label>
-                    <input type="password" id="newPassword" required minlength="8" maxlength="128">
+                    <input class="cad-object" type="password" id="newPassword" required minlength="8" maxlength="128">
                 </div>
                 <div class="form-group">
                     <label for="confirmPassword">გაიმეორეთ პაროლი:</label>
-                    <input type="password" id="confirmPassword" required minlength="8" maxlength="128">
+                    <input class="cad-object" type="password" id="confirmPassword" required minlength="8" maxlength="128">
                 </div>
-                <button type="submit" class="contact-submit-btn">შეცვლა</button>
+                <button type="submit" class="contact-submit-btn cad-object">შეცვლა</button>
             </form>
         </div>
     </div>
 
     <!-- რეგისტრაციის მოდალური ფანჯარა -->
-    <div class="auth-modal" id="registerModal">
+    <div class="auth-modal" id="registerModal" data-cad-surface>
         <div class="auth-modal-content">
             <div class="auth-modal-header">
                 <h2>რეგისტრაცია</h2>
-                <button class="auth-modal-close">✕</button>
+                <button class="auth-modal-close cad-object">✕</button>
             </div>
             <form class="auth-form" id="registerForm">
                 <div class="form-group">
                     <label for="registerFirstName">სახელი:</label>
-                    <input type="text" id="registerFirstName" required>
+                    <input class="cad-object" type="text" id="registerFirstName" required>
                 </div>
                 <div class="form-group">
                     <label for="registerLastName">გვარი:</label>
-                    <input type="text" id="registerLastName" required>
+                    <input class="cad-object" type="text" id="registerLastName" required>
                 </div>
                 <div class="form-group">
                     <label for="registerEmail">ელ-ფოსტა:</label>
-                    <input type="email" id="registerEmail" required>
+                    <input class="cad-object" type="email" id="registerEmail" required>
                 </div>
                 <div class="form-group">
                     <label for="registerPhone">ტელეფონი:</label>
-                    <input type="tel" id="registerPhone" required>
+                    <input class="cad-object" type="tel" id="registerPhone" required>
                 </div>
                 <div class="form-group">
                     <label for="registerPassword">პაროლი (8–128 სიმბოლო):</label>
-                    <input type="password" id="registerPassword" minlength="8" maxlength="128" required>
+                    <input class="cad-object" type="password" id="registerPassword" minlength="8" maxlength="128" required>
                 </div>
-                <button type="submit" class="contact-submit-btn">რეგისტრაცია</button>
+                <button type="submit" class="contact-submit-btn cad-object">რეგისტრაცია</button>
                 <p class="text-center mt-15">უკვე გაქვს ანგარიში? <a href="#" id="showLoginModal">შესვლა</a></p>
             </form>
         </div>

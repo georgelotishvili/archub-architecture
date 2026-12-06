@@ -249,7 +249,7 @@ function showError(message) {
     const cardsGrid = document.getElementById('cardsGrid');
     if (cardsGrid) {
         const errorDiv = document.createElement('div');
-        errorDiv.style.cssText = 'text-align: center; color: #dc3545; padding: 20px; font-size: 16px; width: 90%; margin: 0 auto; background: #f8d7da; border: 1px solid #f5c6cb; border-radius: 5px;';
+        errorDiv.style.cssText = 'text-align: center; color: #dc3545; padding: 20px; font-size: 16px; width: 90%; margin: 0 auto; background: #f8d7da; border: 1px solid #f5c6cb;';
         errorDiv.textContent = message;
         cardsGrid.insertBefore(errorDiv, cardsGrid.querySelector('.add-card-section'));
     }
@@ -260,7 +260,7 @@ function showSuccess(message) {
     const cardsGrid = document.getElementById('cardsGrid');
     if (cardsGrid) {
         const successDiv = document.createElement('div');
-        successDiv.style.cssText = 'text-align: center; color: #155724; padding: 20px; font-size: 16px; width: 90%; margin: 0 auto; background: #d4edda; border: 1px solid #c3e6cb; border-radius: 5px;';
+        successDiv.style.cssText = 'text-align: center; color: #155724; padding: 20px; font-size: 16px; width: 90%; margin: 0 auto; background: #d4edda; border: 1px solid #c3e6cb;';
         successDiv.textContent = message;
         cardsGrid.insertBefore(successDiv, cardsGrid.querySelector('.add-card-section'));
         
@@ -420,7 +420,6 @@ function editCard(projectId) {
         <div class="edit-modal-content" style="
             background: white;
             padding: 0;
-            border-radius: 12px;
             box-shadow: 0 8px 40px rgba(0, 0, 0, 0.3);
             max-width: 900px;
             width: 95%;
@@ -452,7 +451,6 @@ function editCard(projectId) {
                         display: flex;
                         align-items: center;
                         justify-content: center;
-                        border-radius: 50%;
                         transition: all 0.2s;
                     "
                     onmouseover="this.style.background='#e0e0e0'; this.style.color='#333';"
@@ -475,7 +473,6 @@ function editCard(projectId) {
                             width: 100%;
                             padding: 12px 15px;
                             border: 2px solid #ddd;
-                            border-radius: 8px;
                             font-size: 16px;
                             box-sizing: border-box;
                             transition: border-color 0.2s;
@@ -499,7 +496,6 @@ function editCard(projectId) {
                                 color: white;
                                 border: none;
                                 padding: 10px 20px;
-                                border-radius: 8px;
                                 cursor: pointer;
                                 font-size: 14px;
                                 font-weight: 500;
@@ -522,7 +518,6 @@ function editCard(projectId) {
                         min-height: 100px;
                         padding: 15px;
                         background: #f8f9fa;
-                        border-radius: 10px;
                         border: 2px dashed #ddd;
                     ">
                         <!-- ფოტოები აქ ჩაიტვირთება -->
@@ -546,7 +541,6 @@ function editCard(projectId) {
                         color: white;
                         border: none;
                         padding: 12px 25px;
-                        border-radius: 8px;
                         cursor: pointer;
                         font-size: 15px;
                         font-weight: 500;
@@ -564,7 +558,6 @@ function editCard(projectId) {
                         color: white;
                         border: none;
                         padding: 12px 30px;
-                        border-radius: 8px;
                         cursor: pointer;
                         font-size: 15px;
                         font-weight: 600;
@@ -718,7 +711,7 @@ function renderEditGalleryPhotos() {
         photoDiv.dataset.index = String(index);
 
         const isMain = index === editModalState.mainPhotoIndex;
-        photoDiv.style.cssText = `position: relative; background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); cursor: grab; transition: transform 0.2s, box-shadow 0.2s; border: ${isMain ? '3px solid #28a745' : '2px solid #e0e0e0'};`;
+        photoDiv.style.cssText = `position: relative; background: white; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); cursor: grab; transition: transform 0.2s, box-shadow 0.2s; border: ${isMain ? '3px solid #28a745' : '2px solid #e0e0e0'};`;
 
         const safePhotoUrl = getSafeAdminUploadedImageUrl(photoUrl);
         const preview = document.createElement('div');
@@ -740,7 +733,6 @@ function renderEditGalleryPhotos() {
         mainRadio.type = 'radio';
         mainRadio.name = 'mainPhoto';
         mainRadio.checked = isMain;
-        mainRadio.style.cssText = 'cursor: pointer; accent-color: #28a745;';
         mainRadio.addEventListener('change', () => setMainPhoto(index));
         const mainLabelText = document.createElement('span');
         mainLabelText.textContent = isMain ? 'მთავარი' : 'მთავარად';
@@ -753,17 +745,17 @@ function renderEditGalleryPhotos() {
         });
         downloadButton.title = 'ჩამოტვირთვა';
         downloadButton.disabled = !safePhotoUrl;
-        downloadButton.style.cssText = 'background: #17a2b8; color: white; border: none; width: 28px; height: 28px; border-radius: 6px; cursor: pointer; font-size: 14px;';
+        downloadButton.style.cssText = 'background: #17a2b8; color: white; border: none; width: 28px; height: 28px; cursor: pointer; font-size: 14px;';
         const removeButton = createAdminTextButton('×', '', () => removePhotoFromEdit(index));
         removeButton.title = 'წაშლა';
-        removeButton.style.cssText = 'background: #dc3545; color: white; border: none; width: 28px; height: 28px; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold;';
+        removeButton.style.cssText = 'background: #dc3545; color: white; border: none; width: 28px; height: 28px; cursor: pointer; font-size: 16px; font-weight: bold;';
         buttons.append(downloadButton, removeButton);
         controls.append(mainLabel, buttons);
         photoDiv.append(preview, controls);
 
         if (isMain) {
             const badge = document.createElement('div');
-            badge.style.cssText = 'position: absolute; top: 8px; left: 8px; background: #28a745; color: white; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600;';
+            badge.style.cssText = 'position: absolute; top: 8px; left: 8px; background: #28a745; color: white; padding: 4px 10px; font-size: 11px; font-weight: 600;';
             badge.textContent = 'მთავარი';
             photoDiv.appendChild(badge);
         }
@@ -955,7 +947,7 @@ function loadGalleryPhotosList() {
 
         const image = createAdminUploadedImage(photo?.url, 'გალერიის ფოტო');
         if (image) {
-            image.style.cssText = 'width: 150px; height: 150px; object-fit: cover; border-radius: 5px; border: 2px solid #ddd;';
+            image.style.cssText = 'width: 150px; height: 150px; object-fit: cover; border: 2px solid #ddd;';
             photoDiv.appendChild(image);
         } else {
             const placeholder = createAdminImagePlaceholder('არასწორი ფოტო');
@@ -966,7 +958,7 @@ function loadGalleryPhotosList() {
         const actions = document.createElement('div');
         actions.style.marginTop = '5px';
         const removeButton = createAdminTextButton('წაშლა', '', () => removeGalleryPhoto(index));
-        removeButton.style.cssText = 'background: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer; font-size: 12px;';
+        removeButton.style.cssText = 'background: #dc3545; color: white; border: none; padding: 5px 10px; cursor: pointer; font-size: 12px;';
         actions.appendChild(removeButton);
         photoDiv.appendChild(actions);
         galleryContainer.appendChild(photoDiv);
@@ -1246,16 +1238,16 @@ function updateMainImageDisplay(projectId, newImageUrl) {
 
     if (safeImageUrl) {
         const image = createAdminUploadedImage(safeImageUrl, 'მთავარი ფოტო');
-        image.style.cssText = 'max-width: 200px; max-height: 150px; border-radius: 5px; border: 2px solid #ddd;';
+        image.style.cssText = 'max-width: 200px; max-height: 150px; border: 2px solid #ddd;';
         display.appendChild(image);
 
         const deleteButton = createAdminTextButton('×', '', () => deleteMainImage(safeProjectId));
         deleteButton.title = 'მთავარი ფოტოს წაშლა';
-        deleteButton.style.cssText = 'position: absolute; top: -5px; right: -5px; background: #dc3545; color: white; border: none; width: 25px; height: 25px; border-radius: 50%; cursor: pointer; font-size: 16px; font-weight: bold; display: flex; align-items: center; justify-content: center;';
+        deleteButton.style.cssText = 'position: absolute; top: -5px; right: -5px; background: #dc3545; color: white; border: none; width: 25px; height: 25px; cursor: pointer; font-size: 16px; font-weight: bold; display: flex; align-items: center; justify-content: center;';
         display.appendChild(deleteButton);
     } else {
         const placeholder = createAdminImagePlaceholder('მთავარი ფოტო არ არის');
-        placeholder.style.cssText += 'width: 200px; height: 150px; border-radius: 5px;';
+        placeholder.style.cssText += 'width: 200px; height: 150px;';
         display.appendChild(placeholder);
     }
 
@@ -1266,7 +1258,7 @@ function updateMainImageDisplay(projectId, newImageUrl) {
         '',
         () => changeMainImage(safeProjectId)
     );
-    changeButton.style.cssText = 'background: #28a745; color: white; border: none; padding: 8px 16px; border-radius: 5px; cursor: pointer; font-size: 16px;';
+    changeButton.style.cssText = 'background: #28a745; color: white; border: none; padding: 8px 16px; cursor: pointer; font-size: 16px;';
     actions.appendChild(changeButton);
     wrapper.append(label, display, actions);
 }
@@ -1495,7 +1487,7 @@ function showCarouselError(message) {
     const carouselGrid = document.getElementById('carouselGrid');
     if (carouselGrid) {
         const errorDiv = document.createElement('div');
-        errorDiv.style.cssText = 'text-align: center; color: #dc3545; padding: 20px; font-size: 16px; width: 90%; margin: 0 auto; background: #f8d7da; border: 1px solid #f5c6cb; border-radius: 5px;';
+        errorDiv.style.cssText = 'text-align: center; color: #dc3545; padding: 20px; font-size: 16px; width: 90%; margin: 0 auto; background: #f8d7da; border: 1px solid #f5c6cb;';
         errorDiv.textContent = message;
         carouselGrid.replaceChildren(errorDiv);
     }
@@ -1505,7 +1497,7 @@ function showCarouselError(message) {
 function showCarouselSuccess(message) {
     // შექმნას წარმატების შეტყობინება
     const successDiv = document.createElement('div');
-    successDiv.style.cssText = 'position: fixed; top: 20px; right: 20px; background: #d4edda; color: #155724; padding: 15px 20px; border-radius: 5px; border: 1px solid #c3e6cb; z-index: 9999; font-weight: bold;';
+    successDiv.style.cssText = 'position: fixed; top: 20px; right: 20px; background: #d4edda; color: #155724; padding: 15px 20px; border: 1px solid #c3e6cb; z-index: 9999; font-weight: bold;';
     successDiv.textContent = message;
     document.body.appendChild(successDiv);
     
@@ -1538,7 +1530,6 @@ function showCarouselUploadModal() {
         <div class="carousel-upload-modal-content" style="
             background: white;
             padding: 30px;
-            border-radius: 12px;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
             max-width: 500px;
             width: 90%;
@@ -1560,7 +1551,6 @@ function showCarouselUploadModal() {
                         width: 100%;
                         padding: 12px;
                         border: 2px dashed #dee2e6;
-                        border-radius: 8px;
                         background: #f8f9fa;
                         font-size: 14px;
                         cursor: pointer;
@@ -1572,7 +1562,6 @@ function showCarouselUploadModal() {
                         width: 100%;
                         padding: 12px;
                         border: 1px solid #dee2e6;
-                        border-radius: 8px;
                         font-size: 14px;
                     ">
                 </div>
@@ -1581,7 +1570,6 @@ function showCarouselUploadModal() {
                         padding: 10px 20px;
                         border: 1px solid #dee2e6;
                         background: white;
-                        border-radius: 6px;
                         cursor: pointer;
                     ">გაუქმება</button>
                     <button type="submit" style="
@@ -1589,7 +1577,6 @@ function showCarouselUploadModal() {
                         border: none;
                         background: #663399;
                         color: white;
-                        border-radius: 6px;
                         cursor: pointer;
                     ">დამატება</button>
                 </div>

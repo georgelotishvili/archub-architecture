@@ -627,7 +627,30 @@ def get_projects():
         if current_user.is_authenticated:
             rows = db.session.query(project_likes.c.project_id).filter(project_likes.c.user_id == current_user.id).all()
             liked_ids = {pid for (pid,) in rows}
-        
+
+        # Safely read optional extended metadata columns (title, category, location, year, display_order)
+        # if they exist in the current database schema without breaking older/test schemas.
+        extra_meta = {}
+        try:
+            from sqlalchemy import inspect as sa_inspect, text as sa_text
+            project_cols = {col['name'] for col in sa_inspect(db.engine).get_columns('project')}
+            optional_cols = [c for c in ('title', 'category', 'location', 'year', 'display_order') if c in project_cols]
+            if optional_cols:
+                cols_sql = ', '.join(['id'] + optional_cols)
+                meta_rows = db.session.execute(sa_text(f'SELECT {cols_sql} FROM project')).mappings().all()
+                for row in meta_rows:
+                    extra_meta[row['id']] = dict(row)
+        except Exception:
+            extra_meta = {}
+
+        category_labels = {
+            'residential': 'კერძო სახლი',
+            'multifamily': 'მრავალბინიანი',
+            'commercial': 'კომერციული',
+            'hospitality': 'სასტუმრო და რესტორანი',
+            'other': 'არქიტექტურული პროექტი',
+        }
+
         # Create JSON response
         projects_data = []
         for project, likes_count in projects_with_counts:
@@ -637,15 +660,26 @@ def get_projects():
             # Check if current user has liked this project
             is_liked = project.id in liked_ids if current_user.is_authenticated else False
 
+            meta = extra_meta.get(project.id, {})
+            category_key = str(meta.get('category') or 'other').strip() or 'other'
+
             project_data = {
                 'id': project.id,
                 'area': project.area,
+                'title': str(meta.get('title') or '').strip(),
+                'category': category_key,
+                'category_label': category_labels.get(category_key, 'არქიტექტურული პროექტი'),
+                'location': str(meta.get('location') or '').strip(),
+                'year': meta.get('year'),
+                'display_order': int(meta.get('display_order') or project.id),
                 'main_image_url': project.main_image_url,
                 'photos': photo_urls,
                 'is_liked': is_liked,
                 'likes_count': likes_count or 0
             }
             projects_data.append(project_data)
+
+        projects_data.sort(key=lambda item: (item.get('display_order', 0), item.get('id', 0)))
         
         return jsonify({
             'success': True,
