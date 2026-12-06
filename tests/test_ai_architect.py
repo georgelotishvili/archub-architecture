@@ -126,6 +126,7 @@ def test_full_interview_and_concept_generation_persists_renders_and_floorplans(
                 concept_json = {
                     'title_ka': 'თანამედროვე 2-სართულიანი სახლი მცხეთაში',
                     'summary_ka': 'მინიმალისტური 2-სართულიანი სახლი პანორამული ვიტრაჟებით და ბაღის ტერასით.',
+                    'massing_en': 'L-shaped 2-story contemporary concrete and timber villa with flat roof.',
                     'render_1_prompt_en': 'Front 3/4 view of a 2-story contemporary concrete and timber house in Mtskheta.',
                     'render_2_prompt_en': 'Rear garden and terrace 3/4 view of the same 2-story house.',
                     'floorplans': [
@@ -221,10 +222,13 @@ def test_full_interview_and_concept_generation_persists_renders_and_floorplans(
     assert project['floorplans'][0]['overall_depth_m'] == 9.6
     # Verify overlapping Floor 2 rooms were auto-tiled cleanly without overlaps!
     assert ai_architect_mod._geometry_is_clean(project['floorplans'][1]['rooms']) is True
-    # Verify Render #2 received Render #1 as multimodal image reference!
+    # Verify Render #1 & #2 both received the deterministic plan-to-render coherence lock,
+    # and Render #2 received Render #1 as multimodal image reference!
     assert len(image_calls) == 2
+    assert 'STRICT PLAN-TO-RENDER COHERENCE CONTRACT' in image_calls[0]['input']
     assert isinstance(image_calls[1]['input'], list)
     assert any(part.get('type') == 'image' for part in image_calls[1]['input'])
+    assert any('STRICT PLAN-TO-RENDER COHERENCE CONTRACT' in str(part.get('text', '')) for part in image_calls[1]['input'])
 
     # Verify both renders are real Pillow-readable JPEGs on disk
     upload_root = Path(flask_app.config['UPLOAD_FOLDER'])

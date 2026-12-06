@@ -833,8 +833,33 @@ html.cad-dark .ai-arch-error-banner {
 .cad-fp-frame { stroke: var(--aia-border-strong); }
 .cad-fp-footprint-base { fill: var(--aia-surface); }
 .cad-fp-outer-wall { stroke: var(--aia-fp-wall); }
-.cad-fp-room-wall { stroke: var(--aia-fp-part); }
-.cad-fp-room-terrace { stroke: var(--aia-fp-part); }
+.cad-fp-outer-wall-core { stroke: var(--aia-fp-bg); opacity: 0.32; }
+.cad-fp-inner-wall { stroke: var(--aia-fp-part); }
+.cad-fp-wall-cut { stroke: var(--aia-surface); }
+.cad-fp-terrace-outline { stroke: var(--aia-fp-part); }
+.cad-fp-pool-outline { stroke: #0284C7; }
+.cad-fp-pool-edge { stroke: #0284C7; opacity: 0.72; }
+.cad-fp-pool-wave { stroke: #0EA5E9; opacity: 0.85; }
+.cad-fp-deck-slat { stroke: var(--aia-fp-part); opacity: 0.24; }
+.cad-fp-window-frame { stroke: var(--aia-fp-wall); }
+.cad-fp-window-glass { stroke: #0284C7; }
+html.cad-dark .cad-fp-window-glass { stroke: #38BDF8; }
+.cad-fp-door-leaf { stroke: var(--aia-fp-wall); }
+.cad-fp-door-entry { stroke: var(--aia-orange); }
+.cad-fp-door-arc { stroke: var(--aia-muted); stroke-dasharray: 2.5 2; }
+.cad-fp-door-arc-entry { stroke: var(--aia-orange); }
+.cad-fp-entry-arrow { fill: var(--aia-orange); }
+.cad-fp-passage-dash { stroke: var(--aia-muted); }
+.cad-fp-stairs-box { stroke: var(--aia-fp-wall); }
+.cad-fp-stairs-tread { stroke: var(--aia-fp-part); opacity: 0.78; }
+.cad-fp-stairs-arrow { stroke: var(--aia-orange); }
+.cad-fp-stairs-dot { fill: var(--aia-orange); }
+.cad-fp-furn { stroke: var(--aia-fp-part); stroke-width: 0.95; opacity: 0.72; }
+.cad-fp-furn-soft { stroke: var(--aia-muted); stroke-width: 0.75; opacity: 0.55; }
+.cad-fp-furn-fill { fill: var(--aia-fp-bg); opacity: 0.85; }
+.cad-fp-plant { fill: rgba(22, 163, 74, 0.16); stroke: #15803D; stroke-width: 0.9; }
+.cad-fp-plant-inner { fill: none; stroke: #15803D; stroke-width: 0.7; stroke-dasharray: 2 2; }
+.cad-fp-label-plate { fill: var(--aia-surface); fill-opacity: 0.84; stroke: var(--aia-border); stroke-width: 0.6; }
 .cad-fp-dim-ext { stroke: var(--aia-fp-dim); stroke-width: 0.85; opacity: 0.65; }
 .cad-fp-dim-line { stroke: var(--aia-fp-dim); stroke-width: 1.15; }
 .cad-fp-dim-tick { stroke: var(--aia-fp-dim); stroke-width: 1.5; }

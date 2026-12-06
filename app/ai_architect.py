@@ -149,10 +149,12 @@ DEFAULT_SYSTEM_PROMPT = """შენ ხარ Archub-ის გამოცდ�
 - დააყენე `ready_to_generate: true`, მოკლედ და მკაფიოდ შეაჯამე შეგროვებული მონაცემები (მათ შორის №14-39 / №261 დაშორებების გათვალისწინებით გამოთვლილი სავარაუდო გაბარიტი) და უთხარი კლიენტს, რომ დააჭიროს ღილაკს „დააგენერირე 2 რენდერი + სართულების გეგმები“ (უფასოდ გენერირდება 1 სრული ვარიანტი; დამატებითი ვარიანტები ფასიანია)."""
 
 DEFAULT_RENDER_STYLE_PROMPT = (
-    'Photorealistic architectural exterior photography of a bespoke private residence in Georgia, '
-    'crisp golden-hour natural sunlight, subtle Caucasus mountain or lush suburban hills in background, '
-    'refined natural materials, floor-to-ceiling glazing, realistic landscaped garden and warm interior glow, '
-    'shot on 24mm architectural tilt-shift lens, ultra-clean realism, zero text, zero watermarks, zero logos.'
+    'ArchDaily editorial architectural photography of a bespoke private residence in Georgia, '
+    'crisp natural late-afternoon sunlight with realistic soft architectural shadows, authentic structural proportions, '
+    'tactile real-world materials (architectural concrete, warm natural timber, natural stone, slim dark aluminum mullions, '
+    'low-iron architectural glass with subtle reflections), realistic Georgian suburban or hillside landscape and curated garden, '
+    'shot on 24mm tilt-shift architectural lens at eye level, straight vertical lines, photorealistic, '
+    'strictly no text, no labels, no watermarks, no logos.'
 )
 
 BRIEF_FIELD_KEYS = (
@@ -174,7 +176,7 @@ BRIEF_FIELD_KEYS = (
 )
 
 VALID_ROOM_ZONES = frozenset({
-    'living', 'kitchen', 'bedroom', 'bath', 'hall', 'terrace', 'utility', 'garage', 'office', 'basement'
+    'living', 'kitchen', 'bedroom', 'bath', 'hall', 'terrace', 'utility', 'garage', 'office', 'basement', 'stairs', 'pool'
 })
 
 
@@ -447,13 +449,21 @@ CONCEPT_SPEC_SCHEMA = {
     'properties': {
         'title_ka': {'type': 'string'},
         'summary_ka': {'type': 'string'},
+        'massing_en': {
+            'type': 'string',
+            'description': (
+                'Exact shared architectural DNA of the single building: footprint shape (L-shape/stepped/etc.), '
+                'exact floor count, roof geometry & color, facade material palette, window frame style, '
+                'and terrain slope direction.'
+            ),
+        },
         'render_1_prompt_en': {
             'type': 'string',
-            'description': 'Detailed photorealistic front 3/4 exterior perspective prompt in English.',
+            'description': 'Detailed photorealistic front/street 3/4 exterior perspective prompt in English matching the exact floorplan.',
         },
         'render_2_prompt_en': {
             'type': 'string',
-            'description': 'Detailed rear/garden/terrace exterior perspective prompt in English of the EXACT same building.',
+            'description': 'Detailed rear/garden/terrace 3/4 exterior perspective prompt in English of the EXACT same building.',
         },
         'floorplans': {
             'type': 'array',
@@ -465,6 +475,14 @@ CONCEPT_SPEC_SCHEMA = {
                     'overall_width_m': {'type': 'number'},
                     'overall_depth_m': {'type': 'number'},
                     'total_area_sqm': {'type': 'number'},
+                    'entrance_side': {
+                        'type': 'string',
+                        'enum': ['bottom', 'top', 'left', 'right'],
+                    },
+                    'blind_walls': {
+                        'type': 'array',
+                        'items': {'type': 'string', 'enum': ['bottom', 'top', 'left', 'right']},
+                    },
                     'rooms': {
                         'type': 'array',
                         'items': {
@@ -489,7 +507,7 @@ CONCEPT_SPEC_SCHEMA = {
             },
         },
     },
-    'required': ['title_ka', 'summary_ka', 'render_1_prompt_en', 'render_2_prompt_en', 'floorplans'],
+    'required': ['title_ka', 'summary_ka', 'massing_en', 'render_1_prompt_en', 'render_2_prompt_en', 'floorplans'],
 }
 
 
@@ -639,13 +657,92 @@ def _geometry_is_clean(rooms: list[dict]) -> bool:
         if w < 8 or h < 8 or x < -0.5 or y < -0.5 or (x + w) > 100.5 or (y + h) > 100.5:
             return False
         total_box_area += w * h
-    if total_box_area < 6500 or total_box_area > 10800:
+    # Allow authentic non-rectangular architectural silhouettes (L-shape, stepped, U-shape: 48%..100%)
+    if total_box_area < 4800 or total_box_area > 10800:
         return False
     for i in range(len(rooms)):
         for j in range(i + 1, len(rooms)):
             if _boxes_overlap(rooms[i], rooms[j]):
                 return False
     return True
+
+
+def _architectural_layout_rooms(rooms: list[dict], floor_num: int) -> list[dict]:
+    """Compose an L-shaped / stepped architectural layout when model coordinates fail validation."""
+    outdoor = [r for r in rooms if r['zone'] in {'terrace', 'pool'}]
+    indoor = [r for r in rooms if r['zone'] not in {'terrace', 'pool'}]
+
+    if not indoor:
+        _bsp_tile_rooms(rooms, 0.0, 0.0, 100.0, 100.0)
+        return rooms
+
+    # Group indoor rooms into architectural wings:
+    # - Garden/top wing: living, kitchen
+    # - Front/street wing (bottom): hall/stairs, garage, office/bedrooms, bath, utility
+    day_zones = [r for r in indoor if r['zone'] in {'living', 'kitchen'}]
+    core_zones = [r for r in indoor if r['zone'] in {'hall', 'stairs'}]
+    night_zones = [r for r in indoor if r['zone'] not in {'living', 'kitchen', 'hall', 'stairs'}]
+
+    # Ground floor with terrace/pool gets an authentic L-shaped stepped silhouette!
+    if floor_num == 1 and outdoor:
+        # Top-left: main living/kitchen pavilion; Top-right: open terrace (and pool if requested)
+        # Bottom full-width (or stepped): entrance hall/stairs + bedrooms/bath/garage
+        front_h = 44.0 if (night_zones or core_zones) else 0.0
+        back_h = 100.0 - front_h
+
+        if day_zones:
+            day_w = 64.0
+            _bsp_tile_rooms(day_zones, 0.0, 0.0, day_w, back_h)
+            _bsp_tile_rooms(outdoor, day_w, 0.0, 100.0 - day_w, back_h)
+        else:
+            _bsp_tile_rooms(outdoor, 64.0, 0.0, 36.0, back_h)
+            if night_zones:
+                _bsp_tile_rooms(night_zones[:2], 0.0, 0.0, 64.0, back_h)
+                night_zones = night_zones[2:]
+
+        if front_h > 0:
+            # Slight architectural entrance recess on bottom-right if no garage so silhouette steps cleanly
+            has_garage = any(r['zone'] == 'garage' for r in night_zones)
+            front_w = 100.0 if has_garage else 92.0
+            if core_zones and night_zones:
+                core_w = max(22.0, min(32.0, front_w * 0.28))
+                # Split night zones left & right of central entry hall
+                left_n = night_zones[:max(1, len(night_zones) // 2)]
+                right_n = night_zones[max(1, len(night_zones) // 2):]
+                if right_n:
+                    left_w = (front_w - core_w) * 0.52
+                    _bsp_tile_rooms(left_n, 0.0, back_h, left_w, front_h)
+                    _bsp_tile_rooms(core_zones, left_w, back_h, core_w, front_h)
+                    _bsp_tile_rooms(right_n, left_w + core_w, back_h, front_w - left_w - core_w, front_h)
+                else:
+                    _bsp_tile_rooms(core_zones, 0.0, back_h, core_w, front_h)
+                    _bsp_tile_rooms(left_n, core_w, back_h, front_w - core_w, front_h)
+            else:
+                _bsp_tile_rooms(core_zones + night_zones, 0.0, back_h, front_w, front_h)
+        return indoor + outdoor
+
+    # Upper floors / basement: stepped architectural volume (recessed balcony corner on Floor 2+)
+    if floor_num >= 2 and len(indoor) >= 3:
+        # Leave a clean architectural terrace/balcony setback on top-right when no explicit outdoor box
+        if outdoor:
+            _bsp_tile_rooms(outdoor, 68.0, 0.0, 32.0, 38.0)
+            # L-shaped upper floor wrapping around balcony
+            top_left = indoor[:max(1, len(indoor) // 2)]
+            bottom_rest = indoor[max(1, len(indoor) // 2):]
+            _bsp_tile_rooms(top_left, 0.0, 0.0, 68.0, 44.0)
+            _bsp_tile_rooms(bottom_rest, 0.0, 44.0, 100.0, 56.0)
+            return indoor + outdoor
+        # Subtle L-shape step on upper floor
+        top_rooms = indoor[:max(1, len(indoor) // 2)]
+        bot_rooms = indoor[max(1, len(indoor) // 2):]
+        _bsp_tile_rooms(top_rooms, 0.0, 0.0, 84.0, 48.0)
+        _bsp_tile_rooms(bot_rooms, 0.0, 48.0, 100.0, 52.0)
+        return indoor
+
+    zone_order = {'living': 0, 'kitchen': 1, 'terrace': 2, 'pool': 3, 'hall': 4, 'stairs': 5, 'bedroom': 6, 'office': 7, 'bath': 8, 'utility': 9, 'basement': 10, 'garage': 11}
+    ordered = sorted(rooms, key=lambda r: (zone_order.get(r['zone'], 12), -r['area_sqm']))
+    _bsp_tile_rooms(ordered, 0.0, 0.0, 100.0, 100.0)
+    return ordered
 
 
 def _bsp_tile_rooms(rooms: list[dict], x: float, y: float, w: float, h: float) -> None:
@@ -777,18 +874,24 @@ def sanitize_floorplans(raw_floorplans, brief: dict) -> list[dict]:
                 ]
 
         if not _geometry_is_clean(rooms_clean):
-            # Sort rooms gently so public/larger zones group naturally, then BSP-tile cleanly
-            zone_order = {'living': 0, 'kitchen': 1, 'terrace': 2, 'hall': 3, 'bedroom': 4, 'office': 5, 'bath': 6, 'utility': 7, 'basement': 8, 'garage': 9}
-            ordered = sorted(rooms_clean, key=lambda r: (zone_order.get(r['zone'], 10), -r['area_sqm']))
-            _bsp_tile_rooms(ordered, 0.0, 0.0, 100.0, 100.0)
-            rooms_clean = ordered
+            rooms_clean = _architectural_layout_rooms(rooms_clean, floor_num)
 
-        rooms_sum = round(sum(r['area_sqm'] for r in rooms_clean), 1)
+        entrance_side = str(fp.get('entrance_side') or 'bottom').strip().lower()
+        if entrance_side not in {'bottom', 'top', 'left', 'right'}:
+            entrance_side = 'bottom'
+        raw_blind = fp.get('blind_walls')
+        blind_walls = [
+            str(side).strip().lower()
+            for side in (raw_blind if isinstance(raw_blind, list) else [])
+            if str(side).strip().lower() in {'bottom', 'top', 'left', 'right'}
+        ]
+
+        indoor_sum = round(sum(r['area_sqm'] for r in rooms_clean if r['zone'] != 'pool'), 1)
         try:
             reported_total = float(fp.get('total_area_sqm') or 0)
         except (TypeError, ValueError):
             reported_total = 0.0
-        total_area = round(reported_total if reported_total >= rooms_sum * 0.8 else rooms_sum, 1)
+        total_area = round(reported_total if reported_total >= indoor_sum * 0.8 else indoor_sum, 1)
 
         sanitized.append({
             'floor': floor_num,
@@ -797,6 +900,8 @@ def sanitize_floorplans(raw_floorplans, brief: dict) -> list[dict]:
             'overall_depth_m': depth_m,
             'total_area_sqm': total_area,
             'area': total_area,  # Backward compatibility with existing UI readers
+            'entrance_side': entrance_side,
+            'blind_walls': blind_walls,
             'rooms': rooms_clean,
         })
 
@@ -823,7 +928,110 @@ def sanitize_floorplans(raw_floorplans, brief: dict) -> list[dict]:
         })
 
     sanitized.sort(key=lambda item: item['floor'])
+    multi_floor = len(sanitized) > 1
+    for item in sanitized:
+        item['has_stairs'] = multi_floor
     return sanitized
+
+
+def _zone_en(zone: str) -> str:
+    return {
+        'living': 'living & dining room with large panoramic glazing',
+        'kitchen': 'kitchen with glazing',
+        'bedroom': 'bedroom with architectural windows',
+        'bath': 'bathroom with compact frosted window',
+        'hall': 'main entrance foyer & staircase core',
+        'stairs': 'architectural staircase volume',
+        'terrace': 'open recessed timber-deck terrace',
+        'utility': 'utility zone',
+        'garage': 'built-in garage with dark sectional overhead door',
+        'office': 'home office with architectural window',
+        'basement': 'lower basement/plinth level',
+        'pool': 'outdoor rectangular swimming pool beside the terrace',
+    }.get(zone, zone)
+
+
+def _build_plan_facade_lock(floorplans: list[dict], brief: dict) -> tuple[str, str]:
+    """Deterministically compile front & rear facade constraints from the finalized floorplans.
+
+    This locks Render #1 (street/front 3/4) and Render #2 (garden/rear 3/4) to the EXACT
+    floor count, room positions, terrace/pool placement, garage side, and blind walls drawn on the plans.
+    """
+    if not floorplans:
+        return '', ''
+
+    has_basement = any(fp.get('floor', 1) <= 0 for fp in floorplans)
+    above_ground = [fp for fp in floorplans if fp.get('floor', 1) >= 1]
+    stories_count = max(1, len(above_ground))
+
+    front_lines = [
+        f'STRICT PLAN-TO-RENDER COHERENCE CONTRACT ({stories_count}-story above ground'
+        + (', plus visible lower plinth/basement level' if has_basement else '')
+        + '):',
+    ]
+    rear_lines = [
+        f'STRICT PLAN-TO-RENDER COHERENCE CONTRACT ({stories_count}-story above ground'
+        + (', plus lower plinth/basement level' if has_basement else '')
+        + '):',
+    ]
+
+    for fp in floorplans:
+        f_num = fp.get('floor', 1)
+        f_label = 'Basement/Plinth Level' if f_num <= 0 else f'Floor {f_num}'
+        w_m = fp.get('overall_width_m', 12)
+        d_m = fp.get('overall_depth_m', 9.5)
+        rooms = fp.get('rooms') or []
+        blind = set(fp.get('blind_walls') or [])
+
+        # Front (street, y + h >= 85) rooms ordered left -> right
+        front_rooms = sorted(
+            [r for r in rooms if (r.get('y', 0) + r.get('h', 0)) >= 82],
+            key=lambda r: r.get('x', 0),
+        )
+        # Rear (garden, y <= 18) rooms ordered left -> right
+        rear_rooms = sorted(
+            [r for r in rooms if r.get('y', 0) <= 18],
+            key=lambda r: r.get('x', 0),
+        )
+
+        if front_rooms:
+            desc = '; '.join(
+                f"{'left' if r['x'] < 30 else ('center' if r['x'] < 62 else 'right')}: {_zone_en(r['zone'])}"
+                for r in front_rooms
+            )
+            front_lines.append(f'- {f_label} ({w_m}m x {d_m}m) street facade left-to-right: {desc}.')
+
+        if rear_rooms:
+            desc = '; '.join(
+                f"{'left' if r['x'] < 30 else ('center' if r['x'] < 62 else 'right')}: {_zone_en(r['zone'])}"
+                for r in rear_rooms
+            )
+            rear_lines.append(f'- {f_label} ({w_m}m x {d_m}m) rear garden facade left-to-right: {desc}.')
+
+        if blind:
+            blind_str = ', '.join(sorted(blind))
+            note = f'- {f_label} architectural regulation constraint: {blind_str} side facade MUST be a completely solid windowless blind wall (no windows).'
+            front_lines.append(note)
+            rear_lines.append(note)
+
+    # Carry roof, slope, pool, style explicitly from client brief
+    brief_extras = []
+    if brief.get('სახურავი'):
+        brief_extras.append(f"Roof type: {brief['სახურავი']}")
+    if brief.get('ქანობი და დონეთა სხვაობა'):
+        brief_extras.append(f"Site terrain/slope: {brief['ქანობი და დონეთა სხვაობა']}")
+    if brief.get('სტილი'):
+        brief_extras.append(f"Architectural style: {brief['სტილი']}")
+    if brief.get('აუზი'):
+        brief_extras.append(f"Pool requirement: {brief['აუზი']}")
+    if brief.get('ავტოფარეხი'):
+        brief_extras.append(f"Garage requirement: {brief['ავტოფარეხი']}")
+    if brief_extras:
+        extra_str = ' | '.join(brief_extras)
+        front_lines.append(f'- Exact client specifications: {extra_str}.')
+        rear_lines.append(f'- Exact client specifications: {extra_str}.')
+
+    return ' '.join(front_lines), ' '.join(rear_lines)
 
 
 def save_generated_render_bytes(image_bytes: bytes, upload_root: str) -> str:
@@ -949,15 +1157,21 @@ def generate_house_concept(
 დიალოგის შეჯამება:
 {recent_dialogue}
 
-აუცილებელი წესები:
-1. `title_ka`: მოკლე, გამომხატველი ქართული სათაური (მაგ. „თანამედროვე 2-სართულიანი სახლი მცხეთაში — 190 მ²“).
-2. `summary_ka`: 2–4 წინადადებიანი ქართული არქიტექტურული აღწერა — აუცილებლად ახსენე მოქმედი დადგენილება (№14-39 თბილისისთვის ყრუ სამეზობლო კედლის შესაძლებლობით, ან №261 თბილისის გარეთ სამეზობლო საზღვრებიდან 3მ დაშორებით), ნაკვეთის ქანობზე მორგება, ზონირება, აუზი/ავტოფარეხი (თუ მოთხოვნილია) და ფასადის სტილი.
-3. `render_1_prompt_en`: ინგლისურ ენაზე დეტალური ფოტორეალისტური ექსტერიერის რენდერის პრომპტი — წინა 3/4 ხედი ქუჩის/საზოგადოებრივი მხრიდან, ზუსტი სართულიანობა (მათ შორის ცოკოლი/სარდაფი ქანობზე თუ არის), ზუსტი ქანობის მიმართულება (წინა დაბლა / უკანა დაბლა / გვერდული ქანობი ან სწორი ნაკვეთი), სახურავის ტიპი, არქიტექტურული სტილი, ავტოფარეხი (თუ მოთხოვნილია) და ქართული გარემო. №14-39-ზე სამეზობლო მიჯნაზე მიბჯენილ კედელს არ ჰქონდეს ფანჯრები. გაითვალისწინე სტუდიის სტილი: {style_prompt}
-4. `render_2_prompt_en`: ინგლისურ ენაზე იმავე შენობის უკანა/ბაღის/ეზოს მხრიდან 3/4 რენდერის პრომპტი — ზუსტად იგივე არქიტექტურული ფორმა, სართულიანობა, ქანობი, ფერები, მასალები და სახურავი, რაც Render 1-შია; თუ კლიენტმა აუზი ან ტერასა მოითხოვა, გამოაჩინე ამ ხედში.
-5. `floorplans`: შექმენი ესკიზური სქემატური გეგმა **ყველა სართულისთვის**:
-   - თუ სარდაფი ან ცოკოლი მოთხოვნილია, დაამატე `floor: -1` (`title: "სარდაფის სართული"`) + მიწისზედა სართულები (`floor: 1`, `floor: 2`, ...).
+აუცილებელი წესები (უმაღლესი არქიტექტურული ხარისხი და 100%-იანი თავსებადობა გეგმებსა და რენდერებს შორის):
+1. `title_ka`: მოკლე, გამომხატველი ქართული სათაური (მაგ. „თანამედროვე 2-სართულიანი ვილა საგურამოში — 210 მ²“).
+2. `summary_ka`: 2–4 წინადადებიანი ქართული არქიტექტურული აღწერა — ახსენე მოქმედი დადგენილება (№14-39 თბილისისთვის ყრუ სამეზობლო კედლით, ან №261 თბილისის გარეთ 3მ დაშორებით), სახლის ფორმა, ქანობზე მორგება, ზონირება, აუზი/ავტოფარეხი და ფასადის მასალები.
+3. `massing_en`: ინგლისურ ენაზე ერთიანი არქიტექტურული დნმ, რომელიც ზუსტად ერთმანეთს აბამს გეგმას, Render 1-ს და Render 2-ს: შენობის ზუსტი ფორმა (L-shape / stepped / cantilever), სართულების ზუსტი რაოდენობა (მათ შორის სარდაფი/ცოკოლი თუ არის), სახურავის ზუსტი გეომეტრია, ფასადის მასალების პალიტრა, ფანჯრების ჩარჩოების ფერი და ქანობის მიმართულება.
+4. `render_1_prompt_en`: ინგლისურ ენაზე მაღალი კლასის არქიტექტურული რენდერის პრომპტი — წინა 3/4 ხედი ქუჩის/შესასვლელის მხრიდან (`y=100`). ზუსტად იმეორებს `massing_en`-ს და `floorplans`-ის წინა ფასადის განლაგებას (შესასვლელი, ავტოფარეხი, სართულიანობა, სახურავი, ქანობი, ყრუ კედლები). სტილი: {style_prompt}
+5. `render_2_prompt_en`: ინგლისურ ენაზე იმავე შენობის უკანა/ეზოს/ტერასის მხრიდან (`y=0`) 3/4 რენდერის პრომპტი — ზუსტად იგივე შენობა, იგივე მასალები, სახურავი, სართულიანობა და ფორმა; ზუსტად ემთხვევა `floorplans`-ის უკანა ფასადს (მისაღების ვიტრაჟები, ტერასა, აუზი თუ მოთხოვნილია).
+6. `floorplans`: შექმენი რეალური არქიტექტურული ესკიზური გეგმა **ყველა სართულისთვის**, რომელიც 100%-ით თავსებადია რენდერებთან:
+   - ნუ დახატავ ყველა სახლს ერთგვაროვან მოსაწყენ მართკუთხედად! შექმენი რეალური არქიტექტურული სილუეტი (მაგ. L-ფორმა, შეწეული შესასვლელი ვერანდა, კუთხის ტერასა, აივნის შეწევა მე-2 სართულზე) — ოთახებმა შეიძლება შეავსონ 100×100 ჩარჩოს 60%–95%, რომ სახლს ჰქონდეს ნამდვილი არქიტექტურული ფორმა.
+   - ქვედა მხარე (`y=100`, `entrance_side: "bottom"`) იყოს ქუჩის/შესასვლელის მხარე; ზედა მხარე (`y=0`) — ეზოს/ბაღის/ტერასის მხარე.
+   - მეორე სართული კონსტრუქციულად იდგეს პირველი სართულის დახურულ კონტურზე (არ დაფრინავდეს აუზის ან ღია ეზოს თავზე).
+   - თუ №14-39 დადგენილებით სახლი სამეზობლო მიჯნაზე ზის ყრუ კედლით, მიუთითე `blind_walls` (მაგ. `["left"]` ან `["right"]`), რომ იმ ფასადზე ფანჯრები არ დაიხატოს არც გეგმაზე და არც რენდერში.
+   - თუ 2+ სართულია ან სარდაფია (`floor: -1`), აუცილებლად გამოყავი `ჰოლი და კიბე` (`zone: "hall"` ან `zone: "stairs"`) ყველა სართულზე ერთსა და იმავე პოზიციაზე (`x, y`), რათა კიბე ვერტიკალურად ემთხვეოდეს სართულებს შორის; ყველა საძინებელს და სველ წერტილს ჰქონდეს პირდაპირი საერთო კედელი ჰოლთან/დერეფანთან (საძინებელი არ უნდა გადიოდეს სააბაზანოს გავლით).
+   - თუ კლიენტმა აუზი მოითხოვა, პირველ სართულზე ტერასის გვერდით დაამატე `აუზი` (`zone: "pool"`). თუ ჩაშენებული ავტოფარეხია, დაამატე ქუჩის მხარეს (`y` ქვედა მხარეს) `zone: "garage"`.
    - გარე გაბარიტული ზომები (`overall_width_m`, `overall_depth_m`) აუცილებლად უნდა ჯდებოდეს ნაკვეთის ზომებში მოქმედი დადგენილების დაშორებების გათვალისწინებით (№261: ყველა სამეზობლო მხრიდან ≥3მ დაშორება; №14-39: სამეზობლო მიჯნაზე დაჯდომა დასაშვებია ყრუ კედლით).
-   - ყოველ სართულს ჰქონდეს რეალისტური `overall_width_m`, `overall_depth_m`, `total_area_sqm` და ოთახები (`name`, `area_sqm`, `zone`, `x, y, w, h` 0..100 შკალაზე გადაფარვის გარეშე). თუ სახლში ჩაშენებული ავტოფარეხია, დაამატე `zone: "garage"` ოთახად."""
+   - ყოველ ოთახს ჰქონდეს ქართული დასახელება (`name`), ფართობი (`area_sqm`), ზონა (`zone`), და გადაუფარავი `x, y, w, h` კოორდინატები (0..100 შკალაზე)."""
 
     try:
         spec_interaction = client.interactions.create(
@@ -987,29 +1201,43 @@ def generate_house_concept(
     spec = _extract_json_object(_extract_interaction_text(spec_interaction))
     title_ka = str(spec.get('title_ka') or '').strip()[:210] or 'AI სახლის კონცეფცია'
     summary_ka = str(spec.get('summary_ka') or '').strip()[:2500]
+    massing_en = str(spec.get('massing_en') or '').strip()
     floorplans = sanitize_floorplans(spec.get('floorplans'), brief)
+
+    # Deterministically bind Render #1 & Render #2 to the EXACT sanitized floorplans!
+    front_lock, rear_lock = _build_plan_facade_lock(floorplans, brief)
 
     render_1_prompt = str(spec.get('render_1_prompt_en') or '').strip()
     if not render_1_prompt:
         render_1_prompt = (
-            f'Front 3/4 exterior architectural perspective of a private residential house matching: '
-            f'{brief_lines}. {style_prompt}'
+            f'Front 3/4 street-side architectural perspective of a bespoke private residence. {brief_lines}.'
         )
-    elif style_prompt and style_prompt[:40].lower() not in render_1_prompt.lower():
-        render_1_prompt = f'{render_1_prompt}. {style_prompt}'
+    render_1_parts = [render_1_prompt]
+    if massing_en:
+        render_1_parts.append(f'UNIFIED BUILDING MASSING & MATERIALS: {massing_en}')
+    if front_lock:
+        render_1_parts.append(front_lock)
+    if style_prompt and style_prompt[:40].lower() not in render_1_prompt.lower():
+        render_1_parts.append(style_prompt)
+    render_1_prompt = ' '.join(render_1_parts)
 
     render_2_prompt = str(spec.get('render_2_prompt_en') or '').strip()
     if not render_2_prompt:
         render_2_prompt = (
-            'Rear garden and terrace 3/4 exterior perspective of the EXACT SAME house shown in the reference image, '
-            'preserving identical architectural geometry, roof form, facade materials, window proportions, and surrounding '
-            f'Georgian landscape. {style_prompt}'
+            'Rear garden and terrace 3/4 architectural exterior perspective of the EXACT SAME building.'
         )
-    else:
-        render_2_prompt = (
-            'Maintain strict architectural consistency with the reference image (identical house design, roof, '
-            f'materials, colors, and window rhythm). {render_2_prompt}'
-        )
+    render_2_parts = [
+        'CRITICAL ARCHITECTURAL CONSISTENCY: This is the rear/garden 3/4 elevation of the EXACT SAME house shown in the reference image. '
+        'Preserve 100% identical roof form, story count, wall materials, colors, window mullion system, proportions, and Georgian landscape context.',
+        render_2_prompt,
+    ]
+    if massing_en:
+        render_2_parts.append(f'UNIFIED BUILDING MASSING & MATERIALS: {massing_en}')
+    if rear_lock:
+        render_2_parts.append(rear_lock)
+    if style_prompt and style_prompt[:40].lower() not in render_2_prompt.lower():
+        render_2_parts.append(style_prompt)
+    render_2_prompt = ' '.join(render_2_parts)
 
     # Step 2: Generate Render #1 and Render #2 (using Render #1 as visual reference!)
     render_1_bytes = _generate_render_bytes(
