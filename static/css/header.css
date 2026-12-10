@@ -371,13 +371,13 @@
   background: var(--cad-blue);
 }
 
-/* ===== Second Horizontal Bar — Unified Physical Architectural Scale Ruler & Telemetry ===== */
-/* Light CAD: single continuous warm brushed-steel/drafting-stone ruler (#E5E1D8) with engraved dark ink graduations & dark typography */
+/* ===== Second Horizontal Bar — Two-Tier Physical Architectural Scale Ruler & Telemetry ===== */
+/* Light CAD: warm brushed drafting-stone ruler with crisp midline separating the #ECE9E1 scale bevel from the #E1DDD3 body */
 .header-bottom-line {
   width: 100%;
   height: 78px;
-  background: #E5E1D8;
-  border-bottom: 1px solid #BEB9AE;
+  background: #E1DDD3;
+  border-bottom: 1px solid #BDB7AA;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -387,7 +387,7 @@
   z-index: 1001;
 }
 
-/* Crisp 3-Tier Architectural Centimeter Graduations engraved directly onto top edge of ruler (1cm = 50px, 0.5cm = 25px, 1mm = 5px) */
+/* Crisp 3-Tier Architectural Centimeter Graduations engraved onto the slightly lighter top bevel (1cm = 50px, 0.5cm = 25px, 1mm = 5px) */
 .header-cm-ruler {
   position: absolute;
   top: 0;
@@ -399,7 +399,8 @@
   overflow: hidden;
   pointer-events: none;
   z-index: 1;
-  background-color: transparent;
+  background-color: #ECE9E1;
+  border-bottom: 1px solid #C7C1B5;
   background-image:
     repeating-linear-gradient(
       to right,
@@ -791,34 +792,35 @@ html.cad-dark:not(.cad-blueprint) .logo-svg path[fill="#343434"] {
   fill: #F1F5F9;
 }
 
-/* Night mode: single continuous architectural blueprint-blue scale ruler (#163863) */
+/* Night mode: deep blue-black ("მოლურჯო შავი") two-tier scale ruler (#0C1524 top bevel / #121E30 body) */
 html.cad-dark:not(.cad-blueprint) .header-bottom-line {
-  background: #163863;
-  border-bottom-color: rgba(125, 211, 252, 0.30);
+  background: #121E30;
+  border-bottom-color: rgba(148, 184, 224, 0.26);
 }
 
 html.cad-dark:not(.cad-blueprint) .header-cm-ruler {
-  background-color: transparent;
+  background-color: #0C1524;
+  border-bottom: 1px solid rgba(148, 184, 224, 0.22);
   background-image:
     repeating-linear-gradient(
       to right,
-      rgba(240, 249, 255, 0.92) 0 1px,
+      rgba(240, 249, 255, 0.88) 0 1px,
       transparent 1px 50px
     ),
     repeating-linear-gradient(
       to right,
-      rgba(147, 197, 253, 0.68) 0 1px,
+      rgba(147, 197, 253, 0.62) 0 1px,
       transparent 1px 25px
     ),
     repeating-linear-gradient(
       to right,
-      rgba(125, 211, 252, 0.42) 0 1px,
+      rgba(125, 211, 252, 0.36) 0 1px,
       transparent 1px 5px
     );
 }
 
 html.cad-dark:not(.cad-blueprint) .header-cm-ruler .cm-mark {
-  color: rgba(224, 242, 254, 0.90);
+  color: rgba(224, 242, 254, 0.86);
 }
 
 html.cad-dark:not(.cad-blueprint) .header-phone,
@@ -829,21 +831,21 @@ html.cad-dark:not(.cad-blueprint) .user-status {
 
 html.cad-dark:not(.cad-blueprint) .header-telemetry,
 html.cad-dark:not(.cad-blueprint) .header-telemetry-label {
-  color: rgba(224, 242, 254, 0.86);
+  color: rgba(203, 213, 225, 0.86);
 }
 
 html.cad-dark:not(.cad-blueprint) .header-telemetry-sep {
-  color: rgba(147, 197, 253, 0.48);
+  color: rgba(148, 163, 184, 0.44);
 }
 
 html.cad-dark:not(.cad-blueprint) .auth-btn {
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.05);
   color: #F1F5F9;
-  border-color: rgba(224, 242, 254, 0.36);
+  border-color: rgba(148, 184, 224, 0.34);
 }
 
 html.cad-dark:not(.cad-blueprint) .auth-btn:hover {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.13);
   color: #FFFFFF;
   border-color: #7DD3FC;
 }
@@ -950,93 +952,91 @@ html.cad-dark:not(.cad-blueprint) .burger-icon span {
 }
 
 html.cad-blueprint .nav-caliper,
+html.cad-blueprint .header-telemetry-dot,
 html.cad-blueprint .header-ruler-progress,
 html.cad-blueprint .header-ruler-progress::after {
   background: #38BDF8;
 }
 
 html.cad-blueprint .nav-link:hover .nav-index,
-html.cad-blueprint .nav-link.is-active .nav-index {
+html.cad-blueprint .nav-link.is-active .nav-index,
+html.cad-blueprint .phone-icon,
+html.cad-blueprint .header-phone:hover {
   color: #7DD3FC;
 }
 
-/* Blueprint 1:100 mode: brushed technical aluminum scale ruler (#D4E2F0) laid over the deep #09213E cyanotype sheet */
+/* Blueprint 1:100 mode: deep blue-black ("მოლურჯო შავი") two-tier scale ruler (#080F1A top bevel / #0E1726 body) — dark and distinct from #09213E cyanotype sheet */
 html.cad-blueprint .header-bottom-line {
-  background: #D4E2F0;
-  border-bottom-color: #8FB2D1;
-  box-shadow: 0 2px 10px rgba(4, 15, 32, 0.32);
+  background: #0E1726;
+  border-bottom-color: rgba(125, 211, 252, 0.38);
+  box-shadow: none;
 }
 
 html.cad-blueprint .header-cm-ruler {
-  background-color: transparent;
+  background-color: #080F1A;
+  border-bottom: 1px solid rgba(125, 211, 252, 0.26);
   background-image:
     repeating-linear-gradient(
       to right,
-      rgba(9, 33, 62, 0.86) 0 1px,
+      rgba(224, 242, 254, 0.90) 0 1px,
       transparent 1px 50px
     ),
     repeating-linear-gradient(
       to right,
-      rgba(11, 45, 86, 0.58) 0 1px,
+      rgba(125, 211, 252, 0.64) 0 1px,
       transparent 1px 25px
     ),
     repeating-linear-gradient(
       to right,
-      rgba(14, 58, 110, 0.36) 0 1px,
+      rgba(125, 211, 252, 0.36) 0 1px,
       transparent 1px 5px
     );
 }
 
 html.cad-blueprint .header-cm-ruler .cm-mark {
-  color: rgba(9, 33, 62, 0.88);
+  color: rgba(224, 242, 254, 0.88);
 }
 
-html.cad-blueprint .header-cm-ruler .cm-unit,
-html.cad-blueprint .phone-icon,
-html.cad-blueprint .header-phone:hover {
-  color: #0369A1;
-}
-
-html.cad-blueprint .header-telemetry-dot {
-  background: #0284C7;
+html.cad-blueprint .header-cm-ruler .cm-unit {
+  color: #38BDF8;
 }
 
 html.cad-blueprint .header-phone,
 html.cad-blueprint .header-telemetry-code,
 html.cad-blueprint .user-status {
-  color: #09213E;
+  color: #F0F9FF;
 }
 
 html.cad-blueprint .header-telemetry,
 html.cad-blueprint .header-telemetry-label {
-  color: #1E3A5F;
+  color: #BAE6FD;
 }
 
 html.cad-blueprint .header-telemetry-sep {
-  color: rgba(9, 33, 62, 0.38);
+  color: rgba(125, 211, 252, 0.45);
 }
 
 html.cad-blueprint .auth-btn {
-  background: rgba(255, 255, 255, 0.52);
-  color: #09213E;
-  border-color: rgba(9, 33, 62, 0.36);
+  background: rgba(56, 189, 248, 0.08);
+  color: #F0F9FF;
+  border-color: rgba(125, 211, 252, 0.42);
 }
 
 html.cad-blueprint .auth-btn:hover {
-  background: #0A2546;
-  color: #F0F9FF;
-  border-color: #0A2546;
+  background: rgba(56, 189, 248, 0.18);
+  color: #FFFFFF;
+  border-color: #E0F2FE;
 }
 
 html.cad-blueprint .my-page-btn {
   background: #0284C7;
-  border-color: #0284C7;
+  border-color: #38BDF8;
   color: #FFFFFF;
 }
 
 html.cad-blueprint .my-page-btn:hover {
-  background: #0369A1;
-  border-color: #0369A1;
+  background: #0EA5E9;
+  border-color: #7DD3FC;
   color: #FFFFFF;
 }
 
