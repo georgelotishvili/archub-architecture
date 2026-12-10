@@ -161,38 +161,54 @@
 .header-mode-switch {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
+  padding: 4px;
+  background: rgba(26, 32, 41, 0.05);
+  border: 1px solid var(--color-surface-border);
+  border-radius: 6px;
+}
+
+.mode-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--color-surface-border);
+  margin: 0 2px;
+  flex-shrink: 0;
 }
 
 .header-mode-btn {
   appearance: none;
   position: relative;
-  width: 32px;
-  height: 32px;
+  width: 38px;
+  height: 36px;
   padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
   background: transparent;
   color: var(--color-graphite);
   opacity: 0.78;
   cursor: pointer;
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition: opacity 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .header-mode-btn .mode-glyph {
+  width: 20px;
+  height: 20px;
   display: block;
-  transition: transform 0.2s ease;
+  transition: transform 0.18s ease;
 }
 
 .header-mode-btn::before {
   content: '';
   position: absolute;
-  left: 7px;
-  right: 7px;
-  bottom: 0;
+  left: 9px;
+  right: 9px;
+  bottom: 2px;
   height: 2px;
+  border-radius: 2px;
   background: var(--color-orange);
   transform: scaleX(0);
   transform-origin: center;
@@ -201,14 +217,19 @@
 
 .header-mode-btn:hover {
   opacity: 1;
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(15, 23, 42, 0.10);
 }
 
 .header-mode-btn:hover .mode-glyph {
-  transform: translateY(-1px);
+  transform: scale(1.06);
 }
 
 .header-mode-btn.is-active {
   opacity: 1;
+  background: #FFFFFF;
+  border-color: var(--color-surface-border-strong);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10);
 }
 
 .header-mode-btn.is-active::before {
@@ -221,33 +242,35 @@
   outline-offset: 2px;
 }
 
-/* Precision micro-tooltip on hover (sits cleanly inside upper header band above icons) */
+/* Precision micro-tooltip on hover (drops cleanly below segmented mode tray) */
 @media (hover: hover) and (pointer: fine) {
   .header-mode-switch .header-mode-btn[data-tooltip]::after {
     content: attr(data-tooltip);
     position: absolute;
-    bottom: calc(100% + 4px);
+    top: calc(100% + 8px);
     left: 50%;
-    transform: translateX(-50%) translateY(3px);
-    padding: 3px 7px;
+    transform: translateX(-50%) translateY(-3px);
+    padding: 4px 9px;
     background: #1A2029;
     color: #F1F5F9;
     border: 1px solid #2E3744;
-    font-size: 10px;
+    border-radius: 4px;
+    font-size: 11px;
     font-weight: 500;
     letter-spacing: 0.02em;
     line-height: 1.2;
     white-space: nowrap;
     pointer-events: none;
     opacity: 0;
-    z-index: 1100;
+    z-index: 1200;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
     transition: opacity 0.16s ease, transform 0.16s ease;
   }
 
   .header-mode-switch .header-mode-btn[data-tooltip]:last-child::after {
     left: auto;
     right: 0;
-    transform: translateY(3px);
+    transform: translateY(-3px);
   }
 
   .header-mode-switch .header-mode-btn[data-tooltip]:hover::after,
@@ -288,10 +311,20 @@
 
 .mobile-mode-switch .header-mode-btn {
   width: 100%;
-  height: 40px;
-  border-color: var(--color-surface-border);
+  height: 54px;
+  flex-direction: column;
+  gap: 5px;
+  border: 1px solid var(--color-surface-border);
+  border-radius: 5px;
   background: var(--color-surface);
-  opacity: 0.72;
+  opacity: 0.78;
+}
+
+.mobile-mode-label {
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1;
+  color: inherit;
 }
 
 .mobile-mode-switch .header-mode-btn.is-active {
@@ -770,8 +803,22 @@ html.cad-dark:not(.cad-blueprint) .nav-link.is-active .nav-index {
   color: #E04F1F;
 }
 
+html.cad-dark:not(.cad-blueprint) .header-mode-switch {
+  background: rgba(26, 32, 41, 0.08);
+  border-color: #BDB8AC;
+}
+
+html.cad-dark:not(.cad-blueprint) .mode-divider {
+  background: #BDB8AC;
+}
+
 html.cad-dark:not(.cad-blueprint) .header-mode-btn {
   color: #1A2029;
+}
+
+html.cad-dark:not(.cad-blueprint) .header-mode-btn.is-active {
+  background: #FAF8F4;
+  border-color: #9A958A;
 }
 
 html.cad-dark:not(.cad-blueprint) .mobile-mode-switch .header-mode-btn {
@@ -783,6 +830,30 @@ html.cad-dark:not(.cad-blueprint) .mobile-mode-switch .header-mode-btn {
 html.cad-dark:not(.cad-blueprint) .mobile-mode-switch .header-mode-btn.is-active {
   border-color: var(--color-surface-border-strong);
   background: var(--color-surface-elevated);
+}
+
+html.cad-blueprint .header-mode-switch {
+  background: rgba(7, 26, 50, 0.55);
+  border-color: rgba(125, 211, 252, 0.35);
+}
+
+html.cad-blueprint .mode-divider {
+  background: rgba(125, 211, 252, 0.28);
+}
+
+html.cad-blueprint .header-mode-btn {
+  color: #E0F2FE;
+}
+
+html.cad-blueprint .header-mode-btn:hover {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(125, 211, 252, 0.35);
+}
+
+html.cad-blueprint .header-mode-btn.is-active {
+  background: rgba(14, 53, 102, 0.92);
+  border-color: #38BDF8;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
 }
 
 html.cad-blueprint .header-mode-btn {
@@ -903,17 +974,26 @@ html.cad-blueprint .header-cm-ruler .cm-unit {
     bottom: -52px;
   }
   .logo-svg {
-    width: 132px;
+    width: 126px;
   }
   .header-actions {
     gap: 8px;
   }
   .header-mode-switch {
-    gap: 4px;
+    gap: 2px;
+    padding: 3px;
+  }
+  .mode-divider {
+    height: 14px;
+    margin: 0 1px;
   }
   .header-mode-switch .header-mode-btn {
-    width: 30px;
+    width: 32px;
     height: 30px;
+  }
+  .header-mode-switch .header-mode-btn .mode-glyph {
+    width: 17px;
+    height: 17px;
   }
   .header-phone {
     font-size: 13.5px;
@@ -926,11 +1006,15 @@ html.cad-blueprint .header-cm-ruler .cm-unit {
 
 @media (max-width: 360px) {
   .logo-svg {
-    width: 116px;
+    width: 112px;
   }
   .header-mode-switch .header-mode-btn {
-    width: 27px;
-    height: 27px;
+    width: 28px;
+    height: 28px;
+  }
+  .header-mode-switch .header-mode-btn .mode-glyph {
+    width: 15px;
+    height: 15px;
   }
 }
 
