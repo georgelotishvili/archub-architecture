@@ -603,9 +603,12 @@ html.cad-blueprint .hero-top-strip {
 
 /* ===== Carousel (3D Kinetic Cube-Wave Architectural Banner) ===== */
 .carousel {
-  width: 100%;
+  width: 94%;
+  max-width: 1680px;
   height: clamp(154px, 13vw, 194px);
+  margin: 0 auto;
   background-color: var(--color-bar-bg);
+  outline: 1px solid var(--color-surface-border);
   position: relative;
   overflow: hidden;
   padding-bottom: 0;
@@ -3400,6 +3403,7 @@ dialog.gallery-modal button:focus-visible,
   .toast-container { left: 12px; right: 12px; top: 114px; }
   .toast { max-width: 100%; }
   
+  .carousel,
   .energy-banner,
   .section-1,
   .section-2,
