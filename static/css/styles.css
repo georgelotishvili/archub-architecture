@@ -1319,7 +1319,7 @@ html.cad-blueprint .energy-phone-link:hover {
   }
 }
 
-/* ===== Section 1 - Services (Symmetrical 4-Pillar CAD Composition) ===== */
+/* ===== Section 1 - Services (Symmetrical 5-Pillar CAD Composition) ===== */
 .section-1 {
   width: 94%;
   max-width: 1680px;
@@ -1330,8 +1330,8 @@ html.cad-blueprint .energy-phone-link:hover {
   align-items: center;
   justify-items: stretch;
   column-gap: clamp(32px, 4.4vw, 76px);
-  padding: 36px 0 18px;
-  margin: 0 auto;
+  padding: 40px 0 22px;
+  margin: 14px auto 0;
 }
 
 .section-1-left {
@@ -1427,13 +1427,13 @@ html.cad-blueprint .energy-phone-link:hover {
   opacity: 0.9;
 }
 
-/* 4 Balanced Architectural Service Pillars (01–04, clean on CAD grid without off-grid divider lines) */
+/* 5 Balanced Architectural Service Pillars (01–05, clean on CAD grid without off-grid divider lines) */
 .service-pillars {
   list-style: none;
-  margin-top: 22px;
+  margin-top: 18px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 13px;
 }
 
 .service-pillar {
