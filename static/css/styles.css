@@ -1319,7 +1319,7 @@ html.cad-blueprint .energy-phone-link:hover {
   align-items: center;
   justify-items: stretch;
   column-gap: clamp(32px, 4.4vw, 76px);
-  padding: 40px 0 22px;
+  padding: 48px 0 28px;
   margin: 14px auto 0;
 }
 
@@ -1329,7 +1329,7 @@ html.cad-blueprint .energy-phone-link:hover {
   justify-self: center;
   margin-top: 0;
   width: 100%;
-  max-width: 500px;
+  max-width: 550px;
   aspect-ratio: 1.05;
   position: relative;
   display: grid;
@@ -1681,8 +1681,8 @@ html.cad-blueprint .service-pillar.is-epc .service-pillar-body h2 {
     max-width: none;
   }
   .section-1-left {
-    max-width: 340px;
-    margin: 6px auto;
+    max-width: 374px;
+    margin: 10px auto;
   }
 }
 
@@ -1698,7 +1698,7 @@ html.cad-blueprint .service-pillar.is-epc .service-pillar-body h2 {
   .service-heading h1 { font-size: clamp(24px, 6.8vw, 32px); }
   .service-heading p { font-size: 15.5px; }
   .service-pillar { grid-template-columns: 30px minmax(0, 1fr); gap: 10px; padding: 12px 0; }
-  .section-1-left { max-width: 290px; }
+  .section-1-left { max-width: 318px; }
   .section-1-left-content { width: 68%; transform: rotate(12deg); }
   .overlay-element {
     bottom: 2%;
