@@ -773,52 +773,74 @@ body.nav-open { overflow: hidden; }
 }
 
 /* ===== Dark Mode & 1:100 Blueprint Adaptations ===== */
-/* Keep warm architectural stone/paper top bar in Dark Mode so both header tiers retain crisp contrast
-   and the Archub logo stays in its authentic original colors without harsh pure-white glare. */
+/* Cohesive two-tier dark architectural header for Night / Dark CAD mode:
+   Tier 1 (#161C26 matte obsidian-slate) steps cleanly into Tier 2 (#0F141C centimeter ruler bar),
+   with crisp ivory Archub wordmark + iconic #FF6633 orange "A". */
 html.cad-dark:not(.cad-blueprint) .header {
-  background: #E8E5DE;
-  border-bottom-color: #C4BFB4;
+  background: #161C26;
+  border-bottom-color: rgba(148, 184, 224, 0.16);
 }
 
 html.cad-dark:not(.cad-blueprint) .header.is-scrolled {
-  background: rgba(232, 229, 222, 0.94);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+  background: rgba(22, 28, 38, 0.92);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
 }
 
-html.cad-dark:not(.cad-blueprint) .nav-link,
+html.cad-dark:not(.cad-blueprint) .logo-svg path[fill="#343434"] {
+  fill: #F1F5F9;
+}
+
+html.cad-dark:not(.cad-blueprint) .header-bottom-line {
+  background: #0F141C;
+  border-bottom-color: rgba(148, 184, 224, 0.18);
+}
+
+html.cad-dark:not(.cad-blueprint) .nav-link {
+  color: rgba(226, 232, 240, 0.84);
+}
+
+html.cad-dark:not(.cad-blueprint) .nav-link:hover,
 html.cad-dark:not(.cad-blueprint) .nav-link.is-active {
-  color: #1A2029;
-}
-
-html.cad-dark:not(.cad-blueprint) .nav-link:hover {
-  color: #0B0E14;
+  color: #FFFFFF;
 }
 
 html.cad-dark:not(.cad-blueprint) .nav-index {
-  color: #5C6470;
+  color: #64748B;
 }
 
 html.cad-dark:not(.cad-blueprint) .nav-link:hover .nav-index,
 html.cad-dark:not(.cad-blueprint) .nav-link.is-active .nav-index {
-  color: #E04F1F;
+  color: var(--color-orange);
 }
 
 html.cad-dark:not(.cad-blueprint) .header-mode-switch {
-  background: rgba(26, 32, 41, 0.08);
-  border-color: #BDB8AC;
+  background: rgba(11, 15, 22, 0.72);
+  border-color: rgba(148, 184, 224, 0.22);
 }
 
 html.cad-dark:not(.cad-blueprint) .mode-divider {
-  background: #BDB8AC;
+  background: rgba(148, 184, 224, 0.22);
 }
 
 html.cad-dark:not(.cad-blueprint) .header-mode-btn {
-  color: #1A2029;
+  color: #CBD5E1;
+}
+
+html.cad-dark:not(.cad-blueprint) .header-mode-btn:hover {
+  background: rgba(148, 184, 224, 0.12);
+  border-color: rgba(148, 184, 224, 0.24);
+  color: #FFFFFF;
 }
 
 html.cad-dark:not(.cad-blueprint) .header-mode-btn.is-active {
-  background: #FAF8F4;
-  border-color: #9A958A;
+  background: #232D3D;
+  border-color: rgba(203, 224, 248, 0.36);
+  color: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.38);
+}
+
+html.cad-dark:not(.cad-blueprint) .header-mode-btn[data-view-mode="dark"] rect {
+  stroke: #64748B;
 }
 
 html.cad-dark:not(.cad-blueprint) .mobile-mode-switch .header-mode-btn {
@@ -856,10 +878,6 @@ html.cad-blueprint .header-mode-btn.is-active {
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
 }
 
-html.cad-blueprint .header-mode-btn {
-  color: #E0F2FE;
-}
-
 html.cad-blueprint .header-mode-btn::before {
   background: #38BDF8;
 }
@@ -871,11 +889,11 @@ html.cad-blueprint .header-mode-switch .header-mode-btn[data-tooltip]::after {
 }
 
 html.cad-dark:not(.cad-blueprint) .burger-menu {
-  border-color: #BEB9AE;
+  border-color: rgba(148, 184, 224, 0.28);
 }
 
 html.cad-dark:not(.cad-blueprint) .burger-icon span {
-  background: #1A2029;
+  background: #E2E8F0;
 }
 
 html.cad-blueprint .nav-caliper,
