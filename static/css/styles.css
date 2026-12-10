@@ -5,7 +5,7 @@
 /* ===== Toast Notifications ===== */
 .toast-container {
   position: fixed;
-  top: 162px;
+  top: 174px;
   right: 20px;
   z-index: 99999;
   display: flex;
@@ -549,7 +549,11 @@ html.cad-dark .cad-icon-sun { display: inline-block; }
   }
 }
 
-.cad-page :is(.header-bottom-line, .footer, .gallery, .card-info) {
+.cad-page :is(.footer, .gallery, .card-info) {
+  --cad-contour: rgb(203 213 225 / 0.42);
+}
+html.cad-dark .cad-page .header-bottom-line,
+html.cad-blueprint .cad-page .header-bottom-line {
   --cad-contour: rgb(203 213 225 / 0.42);
 }
 .cad-page .cad-object {
@@ -584,7 +588,7 @@ html.cad-dark .cad-icon-sun { display: inline-block; }
 /* ===== Main Content ===== */
 .main {
   width: 100%;
-  padding-top: 148px;
+  padding-top: 160px;
   overflow-x: hidden;
 }
 
@@ -1600,18 +1604,18 @@ html.cad-blueprint .service-pillar.is-epc .service-pillar-body h2 {
 .gipc-buttons a:hover { color: var(--cad-blue); }
 
 #services, #section2, #section3, #contact {
-  scroll-margin-top: 160px;
+  scroll-margin-top: 172px;
 }
 
 @media (max-width: 900px) {
   .main {
-    padding-top: 132px;
+    padding-top: 142px;
   }
   .main > .carousel {
     margin-top: 12px;
   }
   #services, #section2, #section3, #contact {
-    scroll-margin-top: 144px;
+    scroll-margin-top: 154px;
   }
   .section-1 {
     grid-template-columns: 1fr;
@@ -1630,8 +1634,8 @@ html.cad-blueprint .service-pillar.is-epc .service-pillar-body h2 {
 }
 
 @media (max-width: 600px) {
-  .main { padding-top: 124px; }
-  #services, #section2, #section3, #contact { scroll-margin-top: 136px; }
+  .main { padding-top: 134px; }
+  #services, #section2, #section3, #contact { scroll-margin-top: 146px; }
   .main > .carousel { height: clamp(132px, 34vw, 160px); }
   .cad-plate-track { display: none; }
   .cad-carousel-nav { right: 10px; bottom: 10px; gap: 3px; }
