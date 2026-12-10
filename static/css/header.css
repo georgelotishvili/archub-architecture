@@ -950,22 +950,21 @@ html.cad-dark:not(.cad-blueprint) .burger-icon span {
 }
 
 html.cad-blueprint .nav-caliper,
-html.cad-blueprint .header-telemetry-dot,
 html.cad-blueprint .header-ruler-progress,
 html.cad-blueprint .header-ruler-progress::after {
   background: #38BDF8;
 }
 
 html.cad-blueprint .nav-link:hover .nav-index,
-html.cad-blueprint .nav-link.is-active .nav-index,
-html.cad-blueprint .phone-icon,
-html.cad-blueprint .header-phone:hover {
+html.cad-blueprint .nav-link.is-active .nav-index {
   color: #7DD3FC;
 }
 
+/* Blueprint 1:100 mode: brushed technical aluminum scale ruler (#D4E2F0) laid over the deep #09213E cyanotype sheet */
 html.cad-blueprint .header-bottom-line {
-  background: #0D3463;
-  border-bottom-color: rgba(125, 211, 252, 0.35);
+  background: #D4E2F0;
+  border-bottom-color: #8FB2D1;
+  box-shadow: 0 2px 10px rgba(4, 15, 32, 0.32);
 }
 
 html.cad-blueprint .header-cm-ruler {
@@ -973,54 +972,72 @@ html.cad-blueprint .header-cm-ruler {
   background-image:
     repeating-linear-gradient(
       to right,
-      rgba(224, 242, 254, 0.92) 0 1px,
+      rgba(9, 33, 62, 0.86) 0 1px,
       transparent 1px 50px
     ),
     repeating-linear-gradient(
       to right,
-      rgba(125, 211, 252, 0.68) 0 1px,
+      rgba(11, 45, 86, 0.58) 0 1px,
       transparent 1px 25px
     ),
     repeating-linear-gradient(
       to right,
-      rgba(125, 211, 252, 0.40) 0 1px,
+      rgba(14, 58, 110, 0.36) 0 1px,
       transparent 1px 5px
     );
+}
+
+html.cad-blueprint .header-cm-ruler .cm-mark {
+  color: rgba(9, 33, 62, 0.88);
+}
+
+html.cad-blueprint .header-cm-ruler .cm-unit,
+html.cad-blueprint .phone-icon,
+html.cad-blueprint .header-phone:hover {
+  color: #0369A1;
+}
+
+html.cad-blueprint .header-telemetry-dot {
+  background: #0284C7;
 }
 
 html.cad-blueprint .header-phone,
 html.cad-blueprint .header-telemetry-code,
 html.cad-blueprint .user-status {
-  color: #F0F9FF;
+  color: #09213E;
 }
 
 html.cad-blueprint .header-telemetry,
 html.cad-blueprint .header-telemetry-label {
-  color: #BAE6FD;
+  color: #1E3A5F;
 }
 
 html.cad-blueprint .header-telemetry-sep {
-  color: rgba(125, 211, 252, 0.45);
+  color: rgba(9, 33, 62, 0.38);
 }
 
 html.cad-blueprint .auth-btn {
-  background: rgba(56, 189, 248, 0.08);
-  color: #F0F9FF;
-  border-color: rgba(125, 211, 252, 0.45);
+  background: rgba(255, 255, 255, 0.52);
+  color: #09213E;
+  border-color: rgba(9, 33, 62, 0.36);
 }
 
 html.cad-blueprint .auth-btn:hover {
-  background: rgba(56, 189, 248, 0.18);
+  background: #0A2546;
+  color: #F0F9FF;
+  border-color: #0A2546;
+}
+
+html.cad-blueprint .my-page-btn {
+  background: #0284C7;
+  border-color: #0284C7;
   color: #FFFFFF;
-  border-color: #E0F2FE;
 }
 
-html.cad-blueprint .header-cm-ruler .cm-mark {
-  color: rgba(224, 242, 254, 0.86);
-}
-
-html.cad-blueprint .header-cm-ruler .cm-unit {
-  color: #38BDF8;
+html.cad-blueprint .my-page-btn:hover {
+  background: #0369A1;
+  border-color: #0369A1;
+  color: #FFFFFF;
 }
 
 /* ===== Header Responsive Design ===== */

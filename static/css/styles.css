@@ -552,9 +552,12 @@ html.cad-dark .cad-icon-sun { display: inline-block; }
 .cad-page :is(.footer, .gallery, .card-info) {
   --cad-contour: rgb(203 213 225 / 0.42);
 }
-html.cad-dark .cad-page .header-bottom-line,
-html.cad-blueprint .cad-page .header-bottom-line {
+html.cad-dark:not(.cad-blueprint) .cad-page .header-bottom-line {
   --cad-contour: rgb(203 213 225 / 0.42);
+}
+html.cad-blueprint .cad-page .header-bottom-line {
+  --cad-contour: rgba(9, 33, 62, 0.34);
+  --cad-blue: #0284C7;
 }
 .cad-page .cad-object {
   outline: 1px solid var(--cad-contour);
