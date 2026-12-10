@@ -2495,8 +2495,8 @@ function initMainCarousel() {
         }
         syncHud(targetIdx);
 
-        // True square tiles scaled proportionally to the compact panoramic banner height
-        const rows = boxW >= 1024 ? 5 : (boxW >= 640 ? 4 : 3);
+        // Strictly 4 square tiles vertically across the banner height
+        const rows = 4;
         const targetSquare = boxH / rows;
         const cols = Math.max(8, Math.round(boxW / targetSquare));
         const tileW = boxW / cols;
