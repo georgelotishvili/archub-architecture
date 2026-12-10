@@ -82,8 +82,13 @@
         </div>
     </div>
 
-    <!-- მეორე ჰორიზონტალური ზოლი — არქიტექტურული სახაზავი + ტელემეტრია -->
+    <!-- მეორე ჰორიზონტალური ზოლი — არქიტექტურული სანტიმეტრების სახაზავი + ტელემეტრია -->
     <div class="header-bottom-line" id="headerRulerBar" data-cad-surface>
+        <div class="header-cm-ruler" aria-hidden="true">
+            {%- for cm in range(0, 56) -%}
+            <span class="cm-mark">{% if cm == 0 %}0<span class="cm-unit">cm</span>{% else %}{{ cm }}{% endif %}</span>
+            {%- endfor -%}
+        </div>
         <div class="header-bottom-line-container">
             <a class="header-phone" href="tel:+995593222033" aria-label="დაგვირეკეთ: +995 593 222 033">
                 <svg class="phone-icon" aria-hidden="true" width="15" height="15" viewBox="0 0 378 378" fill="none" xmlns="http://www.w3.org/2000/svg">

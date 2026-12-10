@@ -338,49 +338,79 @@
   background: var(--cad-blue);
 }
 
-/* ===== Second Horizontal Bar — Architectural Millimeter Scale Ruler & Telemetry ===== */
+/* ===== Second Horizontal Bar — Architectural Centimeter Scale Ruler & Telemetry ===== */
 .header-bottom-line {
   width: 100%;
-  height: 48px;
+  height: 60px;
   background: var(--color-bar-bg);
   border-bottom: 1px solid var(--color-bar-border);
   display: flex;
   align-items: center;
   justify-content: center;
   position: absolute;
-  bottom: -48px;
+  bottom: -60px;
   left: 0;
   z-index: 1001;
 }
 
-/* Crisp 3-Tier Architectural Millimeter Scale Ruler along Top Edge */
-.header-bottom-line::before {
-  content: '';
+/* Crisp 3-Tier Architectural Centimeter Scale Ruler (1cm = 50px, 0.5cm = 25px, 1mm = 5px) */
+.header-cm-ruler {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  height: 11px;
+  height: 22px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
   pointer-events: none;
+  z-index: 1;
+  background-color: rgba(255, 255, 255, 0.035);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.11);
   background-image:
     repeating-linear-gradient(
       to right,
-      rgba(241, 245, 249, 0.70) 0 1px,
-      transparent 1px 100px
-    ),
-    repeating-linear-gradient(
-      to right,
-      rgba(203, 224, 248, 0.48) 0 1px,
+      rgba(248, 250, 252, 0.90) 0 1px,
       transparent 1px 50px
     ),
     repeating-linear-gradient(
       to right,
-      rgba(148, 184, 224, 0.28) 0 1px,
-      transparent 1px 10px
+      rgba(203, 224, 248, 0.66) 0 1px,
+      transparent 1px 25px
+    ),
+    repeating-linear-gradient(
+      to right,
+      rgba(148, 184, 224, 0.44) 0 1px,
+      transparent 1px 5px
     );
-  background-size: 100% 11px, 100% 8px, 100% 4px;
+  background-size: 100% 18px, 100% 11px, 100% 6px;
   background-position: left top, left top, left top;
   background-repeat: no-repeat;
+}
+
+.header-cm-ruler .cm-mark {
+  flex: 0 0 50px;
+  width: 50px;
+  padding-left: 4px;
+  padding-bottom: 3px;
+  font-family: 'Jost', ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 9.5px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: rgba(226, 232, 240, 0.82);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  user-select: none;
+  box-sizing: border-box;
+}
+
+.header-cm-ruler .cm-unit {
+  font-size: 7.5px;
+  font-weight: 600;
+  margin-left: 2px;
+  color: var(--color-orange);
+  letter-spacing: 0.03em;
 }
 
 .header-bottom-line-container {
@@ -389,7 +419,7 @@
   width: 94%;
   max-width: 1680px;
   height: 100%;
-  padding-top: 6px;
+  padding-top: 22px;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
@@ -796,24 +826,33 @@ html.cad-blueprint .header-bottom-line {
   border-bottom-color: rgba(125, 211, 252, 0.35);
 }
 
-html.cad-blueprint .header-bottom-line::before {
+html.cad-blueprint .header-cm-ruler {
+  background-color: rgba(125, 211, 252, 0.05);
+  border-bottom-color: rgba(125, 211, 252, 0.24);
   background-image:
     repeating-linear-gradient(
       to right,
-      rgba(224, 242, 254, 0.78) 0 1px,
-      transparent 1px 100px
-    ),
-    repeating-linear-gradient(
-      to right,
-      rgba(125, 211, 252, 0.56) 0 1px,
+      rgba(224, 242, 254, 0.92) 0 1px,
       transparent 1px 50px
     ),
     repeating-linear-gradient(
       to right,
-      rgba(125, 211, 252, 0.30) 0 1px,
-      transparent 1px 10px
+      rgba(125, 211, 252, 0.68) 0 1px,
+      transparent 1px 25px
+    ),
+    repeating-linear-gradient(
+      to right,
+      rgba(125, 211, 252, 0.40) 0 1px,
+      transparent 1px 5px
     );
-  background-size: 100% 11px, 100% 8px, 100% 4px;
+}
+
+html.cad-blueprint .header-cm-ruler .cm-mark {
+  color: rgba(224, 242, 254, 0.86);
+}
+
+html.cad-blueprint .header-cm-ruler .cm-unit {
+  color: #38BDF8;
 }
 
 /* ===== Header Responsive Design ===== */
@@ -829,8 +868,16 @@ html.cad-blueprint .header-bottom-line::before {
     width: 160px;
   }
   .header-bottom-line {
-    height: 42px;
-    bottom: -42px;
+    height: 54px;
+    bottom: -54px;
+  }
+  .header-cm-ruler {
+    height: 20px;
+    background-size: 100% 16px, 100% 10px, 100% 5px;
+  }
+  .header-cm-ruler .cm-mark {
+    font-size: 9px;
+    padding-bottom: 2px;
   }
   .nav,
   .header-ruler-right {
@@ -840,6 +887,7 @@ html.cad-blueprint .header-bottom-line::before {
     display: flex;
   }
   .header-bottom-line-container {
+    padding-top: 20px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -851,8 +899,8 @@ html.cad-blueprint .header-bottom-line::before {
     height: 68px;
   }
   .header-bottom-line {
-    height: 40px;
-    bottom: -40px;
+    height: 52px;
+    bottom: -52px;
   }
   .logo-svg {
     width: 132px;

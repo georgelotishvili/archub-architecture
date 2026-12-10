@@ -584,7 +584,7 @@ html.cad-dark .cad-icon-sun { display: inline-block; }
 /* ===== Main Content ===== */
 .main {
   width: 100%;
-  padding-top: 130px;
+  padding-top: 140px;
   overflow-x: hidden;
 }
 
@@ -1513,15 +1513,15 @@ html.cad-blueprint .energy-phone-link:hover {
 .gipc-buttons a:hover { color: var(--cad-blue); }
 
 #services, #section2, #section3, #contact {
-  scroll-margin-top: 144px;
+  scroll-margin-top: 154px;
 }
 
 @media (max-width: 900px) {
   .main {
-    padding-top: 116px;
+    padding-top: 126px;
   }
   #services, #section2, #section3, #contact {
-    scroll-margin-top: 128px;
+    scroll-margin-top: 138px;
   }
   .section-1 {
     grid-template-columns: 1fr;
@@ -1540,8 +1540,8 @@ html.cad-blueprint .energy-phone-link:hover {
 }
 
 @media (max-width: 600px) {
-  .main { padding-top: 108px; }
-  #services, #section2, #section3, #contact { scroll-margin-top: 120px; }
+  .main { padding-top: 118px; }
+  #services, #section2, #section3, #contact { scroll-margin-top: 130px; }
   .main > .carousel { height: clamp(120px, 31vw, 145px); }
   .cad-plate-track { display: none; }
   .cad-carousel-nav { right: 30px; bottom: 10px; gap: 3px; }
