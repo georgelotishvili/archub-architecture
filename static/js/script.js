@@ -2539,9 +2539,6 @@ function initMainCarousel() {
                 cell.style.width = `${cellW}px`;
                 cell.style.height = `${cellH}px`;
 
-                const hole = document.createElement('div');
-                hole.className = 'cad-cube-hole';
-
                 const inner = document.createElement('div');
                 inner.className = 'cad-cube-inner';
                 if (direction < 0) inner.classList.add('is-reverse');
@@ -2552,7 +2549,6 @@ function initMainCarousel() {
                 const s = centerX + centerY;
                 const delay = Math.max(0, Math.round((s - minS) / waveSpeedPxPerMs));
                 if (delay > maxDelay) maxDelay = delay;
-                cell.style.setProperty('--tile-delay', `${delay}ms`);
                 inner.style.setProperty('--tile-delay', `${delay}ms`);
 
                 const front = document.createElement('div');
@@ -2567,14 +2563,20 @@ function initMainCarousel() {
                 back.style.backgroundSize = `${toCover.drawW}px ${toCover.drawH}px`;
                 back.style.backgroundPosition = `${toCover.offsetX - x0}px ${toCover.offsetY - y0}px`;
 
+                inner.addEventListener('animationstart', (evt) => {
+                    if (evt.target === inner) {
+                        cell.classList.add('is-active-flip');
+                    }
+                });
                 inner.addEventListener('animationend', (evt) => {
                     if (evt.target === inner) {
+                        cell.classList.remove('is-active-flip');
                         cell.classList.add('is-landed');
                     }
                 });
 
                 inner.append(front, back);
-                cell.append(hole, inner);
+                cell.appendChild(inner);
                 frag.appendChild(cell);
             }
         }
@@ -2582,17 +2584,17 @@ function initMainCarousel() {
         stage.appendChild(frag);
         carousel.appendChild(stage);
 
-        // Trigger GPU-composited 3D flip wave on next animation frame
+        // Hide static slides & vignette once stage is mounted so live CAD grid shines through cube gaps
         requestAnimationFrame(() => {
-            stage.querySelectorAll('.cad-cube-cell').forEach((cell) => {
-                cell.classList.add('is-armed');
-                const inner = cell.querySelector('.cad-cube-inner');
-                if (inner) inner.classList.add('is-flipping');
+            carousel.classList.add('is-cube-wave');
+            stage.querySelectorAll('.cad-cube-inner').forEach((inner) => {
+                inner.classList.add('is-flipping');
             });
         });
 
         const finishTimer = setTimeout(() => {
             commitSlide(targetIdx);
+            carousel.classList.remove('is-cube-wave');
             stage.remove();
             isAnimating = false;
             carouselWaveCleanup = null;
@@ -2601,6 +2603,7 @@ function initMainCarousel() {
 
         carouselWaveCleanup = (shouldCommit = false) => {
             clearTimeout(finishTimer);
+            carousel.classList.remove('is-cube-wave');
             stage.remove();
             isAnimating = false;
             carouselWaveCleanup = null;
