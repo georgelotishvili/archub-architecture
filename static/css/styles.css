@@ -591,7 +591,7 @@ html.cad-dark .cad-icon-sun { display: inline-block; }
 /* ===== Carousel (3D Kinetic Cube-Wave Architectural Banner) ===== */
 .carousel {
   width: 100%;
-  height: clamp(230px, 23vw, 330px);
+  height: clamp(180px, 16.5vw, 235px);
   background-color: var(--color-bar-bg);
   position: relative;
   overflow: hidden;
@@ -1542,7 +1542,7 @@ html.cad-blueprint .energy-phone-link:hover {
 @media (max-width: 600px) {
   .main { padding-top: 108px; }
   #services, #section2, #section3, #contact { scroll-margin-top: 120px; }
-  .main > .carousel { height: clamp(190px, 50vw, 240px); }
+  .main > .carousel { height: clamp(150px, 40vw, 190px); }
   .cad-plate-track { display: none; }
   .cad-carousel-nav { right: 30px; bottom: 10px; gap: 3px; }
   .cad-carousel-btn { min-width: 24px; height: 22px; padding: 0 5px; font-size: 10px; }

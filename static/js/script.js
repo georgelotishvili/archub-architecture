@@ -2495,8 +2495,8 @@ function initMainCarousel() {
         }
         syncHud(targetIdx);
 
-        // True square tiles at half the previous linear size (6 rows desktop, 5 tablet, 4 mobile)
-        const rows = boxW >= 1024 ? 6 : (boxW >= 640 ? 5 : 4);
+        // True square tiles scaled proportionally to the compact panoramic banner height
+        const rows = boxW >= 1024 ? 5 : (boxW >= 640 ? 4 : 3);
         const targetSquare = boxH / rows;
         const cols = Math.max(8, Math.round(boxW / targetSquare));
         const tileW = boxW / cols;
