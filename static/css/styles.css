@@ -603,8 +603,7 @@ html.cad-dark .cad-icon-sun { display: inline-block; }
   padding-bottom: 0;
 }
 
-.carousel.is-cube-wave .carousel-container,
-.carousel.is-cube-wave .carousel-vignette {
+.carousel.is-cube-wave .carousel-container {
   opacity: 0;
   visibility: hidden;
 }
@@ -643,17 +642,7 @@ html.cad-dark .cad-icon-sun { display: inline-block; }
   display: block;
 }
 
-/* Subtle architectural top/bottom vignette for crisp viewfinder & HUD readability */
-.carousel-vignette {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  pointer-events: none;
-  background:
-    linear-gradient(to bottom, rgba(11, 14, 20, 0.16) 0%, transparent 20%, transparent 66%, rgba(11, 14, 20, 0.56) 100%);
-}
-
-/* 3D Flipping Cube-Wave Stage (100% Transparent Gaps Revealing Live CAD Grid Behind) */
+/* 3D Flipping Cube-Wave Stage (Pure Transparent Gaps Revealing Live CAD Grid Behind) */
 .cad-cube-stage {
   position: absolute;
   inset: 0;
@@ -664,28 +653,15 @@ html.cad-dark .cad-icon-sun { display: inline-block; }
 
 .cad-cube-cell {
   position: absolute;
-  perspective: none;
-  transform-style: flat;
-  opacity: 1;
-  visibility: visible;
+  perspective: 1100px;
   background: transparent;
-}
-
-.cad-cube-cell.is-active-flip {
-  perspective: 960px;
-  transform-style: preserve-3d;
 }
 
 .cad-cube-inner {
   position: relative;
   width: 100%;
   height: 100%;
-  transform-style: flat;
-}
-
-.cad-cube-cell.is-active-flip .cad-cube-inner {
   transform-style: preserve-3d;
-  will-change: transform;
 }
 
 .cad-cube-face {
@@ -697,22 +673,8 @@ html.cad-dark .cad-icon-sun { display: inline-block; }
   overflow: hidden;
 }
 
-.cad-cube-face::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  border: 1px solid rgba(255, 102, 51, 0.72);
-  background: linear-gradient(125deg, rgba(255, 255, 255, 0.26) 0%, transparent 55%, rgba(11, 14, 20, 0.34) 100%);
-}
-
 .cad-cube-face.is-back {
   transform: rotateY(180deg);
-}
-
-.cad-cube-cell:not(.is-active-flip):not(.is-landed) .cad-cube-face.is-back {
-  display: none;
 }
 
 .cad-cube-inner.is-flipping {
@@ -723,16 +685,9 @@ html.cad-dark .cad-icon-sun { display: inline-block; }
   animation-name: cadCubeWaveReverse;
 }
 
-.cad-cube-inner.is-flipping .cad-cube-face::after {
-  animation: cadCubeGlint var(--tile-flip-ms, 890ms) ease var(--tile-delay, 0ms) forwards;
-}
-
-/* Flatten landed tiles to crisp 2D integer-pixel layers so zero 3D subpixel seams remain */
+/* Flatten landed tiles to crisp 2D layers so zero 3D subpixel seams remain */
 .cad-cube-cell.is-landed {
-  opacity: 1;
-  visibility: visible;
   perspective: none;
-  transform-style: flat;
 }
 
 .cad-cube-cell.is-landed .cad-cube-face.is-front {
@@ -743,61 +698,49 @@ html.cad-dark .cad-icon-sun { display: inline-block; }
   animation: none;
   transform: none;
   transform-style: flat;
-  will-change: auto;
 }
 
 .cad-cube-cell.is-landed .cad-cube-face.is-back {
-  display: block;
   transform: none;
   backface-visibility: visible;
   -webkit-backface-visibility: visible;
 }
 
-.cad-cube-cell.is-landed .cad-cube-face::after {
-  display: none;
-}
-
 @keyframes cadCubeWaveForward {
   0% {
-    transform: translateZ(0px) rotateY(0deg) scale(1);
+    transform: rotateY(0deg) scale(1);
   }
-  44% {
-    transform: translateZ(-30px) rotateY(86deg) scale(0.84);
+  45% {
+    transform: rotateY(86deg) scale(0.86);
   }
-  56% {
-    transform: translateZ(-30px) rotateY(94deg) scale(0.84);
+  55% {
+    transform: rotateY(94deg) scale(0.86);
   }
   100% {
-    transform: translateZ(0px) rotateY(180deg) scale(1);
+    transform: rotateY(180deg) scale(1);
   }
 }
 
 @keyframes cadCubeWaveReverse {
   0% {
-    transform: translateZ(0px) rotateY(0deg) scale(1);
+    transform: rotateY(0deg) scale(1);
   }
-  44% {
-    transform: translateZ(-30px) rotateY(-86deg) scale(0.84);
+  45% {
+    transform: rotateY(-86deg) scale(0.86);
   }
-  56% {
-    transform: translateZ(-30px) rotateY(-94deg) scale(0.84);
+  55% {
+    transform: rotateY(-94deg) scale(0.86);
   }
   100% {
-    transform: translateZ(0px) rotateY(-180deg) scale(1);
+    transform: rotateY(-180deg) scale(1);
   }
 }
 
-@keyframes cadCubeGlint {
-  0% { opacity: 0; }
-  45% { opacity: 0.9; }
-  100% { opacity: 0; }
-}
-
-/* CAD Carousel Navigation HUD (Bottom-Right beside corner tick) */
+/* CAD Carousel Navigation HUD (Bottom-Right) */
 .cad-carousel-nav {
   position: absolute;
-  right: 34px;
-  bottom: 14px;
+  right: 14px;
+  bottom: 12px;
   z-index: 8;
   display: inline-flex;
   align-items: center;
@@ -1691,9 +1634,9 @@ html.cad-blueprint .service-pillar.is-epc .service-pillar-body h2 {
   #services, #section2, #section3, #contact { scroll-margin-top: 132px; }
   .main > .carousel { height: clamp(132px, 34vw, 160px); }
   .cad-plate-track { display: none; }
-  .cad-carousel-nav { right: 30px; bottom: 10px; gap: 3px; }
+  .cad-carousel-nav { right: 10px; bottom: 10px; gap: 3px; }
   .cad-carousel-btn { min-width: 24px; height: 22px; padding: 0 5px; font-size: 10px; }
-  .cad-plate-stamp { left: 30px; bottom: 10px; }
+  .cad-plate-stamp { left: 10px; bottom: 10px; }
   .section-1 { padding: 22px 0 30px; gap: 14px; }
   .service-heading h1 { font-size: clamp(24px, 6.8vw, 32px); }
   .service-heading p { font-size: 15.5px; }
@@ -3715,29 +3658,11 @@ html.cad-dark .overlay-element {
   transform: translateX(-50%);
 }
 
-/* 3. Hero Carousel Architectural Viewfinder (All 4 Corners) & PLATE Counter */
-.main > .carousel::before {
-  content: '';
-  position: absolute;
-  inset: 10px 14px 14px 14px;
-  pointer-events: none;
-  z-index: 6;
-  color: rgba(255, 255, 255, 0.72);
-  background:
-    linear-gradient(currentColor, currentColor) top left / 12px 1.5px no-repeat,
-    linear-gradient(currentColor, currentColor) top left / 1.5px 12px no-repeat,
-    linear-gradient(currentColor, currentColor) top right / 12px 1.5px no-repeat,
-    linear-gradient(currentColor, currentColor) top right / 1.5px 12px no-repeat,
-    linear-gradient(currentColor, currentColor) bottom left / 12px 1.5px no-repeat,
-    linear-gradient(currentColor, currentColor) bottom left / 1.5px 12px no-repeat,
-    linear-gradient(currentColor, currentColor) bottom right / 12px 1.5px no-repeat,
-    linear-gradient(currentColor, currentColor) bottom right / 1.5px 12px no-repeat;
-}
-
+/* 3. Hero Carousel PLATE Counter */
 .cad-plate-stamp {
   position: absolute;
-  left: 34px;
-  bottom: 14px;
+  left: 14px;
+  bottom: 12px;
   z-index: 7;
   pointer-events: none;
   display: inline-flex;
@@ -4083,6 +4008,7 @@ html.cad-blueprint .cad-plate-fill {
 
 @media (hover: hover) and (pointer: fine) {
   html.cad-blueprint .carousel:hover .carousel-slide img,
+  html.cad-blueprint .carousel:hover .cad-cube-face,
   html.cad-blueprint .project-card:hover .card-image,
   html.cad-blueprint .project-card:hover .portfolio-card-media img,
   html.cad-blueprint .photo-1:hover,
@@ -4111,8 +4037,7 @@ html.cad-blueprint .energy-banner::before,
 html.cad-blueprint .section-2::before,
 html.cad-blueprint .contact-sheet::before,
 html.cad-blueprint .auth-modal-content::before,
-html.cad-blueprint .profile-page::before,
-html.cad-blueprint .main > .carousel::before {
+html.cad-blueprint .profile-page::before {
   color: #7DD3FC;
 }
 

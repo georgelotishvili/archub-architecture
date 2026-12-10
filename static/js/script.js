@@ -292,40 +292,18 @@ function initCadTheme() {
 function initArchDecorations() {
     const SVG_NS = 'http://www.w3.org/2000/svg';
 
-    // 1. Hero Carousel: Architectural Registration Frame + Live PLATE 01 / 04 Indicator
+    // 1. Hero Carousel: Live PLATE Indicator (no vignette or outer border)
     const carousel = document.querySelector('.main > .carousel');
     const carouselTrack = document.getElementById('carouselContainer');
     if (carousel && carouselTrack && !carousel.querySelector('.cad-plate-stamp')) {
-        const vignette = document.createElement('div');
-        vignette.className = 'carousel-vignette';
-        vignette.setAttribute('aria-hidden', 'true');
-        carousel.appendChild(vignette);
-
         const plate = document.createElement('div');
         plate.className = 'cad-plate-stamp';
         plate.setAttribute('aria-hidden', 'true');
         plate.innerHTML =
             '<span class="cad-plate-dot"></span>' +
-            '<span class="cad-plate-code">PLATE 01 / 04</span>' +
+            '<span class="cad-plate-code">PLATE 01 / 03</span>' +
             '<span class="cad-plate-track"><span class="cad-plate-fill"></span></span>';
         carousel.appendChild(plate);
-
-        const plateCode = plate.querySelector('.cad-plate-code');
-        const syncPlate = () => {
-            const slides = carouselTrack.querySelectorAll('.carousel-slide');
-            if (!slides.length || !plateCode) return;
-            let activeIdx = 0;
-            slides.forEach((slide, idx) => {
-                if (slide.classList.contains('active')) activeIdx = idx;
-            });
-            const cur = String(activeIdx + 1).padStart(2, '0');
-            const tot = String(slides.length).padStart(2, '0');
-            plateCode.textContent = `PLATE ${cur} / ${tot}`;
-        };
-
-        const observer = new MutationObserver(syncPlate);
-        observer.observe(carouselTrack, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
-        syncPlate();
     }
 
     // 2. Section 1: Structural Axis Strip (A / B) + Architectural North Compass Watermark
@@ -2215,7 +2193,12 @@ function renderCarouselImages(images) {
             'hero-slide-image',
             'eager'
         );
-        if (image) slide.appendChild(image);
+        if (image) {
+            slide.appendChild(image);
+            if (typeof image.decode === 'function') {
+                image.decode().catch(() => {});
+            }
+        }
         carouselContainer.appendChild(slide);
     });
     
@@ -2271,6 +2254,8 @@ function initMainCarousel() {
     let currentSlide = Math.max(0, slides.findIndex(s => s.classList.contains('active')));
     let isAnimating = false;
     let isHovered = false;
+    let dwellRemainingMs = DWELL_MS;
+    let dwellStartedAt = 0;
 
     carousel.style.setProperty('--carousel-dwell', `${DWELL_MS}ms`);
 
@@ -2335,16 +2320,30 @@ function initMainCarousel() {
         }
     }
 
-    function scheduleNext() {
-        if (carouselTimer) clearTimeout(carouselTimer);
-        restartProgress();
+    function clearDwellTimer() {
+        if (carouselTimer) {
+            clearTimeout(carouselTimer);
+            carouselTimer = null;
+        }
+    }
+
+    function scheduleNext(resetFull = true) {
+        clearDwellTimer();
+        if (resetFull) {
+            dwellRemainingMs = DWELL_MS;
+            restartProgress();
+        }
+        if (isHovered || document.hidden || reducedMotion.matches) {
+            return;
+        }
+        dwellStartedAt = performance.now();
         carouselTimer = setTimeout(() => {
+            carouselTimer = null;
             if (document.hidden || isHovered || reducedMotion.matches) {
-                scheduleNext();
                 return;
             }
             goToSlide((currentSlide + 1) % slides.length, 1);
-        }, DWELL_MS);
+        }, Math.max(60, dwellRemainingMs));
     }
 
     function commitSlide(nextIdx) {
@@ -2360,7 +2359,7 @@ function initMainCarousel() {
                 carouselWaveCleanup(false);
             }
             commitSlide(targetIdx);
-            scheduleNext();
+            scheduleNext(true);
             return;
         }
         if (targetIdx === currentSlide) return;
@@ -2373,21 +2372,25 @@ function initMainCarousel() {
         const toSrc = toSlide?.dataset.src || toImg?.getAttribute('src') || '';
 
         const rect = carousel.getBoundingClientRect();
-        const boxW = Math.round(rect.width);
-        const boxH = Math.round(rect.height);
+        const boxW = rect.width;
+        const boxH = rect.height;
+        const gridW = Math.ceil(boxW);
+        const gridH = Math.ceil(boxH);
+        const imagesReady = Boolean(
+            fromImg && toImg &&
+            fromImg.complete && fromImg.naturalWidth > 0 &&
+            toImg.complete && toImg.naturalWidth > 0
+        );
 
-        // Fallback if reduced motion, hidden tab, or tiny dimensions
-        if (reducedMotion.matches || document.hidden || !fromSrc || !toSrc || boxW < 80 || boxH < 80) {
+        // Fallback if reduced motion, hidden tab, undecoded image, or tiny dimensions
+        if (reducedMotion.matches || document.hidden || !fromSrc || !toSrc || !imagesReady || boxW < 80 || boxH < 80) {
             commitSlide(targetIdx);
-            scheduleNext();
+            scheduleNext(true);
             return;
         }
 
         isAnimating = true;
-        if (carouselTimer) {
-            clearTimeout(carouselTimer);
-            carouselTimer = null;
-        }
+        clearDwellTimer();
         syncHud(targetIdx);
 
         // Strictly 4 square tiles vertically across the banner height
@@ -2406,8 +2409,8 @@ function initMainCarousel() {
         const waveSpeedPxPerMs = (spanS + waveBandPx) / TOTAL_WAVE_MS;
         const flipMs = Math.round(waveBandPx / waveSpeedPxPerMs);
 
-        const fromCover = getCarouselCoverMetrics(boxW, boxH, fromImg?.naturalWidth, fromImg?.naturalHeight);
-        const toCover = getCarouselCoverMetrics(boxW, boxH, toImg?.naturalWidth, toImg?.naturalHeight);
+        const fromCover = getCarouselCoverMetrics(boxW, boxH, fromImg.naturalWidth, fromImg.naturalHeight);
+        const toCover = getCarouselCoverMetrics(boxW, boxH, toImg.naturalWidth, toImg.naturalHeight);
 
         const stage = document.createElement('div');
         stage.className = 'cad-cube-stage';
@@ -2418,13 +2421,13 @@ function initMainCarousel() {
 
         for (let r = 0; r < rows; r += 1) {
             const y0 = Math.round((r * boxH) / rows);
-            const y1 = Math.round(((r + 1) * boxH) / rows);
+            const y1 = r === rows - 1 ? gridH : Math.round(((r + 1) * boxH) / rows);
             const cellH = y1 - y0;
             const centerY = y0 + cellH * 0.5;
 
             for (let c = 0; c < cols; c += 1) {
                 const x0 = Math.round((c * boxW) / cols);
-                const x1 = Math.round(((c + 1) * boxW) / cols);
+                const x1 = c === cols - 1 ? gridW : Math.round(((c + 1) * boxW) / cols);
                 const cellW = x1 - x0;
 
                 const cell = document.createElement('div');
@@ -2449,23 +2452,17 @@ function initMainCarousel() {
                 const front = document.createElement('div');
                 front.className = 'cad-cube-face is-front';
                 front.style.backgroundImage = `url("${fromSrc}")`;
-                front.style.backgroundSize = `${fromCover.drawW}px ${fromCover.drawH}px`;
-                front.style.backgroundPosition = `${fromCover.offsetX - x0}px ${fromCover.offsetY - y0}px`;
+                front.style.backgroundSize = `${fromCover.drawW.toFixed(2)}px ${fromCover.drawH.toFixed(2)}px`;
+                front.style.backgroundPosition = `${(fromCover.offsetX - x0).toFixed(2)}px ${(fromCover.offsetY - y0).toFixed(2)}px`;
 
                 const back = document.createElement('div');
                 back.className = 'cad-cube-face is-back';
                 back.style.backgroundImage = `url("${toSrc}")`;
-                back.style.backgroundSize = `${toCover.drawW}px ${toCover.drawH}px`;
-                back.style.backgroundPosition = `${toCover.offsetX - x0}px ${toCover.offsetY - y0}px`;
+                back.style.backgroundSize = `${toCover.drawW.toFixed(2)}px ${toCover.drawH.toFixed(2)}px`;
+                back.style.backgroundPosition = `${(toCover.offsetX - x0).toFixed(2)}px ${(toCover.offsetY - y0).toFixed(2)}px`;
 
-                inner.addEventListener('animationstart', (evt) => {
-                    if (evt.target === inner) {
-                        cell.classList.add('is-active-flip');
-                    }
-                });
                 inner.addEventListener('animationend', (evt) => {
                     if (evt.target === inner) {
-                        cell.classList.remove('is-active-flip');
                         cell.classList.add('is-landed');
                     }
                 });
@@ -2479,7 +2476,7 @@ function initMainCarousel() {
         stage.appendChild(frag);
         carousel.appendChild(stage);
 
-        // Hide static slides & vignette once stage is mounted so live CAD grid shines through cube gaps
+        // Hide static slides once stage is mounted so live CAD grid shines cleanly through cube gaps
         requestAnimationFrame(() => {
             carousel.classList.add('is-cube-wave');
             stage.querySelectorAll('.cad-cube-inner').forEach((inner) => {
@@ -2493,8 +2490,8 @@ function initMainCarousel() {
             stage.remove();
             isAnimating = false;
             carouselWaveCleanup = null;
-            scheduleNext();
-        }, maxDelay + flipMs + 40);
+            scheduleNext(true);
+        }, maxDelay + flipMs + 50);
 
         carouselWaveCleanup = (shouldCommit = false) => {
             clearTimeout(finishTimer);
@@ -2504,7 +2501,7 @@ function initMainCarousel() {
             carouselWaveCleanup = null;
             if (shouldCommit) {
                 commitSlide(targetIdx);
-                scheduleNext();
+                scheduleNext(true);
             }
         };
     }
@@ -2520,6 +2517,17 @@ function initMainCarousel() {
         }
     });
 
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            clearDwellTimer();
+            if (carouselWaveCleanup) {
+                carouselWaveCleanup(true);
+            }
+        } else if (!isAnimating && !isHovered) {
+            scheduleNext(true);
+        }
+    });
+
     prevBtn.addEventListener('click', () => {
         goToSlide((currentSlide - 1 + slides.length) % slides.length, -1, true);
     });
@@ -2531,15 +2539,22 @@ function initMainCarousel() {
     carousel.addEventListener('mouseenter', () => {
         isHovered = true;
         carousel.classList.add('is-paused');
+        if (carouselTimer && dwellStartedAt) {
+            dwellRemainingMs = Math.max(250, dwellRemainingMs - (performance.now() - dwellStartedAt));
+            clearDwellTimer();
+        }
     });
 
     carousel.addEventListener('mouseleave', () => {
         isHovered = false;
         carousel.classList.remove('is-paused');
+        if (!isAnimating) {
+            scheduleNext(false);
+        }
     });
 
     syncHud(currentSlide);
-    scheduleNext();
+    scheduleNext(true);
 }
 
 // ===== ძებნის და კატეგორიის ფილტრის ფუნქციონალი =====
