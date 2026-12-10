@@ -371,12 +371,12 @@
   background: var(--cad-blue);
 }
 
-/* ===== Second Horizontal Bar — Architectural Centimeter Scale Ruler & Telemetry ===== */
+/* ===== Second Horizontal Bar — Architectural Blue Centimeter Scale Ruler & Telemetry ===== */
 .header-bottom-line {
   width: 100%;
   height: 60px;
-  background: var(--color-bar-bg);
-  border-bottom: 1px solid var(--color-bar-border);
+  background: #15355E;
+  border-bottom: 1px solid rgba(125, 211, 252, 0.24);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -398,22 +398,22 @@
   overflow: hidden;
   pointer-events: none;
   z-index: 1;
-  background-color: rgba(255, 255, 255, 0.035);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.11);
+  background-color: #1A4173;
+  border-bottom: 1px solid rgba(147, 197, 253, 0.26);
   background-image:
     repeating-linear-gradient(
       to right,
-      rgba(248, 250, 252, 0.90) 0 1px,
+      rgba(240, 249, 255, 0.92) 0 1px,
       transparent 1px 50px
     ),
     repeating-linear-gradient(
       to right,
-      rgba(203, 224, 248, 0.66) 0 1px,
+      rgba(186, 230, 253, 0.68) 0 1px,
       transparent 1px 25px
     ),
     repeating-linear-gradient(
       to right,
-      rgba(148, 184, 224, 0.44) 0 1px,
+      rgba(125, 211, 252, 0.44) 0 1px,
       transparent 1px 5px
     );
   background-size: 100% 18px, 100% 11px, 100% 6px;
@@ -431,7 +431,7 @@
   font-weight: 500;
   line-height: 1;
   letter-spacing: 0.01em;
-  color: rgba(226, 232, 240, 0.82);
+  color: rgba(224, 242, 254, 0.88);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   user-select: none;
@@ -791,8 +791,13 @@ html.cad-dark:not(.cad-blueprint) .logo-svg path[fill="#343434"] {
 }
 
 html.cad-dark:not(.cad-blueprint) .header-bottom-line {
-  background: #0F141C;
-  border-bottom-color: rgba(148, 184, 224, 0.18);
+  background: #102A4C;
+  border-bottom-color: rgba(125, 211, 252, 0.24);
+}
+
+html.cad-dark:not(.cad-blueprint) .header-cm-ruler {
+  background-color: #163763;
+  border-bottom-color: rgba(125, 211, 252, 0.26);
 }
 
 html.cad-dark:not(.cad-blueprint) .nav-link {
