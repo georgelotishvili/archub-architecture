@@ -371,52 +371,53 @@
   background: var(--cad-blue);
 }
 
-/* ===== Second Horizontal Bar — Architectural Blue Centimeter Scale Ruler & Telemetry ===== */
+/* ===== Second Horizontal Bar — Architectural Centimeter Ruler Divider & Telemetry ===== */
 .header-bottom-line {
   width: 100%;
-  height: 60px;
-  background: #15355E;
-  border-bottom: 1px solid rgba(125, 211, 252, 0.24);
+  height: 66px;
+  background: var(--color-bar-bg);
+  border-bottom: 1px solid var(--color-bar-border);
   display: flex;
   align-items: center;
   justify-content: center;
   position: absolute;
-  bottom: -60px;
+  bottom: -66px;
   left: 0;
   z-index: 1001;
 }
 
-/* Crisp 3-Tier Architectural Centimeter Scale Ruler (1cm = 50px, 0.5cm = 25px, 1mm = 5px) */
+/* Crisp 3-Tier Architectural Centimeter Ruler Dividing Strip (1cm = 50px, 0.5cm = 25px, 1mm = 5px) */
+/* Light CAD: brushed warm drafting steel/stone with engraved dark ink graduations dividing white top bar & dark info bar */
 .header-cm-ruler {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  height: 22px;
+  height: 28px;
   display: flex;
   align-items: flex-end;
   overflow: hidden;
   pointer-events: none;
   z-index: 1;
-  background-color: #1A4173;
-  border-bottom: 1px solid rgba(147, 197, 253, 0.26);
+  background-color: #E5E1D8;
+  border-bottom: 1px solid #C4BFB4;
   background-image:
     repeating-linear-gradient(
       to right,
-      rgba(240, 249, 255, 0.92) 0 1px,
+      rgba(26, 32, 41, 0.78) 0 1px,
       transparent 1px 50px
     ),
     repeating-linear-gradient(
       to right,
-      rgba(186, 230, 253, 0.68) 0 1px,
+      rgba(51, 65, 85, 0.54) 0 1px,
       transparent 1px 25px
     ),
     repeating-linear-gradient(
       to right,
-      rgba(125, 211, 252, 0.44) 0 1px,
+      rgba(71, 85, 105, 0.36) 0 1px,
       transparent 1px 5px
     );
-  background-size: 100% 18px, 100% 11px, 100% 6px;
+  background-size: 100% 22px, 100% 14px, 100% 8px;
   background-position: left top, left top, left top;
   background-repeat: no-repeat;
 }
@@ -424,14 +425,14 @@
 .header-cm-ruler .cm-mark {
   flex: 0 0 50px;
   width: 50px;
-  padding-left: 4px;
-  padding-bottom: 3px;
+  padding-left: 5px;
+  padding-bottom: 4px;
   font-family: 'Jost', ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 9.5px;
-  font-weight: 500;
+  font-size: 10.5px;
+  font-weight: 600;
   line-height: 1;
   letter-spacing: 0.01em;
-  color: rgba(224, 242, 254, 0.88);
+  color: rgba(30, 36, 43, 0.84);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   user-select: none;
@@ -439,8 +440,8 @@
 }
 
 .header-cm-ruler .cm-unit {
-  font-size: 7.5px;
-  font-weight: 600;
+  font-size: 8px;
+  font-weight: 700;
   margin-left: 2px;
   color: var(--color-orange);
   letter-spacing: 0.03em;
@@ -452,7 +453,7 @@
   width: 94%;
   max-width: 1680px;
   height: 100%;
-  padding-top: 22px;
+  padding-top: 28px;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
@@ -791,13 +792,34 @@ html.cad-dark:not(.cad-blueprint) .logo-svg path[fill="#343434"] {
 }
 
 html.cad-dark:not(.cad-blueprint) .header-bottom-line {
-  background: #102A4C;
-  border-bottom-color: rgba(125, 211, 252, 0.24);
+  background: #0E131A;
+  border-bottom-color: rgba(148, 184, 224, 0.18);
 }
 
+/* Night mode: crisp architectural blueprint-blue centimeter ruler dividing dark top bar & deep charcoal telemetry */
 html.cad-dark:not(.cad-blueprint) .header-cm-ruler {
-  background-color: #163763;
-  border-bottom-color: rgba(125, 211, 252, 0.26);
+  background-color: #163863;
+  border-bottom-color: rgba(125, 211, 252, 0.30);
+  background-image:
+    repeating-linear-gradient(
+      to right,
+      rgba(240, 249, 255, 0.92) 0 1px,
+      transparent 1px 50px
+    ),
+    repeating-linear-gradient(
+      to right,
+      rgba(147, 197, 253, 0.68) 0 1px,
+      transparent 1px 25px
+    ),
+    repeating-linear-gradient(
+      to right,
+      rgba(125, 211, 252, 0.42) 0 1px,
+      transparent 1px 5px
+    );
+}
+
+html.cad-dark:not(.cad-blueprint) .header-cm-ruler .cm-mark {
+  color: rgba(224, 242, 254, 0.90);
 }
 
 html.cad-dark:not(.cad-blueprint) .nav-link {
@@ -921,8 +943,8 @@ html.cad-blueprint .header-bottom-line {
 }
 
 html.cad-blueprint .header-cm-ruler {
-  background-color: rgba(125, 211, 252, 0.05);
-  border-bottom-color: rgba(125, 211, 252, 0.24);
+  background-color: #0D3463;
+  border-bottom-color: rgba(125, 211, 252, 0.30);
   background-image:
     repeating-linear-gradient(
       to right,
@@ -962,16 +984,16 @@ html.cad-blueprint .header-cm-ruler .cm-unit {
     width: 160px;
   }
   .header-bottom-line {
-    height: 54px;
-    bottom: -54px;
+    height: 58px;
+    bottom: -58px;
   }
   .header-cm-ruler {
-    height: 20px;
-    background-size: 100% 16px, 100% 10px, 100% 5px;
+    height: 24px;
+    background-size: 100% 19px, 100% 12px, 100% 7px;
   }
   .header-cm-ruler .cm-mark {
-    font-size: 9px;
-    padding-bottom: 2px;
+    font-size: 9.5px;
+    padding-bottom: 3px;
   }
   .nav,
   .header-ruler-right {
@@ -981,7 +1003,7 @@ html.cad-blueprint .header-cm-ruler .cm-unit {
     display: flex;
   }
   .header-bottom-line-container {
-    padding-top: 20px;
+    padding-top: 24px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -993,8 +1015,8 @@ html.cad-blueprint .header-cm-ruler .cm-unit {
     height: 68px;
   }
   .header-bottom-line {
-    height: 52px;
-    bottom: -52px;
+    height: 56px;
+    bottom: -56px;
   }
   .logo-svg {
     width: 126px;

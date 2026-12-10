@@ -5,7 +5,7 @@
 /* ===== Toast Notifications ===== */
 .toast-container {
   position: fixed;
-  top: 156px;
+  top: 162px;
   right: 20px;
   z-index: 99999;
   display: flex;
@@ -584,7 +584,7 @@ html.cad-dark .cad-icon-sun { display: inline-block; }
 /* ===== Main Content ===== */
 .main {
   width: 100%;
-  padding-top: 142px;
+  padding-top: 148px;
   overflow-x: hidden;
 }
 
@@ -1600,18 +1600,18 @@ html.cad-blueprint .service-pillar.is-epc .service-pillar-body h2 {
 .gipc-buttons a:hover { color: var(--cad-blue); }
 
 #services, #section2, #section3, #contact {
-  scroll-margin-top: 154px;
+  scroll-margin-top: 160px;
 }
 
 @media (max-width: 900px) {
   .main {
-    padding-top: 128px;
+    padding-top: 132px;
   }
   .main > .carousel {
     margin-top: 12px;
   }
   #services, #section2, #section3, #contact {
-    scroll-margin-top: 140px;
+    scroll-margin-top: 144px;
   }
   .section-1 {
     grid-template-columns: 1fr;
@@ -1630,8 +1630,8 @@ html.cad-blueprint .service-pillar.is-epc .service-pillar-body h2 {
 }
 
 @media (max-width: 600px) {
-  .main { padding-top: 120px; }
-  #services, #section2, #section3, #contact { scroll-margin-top: 132px; }
+  .main { padding-top: 124px; }
+  #services, #section2, #section3, #contact { scroll-margin-top: 136px; }
   .main > .carousel { height: clamp(132px, 34vw, 160px); }
   .cad-plate-track { display: none; }
   .cad-carousel-nav { right: 10px; bottom: 10px; gap: 3px; }
