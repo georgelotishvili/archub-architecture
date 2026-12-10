@@ -420,7 +420,6 @@ function initCadCursor() {
     const INTERACTIVE_SELECTOR = 'a, button, label, summary, [role="button"], .project-card, .like-btn, .dot, .close-icon, .nav-icon';
 
     const inspectGroup = cursor.querySelector('.cad-inspect-group');
-    const inspectDim = cursor.querySelector('.cad-inspect-dim');
     const crosshairX = cursor.querySelector('.cad-crosshair-x');
     const crosshairY = cursor.querySelector('.cad-crosshair-y');
     const pickbox = cursor.querySelector('.cad-pickbox');
@@ -428,11 +427,6 @@ function initCadCursor() {
     const rulerY = cursor.querySelector('.cad-ruler-y');
     const hud = cursor.querySelector('.cad-hud');
     const marker = cursor.querySelector('.cad-snap');
-    const distSvg = cursor.querySelector('.cad-dist-svg');
-    const distLine = cursor.querySelector('.cad-dist-line');
-    const distStart = cursor.querySelector('.cad-dist-start');
-    const distEnd = cursor.querySelector('.cad-dist-end');
-    const distLabel = cursor.querySelector('.cad-dist-label');
     const toggleBtn = document.getElementById('cadToggleBtn');
 
     const mouseAvailable = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -448,9 +442,6 @@ function initCadCursor() {
     let rawX = 0;
     let rawY = 0;
     let isShift = false;
-    let measuring = false;
-    let startX = 0;
-    let startY = 0;
     let frame = 0;
 
     const isDesktop = () => window.innerWidth >= 768 && mouseAvailable.matches && !reducedMotion.matches;
@@ -461,39 +452,25 @@ function initCadCursor() {
         document.body.classList.toggle('cad-cursor-active', active);
     };
 
-    const stopMeasuring = () => {
-        if (!measuring) return;
-        measuring = false;
-        distSvg?.classList.remove('is-active');
-        distLabel?.classList.remove('is-active');
-    };
-
     const clearInspectOverlay = () => {
         if (inspectGroup) inspectGroup.replaceChildren();
-        if (inspectDim) {
-            inspectDim.classList.remove('is-active');
-            inspectDim.textContent = '';
-        }
     };
 
     const paintInspectOverlay = (object) => {
-        if (!inspectGroup || !inspectDim) return;
+        if (!inspectGroup) return;
         inspectGroup.replaceChildren();
 
-        if (!object || measuring || suppressed || !isCadEnabled()) {
-            inspectDim.classList.remove('is-active');
+        if (!object || suppressed || !isCadEnabled()) {
             return;
         }
 
         // Never draw CAD corner grip squares over buttons, form controls, or open modals
         if (object.matches('button, input, textarea, select, .cabinet-btn, .contact-submit-btn') || object.closest('.auth-modal, dialog, form')) {
-            inspectDim.classList.remove('is-active');
             return;
         }
 
         const bounds = object.getBoundingClientRect();
         if (bounds.width < 28 || bounds.height < 22) {
-            inspectDim.classList.remove('is-active');
             return;
         }
 
@@ -503,7 +480,7 @@ function initCadCursor() {
             return el;
         };
 
-        // 1. AutoCAD Selection Grip Squares at all 4 actual corners (including rotated .photo-1..4!)
+        // Subtle AutoCAD Selection Grip Squares at the 4 actual corners (no dimension lines/sizes)
         const probes = object.querySelectorAll(':scope > .cad-corner');
         const corners = probes.length === 4
             ? Array.from(probes, (p) => {
@@ -526,48 +503,6 @@ function initCadCursor() {
                 height: 6,
             }));
         });
-
-        // 2. Architectural Dimension Line with 45-degree Drafting Tick Slashes on larger objects
-        const showDimLine = bounds.width >= 115 && bounds.height >= 42 && !object.closest('.header');
-        if (!showDimLine) {
-            inspectDim.classList.remove('is-active');
-            return;
-        }
-
-        const w = Math.round(bounds.width);
-        const h = Math.round(bounds.height);
-        const placeBelow = bounds.top < 158;
-        const dimY = placeBelow ? bounds.bottom + 12 : bounds.top - 12;
-        const extStart = placeBelow ? bounds.bottom + 3 : bounds.top - 3;
-        const extEnd = placeBelow ? dimY + 4 : dimY - 4;
-        const x1 = Math.max(8, bounds.left);
-        const x2 = Math.min(window.innerWidth - 8, bounds.right);
-
-        if (x2 - x1 < 72 || dimY < 86 || dimY > window.innerHeight - 28) {
-            inspectDim.classList.remove('is-active');
-            return;
-        }
-
-        // Extension lines
-        inspectGroup.appendChild(svgEl('line', { class: 'cad-dim-ext', x1, y1: extStart, x2: x1, y2: extEnd }));
-        inspectGroup.appendChild(svgEl('line', { class: 'cad-dim-ext', x1: x2, y1: extStart, x2, y2: extEnd }));
-        // Main dimension rule
-        inspectGroup.appendChild(svgEl('line', { class: 'cad-dim-line', x1: x1 - 4, y1: dimY, x2: x2 + 4, y2: dimY }));
-        // Authentic 45-degree architectural tick slashes at endpoints
-        inspectGroup.appendChild(svgEl('line', { class: 'cad-dim-tick', x1: x1 - 3.5, y1: dimY + 3.5, x2: x1 + 3.5, y2: dimY - 3.5 }));
-        inspectGroup.appendChild(svgEl('line', { class: 'cad-dim-tick', x1: x2 - 3.5, y1: dimY + 3.5, x2: x2 + 3.5, y2: dimY - 3.5 }));
-
-        let labelText = `${w} × ${h}`;
-        if (object.matches('.photo-1, .photo-2, .photo-3, .photo-4')) {
-            labelText = `∠23° · ${w}×${h}`;
-        } else if (object.classList.contains('energy-banner')) {
-            labelText = `E-01 · ${w} × ${h}`;
-        }
-
-        inspectDim.textContent = labelText;
-        const midX = Math.max(48, Math.min(window.innerWidth - 60, (x1 + x2) / 2));
-        inspectDim.style.transform = `translate3d(${midX}px, ${dimY}px, 0) translate(-50%, -50%)`;
-        inspectDim.classList.add('is-active');
     };
 
     const spawnCadPing = (x, y) => {
@@ -637,27 +572,6 @@ function initCadCursor() {
             const hudY = flipY ? Math.max(8, y - 28) : y + 14;
             hud.style.transform = `translate3d(${hudX}px, ${hudY}px, 0)`;
         }
-
-        if (measuring && distLine && distStart && distEnd && distLabel) {
-            const dx = x - startX;
-            const dy = y - startY;
-            const dist = Math.hypot(dx, dy);
-            const angle = Math.round((Math.atan2(-dy, dx) * 180) / Math.PI);
-
-            distLine.setAttribute('x1', String(startX));
-            distLine.setAttribute('y1', String(startY));
-            distLine.setAttribute('x2', String(x));
-            distLine.setAttribute('y2', String(y));
-            distStart.setAttribute('cx', String(startX));
-            distStart.setAttribute('cy', String(startY));
-            distEnd.setAttribute('cx', String(x));
-            distEnd.setAttribute('cy', String(y));
-
-            const midX = Math.max(12, Math.min(vw - 185, (startX + x) / 2 + 8));
-            const midY = Math.max(12, Math.min(vh - 36, (startY + y) / 2 - 22));
-            distLabel.textContent = `L:${Math.round(dist)}px · ΔX:${Math.round(Math.abs(dx))} ΔY:${Math.round(Math.abs(dy))} · ${angle}°`;
-            distLabel.style.transform = `translate3d(${midX}px, ${midY}px, 0)`;
-        }
     }
 
     function paintSnap(object, point) {
@@ -710,7 +624,6 @@ function initCadCursor() {
         cursor.classList.remove('is-interactive', 'is-pressing', 'is-snapping', 'is-suppressed');
         paintSnap(null, null);
         clearInspectOverlay();
-        stopMeasuring();
         syncRootCursor();
     }
 
@@ -740,7 +653,6 @@ function initCadCursor() {
             cursor.classList.remove('is-interactive', 'is-pressing');
             paintSnap(null, null);
             clearInspectOverlay();
-            stopMeasuring();
             syncRootCursor();
             return;
         }
@@ -767,24 +679,10 @@ function initCadCursor() {
             }
         }
         positionCursor(event);
-        if (!event.altKey || event.button !== 0) return;
-
-        if (target && target.closest(`${SUPPRESS_SELECTOR}, a, button`)) return;
-
-        event.preventDefault();
-        clearInspectOverlay();
-        const snapped = getCoords();
-        startX = snapped.x;
-        startY = snapped.y;
-        measuring = true;
-        distSvg?.classList.add('is-active');
-        distLabel?.classList.add('is-active');
-        paintCursor();
     }
 
     function handlePointerUp() {
         cursor.classList.remove('is-pressing');
-        stopMeasuring();
     }
 
     window.addEventListener('archub:viewModeChange', syncToggleUi);
@@ -809,9 +707,6 @@ function initCadCursor() {
         if (event.key === 'Shift' && hasPointer && !suppressed && isCadEnabled()) {
             isShift = event.shiftKey;
             paintCursor();
-        }
-        if (event.key === 'Escape') {
-            stopMeasuring();
         }
     }, { passive: true });
     window.addEventListener('keyup', (event) => {
