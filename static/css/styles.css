@@ -1337,19 +1337,76 @@ html.cad-blueprint .energy-phone-link:hover {
 }
 
 .section-1-left-content {
-  width: 75%;
+  width: 74%;
   aspect-ratio: 1;
   transform: rotate(23deg);
   position: relative;
 }
 
+.collage-frame-svg {
+  position: absolute;
+  inset: -6.6%;
+  width: 113.2%;
+  height: 113.2%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.collage-contour-inner {
+  stroke: rgba(30, 41, 59, 0.28);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.collage-corner {
+  stroke: rgba(30, 41, 59, 0.50);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.collage-corner-accent {
+  stroke: var(--color-orange);
+  stroke-width: 2.2;
+  vector-effect: non-scaling-stroke;
+}
+
+html.cad-dark:not(.cad-blueprint) .collage-contour-inner {
+  stroke: rgba(148, 184, 224, 0.34);
+}
+
+html.cad-dark:not(.cad-blueprint) .collage-corner {
+  stroke: rgba(203, 224, 248, 0.58);
+}
+
+html.cad-blueprint .collage-contour-inner {
+  stroke: rgba(125, 211, 252, 0.36);
+}
+
+html.cad-blueprint .collage-corner {
+  stroke: rgba(224, 242, 254, 0.62);
+}
+
+html.cad-blueprint .collage-corner-accent {
+  stroke: #38BDF8;
+}
+
 .photo-1, .photo-2, .photo-3, .photo-4 {
-  width: 48%;
-  height: 48%;
+  width: 47.6%;
+  height: 47.6%;
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
   position: absolute;
+  z-index: 2;
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.16);
+}
+
+html.cad-dark .photo-1,
+html.cad-dark .photo-2,
+html.cad-dark .photo-3,
+html.cad-dark .photo-4 {
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.48);
 }
 
 .photo-1 { background-image: url(/static/images/logo-1.jpg); top: 0; left: 0; }
@@ -1357,32 +1414,85 @@ html.cad-blueprint .energy-phone-link:hover {
 .photo-3 { background-image: url(/static/images/logo-3.jpg); bottom: 0; left: 0; }
 .photo-4 { background-image: url(/static/images/logo-4.jpg); bottom: 0; right: 0; }
 
+.collage-plate-num {
+  position: absolute;
+  font-family: 'Jost', ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.94);
+  background: rgba(15, 23, 42, 0.68);
+  padding: 3px 5px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.photo-1 .collage-plate-num { top: 7px; left: 7px; }
+.photo-2 .collage-plate-num { top: 7px; right: 7px; }
+.photo-3 .collage-plate-num { bottom: 7px; left: 7px; }
+.photo-4 .collage-plate-num { top: 7px; right: 7px; }
+
 .overlay-element {
   display: flex;
   align-items: center;
-  gap: clamp(10px, 1.1vw, 16px);
+  gap: clamp(12px, 1.25vw, 18px);
   position: absolute;
   bottom: 4%;
   right: 0;
-  padding: clamp(10px, 1.2vw, 16px) clamp(14px, 1.5vw, 22px);
+  z-index: 6;
+  padding: clamp(11px, 1.25vw, 16px) clamp(16px, 1.6vw, 24px);
   background: var(--color-surface);
   border: 1px solid var(--color-surface-border);
   border-inline-start: 3px solid var(--color-orange);
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14);
+}
+
+html.cad-dark .overlay-element {
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
 }
 
 .overlay-element strong {
-  font-size: clamp(30px, 3.6vw, 52px);
+  font-family: 'Jost', ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: clamp(30px, 3.4vw, 48px);
   font-weight: 600;
-  line-height: 1;
+  line-height: 0.95;
   letter-spacing: -0.04em;
   color: var(--color-graphite);
 }
 
+.overlay-divider {
+  width: 1px;
+  align-self: stretch;
+  min-height: 32px;
+  background: var(--color-surface-border);
+  flex-shrink: 0;
+}
+
+.overlay-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
 .overlay-element p {
   max-width: 12ch;
-  font-size: clamp(12px, 1.05vw, 16px);
-  line-height: 1.3;
+  font-size: clamp(12px, 1.05vw, 15px);
+  line-height: 1.25;
   color: var(--color-ink-secondary);
+}
+
+.overlay-meta {
+  font-family: 'Jost', ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  color: var(--color-ink-muted);
+  white-space: nowrap;
+}
+
+html.cad-blueprint .overlay-element {
+  border-inline-start-color: #38BDF8;
 }
 
 .service-heading, .section-1-right {
@@ -1597,7 +1707,10 @@ html.cad-blueprint .service-pillar.is-epc .service-pillar-body h2 {
     gap: 8px;
   }
   .overlay-element strong { font-size: 24px; }
+  .overlay-divider { min-height: 24px; }
   .overlay-element p { font-size: 11px; max-width: 11ch; }
+  .overlay-meta { font-size: 8.5px; }
+  .collage-plate-num { font-size: 8px; padding: 2px 4px; }
   .service-group-title { font-size: 18px; }
   .services-list { gap: 6px; }
   .services-list li { font-size: 14px; }

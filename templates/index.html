@@ -522,18 +522,30 @@
             <!-- სექცია 1-ის მარცხენა ნაწილი - ფოტოების გალერეა -->
             <div class="section-1-left" data-cad-surface>
                 <div class="section-1-left-content">
+                    <svg class="collage-frame-svg" viewBox="0 0 360 360" fill="none" aria-hidden="true">
+                        <rect class="collage-contour-inner" x="14" y="14" width="332" height="332" />
+                        <path class="collage-corner-accent" d="M 4 36 V 4 H 36" />
+                        <path class="collage-corner" d="M 324 4 H 356 V 36" />
+                        <path class="collage-corner" d="M 4 324 V 356 H 36" />
+                        <path class="collage-corner" d="M 324 356 H 356 V 324" />
+                    </svg>
                     {% for number in range(1, 5) %}
                     <div class="photo-{{ number }} cad-object" aria-hidden="true">
                         {% for corner in ['nw', 'ne', 'se', 'sw'] %}
                         <span class="cad-corner" data-corner="{{ corner }}"></span>
                         {% endfor %}
+                        <span class="collage-plate-num">0{{ number }}</span>
                     </div>
                     {% endfor %}
                 </div>
                 <!-- გამოცდილების წლების ოვერლეი -->
                 <div class="overlay-element cad-object">
                     <strong>30+</strong>
-                    <p>წლის გამოცდილება</p>
+                    <span class="overlay-divider" aria-hidden="true"></span>
+                    <div class="overlay-copy">
+                        <p>წლის გამოცდილება</p>
+                        <span class="overlay-meta">თბილისი · 1:100</span>
+                    </div>
                 </div>
             </div>
 
