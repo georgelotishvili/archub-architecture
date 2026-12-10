@@ -127,7 +127,7 @@
             historyList.replaceChildren();
             if (!sessionsCache.length) {
                 const emp = document.createElement('div');
-                emp.style.cssText = 'font-size:12px;color:var(--aia-muted);padding:4px 0;';
+                emp.style.cssText = 'font-size:14px;color:var(--aia-muted);padding:6px 0;';
                 emp.textContent = 'წინა დიალოგები ჯერ არ არის.';
                 historyList.appendChild(emp);
                 return;

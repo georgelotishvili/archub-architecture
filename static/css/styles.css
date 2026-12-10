@@ -2510,7 +2510,7 @@ html.cad-blueprint .service-pillar.is-epc .service-pillar-body h2 {
 }
 
 .contact-field label {
-  font-size: 12.5px;
+  font-size: 14.5px;
   font-weight: 600;
   color: var(--color-ink-secondary);
 }
@@ -2518,11 +2518,11 @@ html.cad-blueprint .service-pillar.is-epc .service-pillar-body h2 {
 .contact-field input,
 .contact-field textarea {
   width: 100%;
-  padding: 11px 13px;
+  padding: 12px 14px;
   border: 1px solid var(--color-surface-border-strong);
   background: var(--color-surface);
   color: var(--color-graphite);
-  font-size: 14px;
+  font-size: 15.5px;
   line-height: 1.5;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -2548,7 +2548,7 @@ html.cad-blueprint .service-pillar.is-epc .service-pillar-body h2 {
 }
 
 .contact-form-status {
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 500;
   flex: 1;
   min-width: 180px;
@@ -2561,12 +2561,12 @@ html.cad-dark .contact-form-status.is-err { color: #F87171; }
 
 .contact-send-btn {
   appearance: none;
-  height: 44px;
-  padding: 0 22px;
+  height: 46px;
+  padding: 0 24px;
   border: 1px solid var(--color-orange);
   background: var(--color-orange);
   color: #FFFFFF;
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
@@ -2884,12 +2884,12 @@ html.cad-blueprint .contact-sheet-dot {
 
 .auth-form--compact .form-group label {
   margin-bottom: 6px;
-  font-size: 13px;
+  font-size: 14.5px;
 }
 
 .auth-form--compact .form-group input {
-  padding: 10px 12px;
-  font-size: 14.5px;
+  padding: 12px 14px;
+  font-size: 16px;
 }
 
 .auth-form-row {
@@ -2918,9 +2918,9 @@ html.cad-blueprint .contact-sheet-dot {
   border: 1px solid var(--color-surface-border);
   background: var(--color-page-bg);
   color: var(--color-ink-secondary);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
-  padding: 4px 8px;
+  padding: 5px 10px;
   cursor: pointer;
   line-height: 1.2;
   transition: border-color 0.2s ease, color 0.2s ease;
@@ -2933,13 +2933,13 @@ html.cad-blueprint .contact-sheet-dot {
 
 .auth-inline-error {
   margin-bottom: 14px;
-  padding: 10px 12px;
+  padding: 11px 14px;
   border: 1px solid rgba(197, 48, 48, 0.4);
   border-left: 3px solid #c53030;
   background: rgba(197, 48, 48, 0.08);
   color: #b91c1c;
-  font-size: 13px;
-  line-height: 1.45;
+  font-size: 14.5px;
+  line-height: 1.5;
 }
 
 html.cad-dark .auth-inline-error {

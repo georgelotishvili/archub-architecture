@@ -111,7 +111,9 @@ body {
     linear-gradient(to right, var(--adm-grid) 1px, transparent 1px),
     linear-gradient(to bottom, var(--adm-grid) 1px, transparent 1px);
   background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
-  line-height: 1.5;
+  font-size: 16px;
+  line-height: 1.55;
+  font-synthesis-weight: none;
   overflow-x: hidden;
 }
 
@@ -147,22 +149,22 @@ html.cad-blueprint .logo-svg path[fill="#FF6633"] {
 }
 
 .admin-header-container {
-  max-width: 1580px;
+  max-width: 1680px;
   width: 96%;
   margin: 0 auto;
-  min-height: 58px;
-  padding: 8px 0;
+  min-height: 68px;
+  padding: 10px 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px 18px;
+  gap: 14px 20px;
   flex-wrap: wrap;
 }
 
 .admin-brand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   flex-shrink: 0;
 }
 
@@ -172,7 +174,7 @@ html.cad-blueprint .logo-svg path[fill="#FF6633"] {
 }
 
 .logo-svg {
-  width: 132px;
+  width: 158px;
   height: auto;
   display: block;
   transform: translateY(-8%);
@@ -180,11 +182,11 @@ html.cad-blueprint .logo-svg path[fill="#FF6633"] {
 
 .admin-studio-pill {
   font-family: 'Jost', ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 10.5px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  padding: 3px 9px;
+  padding: 5px 11px;
   background: var(--adm-dark);
   color: #F1F5F9;
   border-left: 3px solid var(--adm-orange);
@@ -193,11 +195,11 @@ html.cad-blueprint .logo-svg path[fill="#FF6633"] {
 .admin-header-nav {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 9px;
   flex-wrap: wrap;
 }
 
-/* Row 2: Full-Width Horizontal 6-Tab Bar (Dark Architectural Scale Strip) */
+/* Row 2: Full-Width Horizontal 7-Tab Bar (Dark Architectural Scale Strip) */
 .admin-tabbar-wrap {
   background: var(--adm-dark);
   border-top: 1px solid var(--adm-dark-border);
@@ -205,7 +207,7 @@ html.cad-blueprint .logo-svg path[fill="#FF6633"] {
 }
 
 .admin-tabbar-inner {
-  max-width: 1580px;
+  max-width: 1680px;
   width: 96%;
   margin: 0 auto;
   display: flex;
@@ -217,7 +219,7 @@ html.cad-blueprint .logo-svg path[fill="#FF6633"] {
 .admin-tabbar {
   display: flex;
   align-items: stretch;
-  gap: 2px;
+  gap: 3px;
   overflow-x: auto;
   scrollbar-width: none;
   flex: 1;
@@ -229,17 +231,17 @@ html.cad-blueprint .logo-svg path[fill="#FF6633"] {
 
 .admin-tab-btn {
   appearance: none;
-  height: 44px;
-  padding: 0 14px;
+  height: 52px;
+  padding: 0 16px;
   border: 0;
-  border-bottom: 2px solid transparent;
+  border-bottom: 3px solid transparent;
   background: transparent;
-  color: rgba(226, 232, 240, 0.8);
-  font-size: 12.5px;
+  color: rgba(226, 232, 240, 0.86);
+  font-size: 15px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   white-space: nowrap;
   cursor: pointer;
   transition: color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
@@ -247,20 +249,20 @@ html.cad-blueprint .logo-svg path[fill="#FF6633"] {
 
 .admin-tab-btn:hover {
   color: #FFFFFF;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .admin-tab-btn.is-active {
   color: #FFFFFF;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.1);
   border-bottom-color: var(--adm-orange);
 }
 
 .admin-nav-num {
   font-family: 'Jost', ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 10.5px;
+  font-size: 13px;
   font-weight: 700;
-  color: rgba(148, 163, 184, 0.85);
+  color: rgba(148, 163, 184, 0.9);
 }
 
 .admin-tab-btn.is-active .admin-nav-num {
@@ -269,12 +271,12 @@ html.cad-blueprint .logo-svg path[fill="#FF6633"] {
 
 .admin-nav-badge {
   font-family: 'Jost', ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 10.5px;
+  font-size: 13px;
   font-weight: 700;
-  padding: 1px 6px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: #E2E8F0;
+  padding: 2px 8px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #F1F5F9;
 }
 
 .admin-nav-badge.is-alert {
@@ -286,18 +288,18 @@ html.cad-blueprint .logo-svg path[fill="#FF6633"] {
 .admin-operator-meta {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   font-family: 'Jost', ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 11.5px;
-  color: #94A3B8;
+  font-size: 14px;
+  color: #CBD5E1;
   white-space: nowrap;
   flex-shrink: 0;
 }
 
 /* Legacy ruler strip (used on /admin/users & /admin/user/<id>) */
 .admin-ruler-strip {
-  min-height: 36px;
-  padding: 4px 0;
+  min-height: 44px;
+  padding: 6px 0;
   background: var(--adm-dark);
   border-top: 1px solid var(--adm-dark-border);
   border-bottom: 1px solid var(--adm-dark-border);
@@ -307,17 +309,17 @@ html.cad-blueprint .logo-svg path[fill="#FF6633"] {
 }
 
 .admin-ruler-inner {
-  max-width: 1580px;
+  max-width: 1680px;
   width: 96%;
   margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px 16px;
+  gap: 8px 18px;
   font-family: 'Jost', ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 11.5px;
-  letter-spacing: 0.06em;
+  font-size: 14px;
+  letter-spacing: 0.05em;
 }
 
 .admin-ruler-status {
@@ -336,13 +338,13 @@ html.cad-blueprint .logo-svg path[fill="#FF6633"] {
 /* ===== Buttons ===== */
 .adm-btn {
   appearance: none;
-  height: 36px;
-  padding: 0 13px;
+  height: 44px;
+  padding: 0 18px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  font-size: 12.5px;
+  gap: 7px;
+  font-size: 15px;
   font-weight: 600;
   border: 1px solid var(--adm-border-strong);
   background: var(--adm-card);
@@ -398,9 +400,9 @@ html.cad-blueprint .adm-btn.is-primary {
 }
 
 .adm-btn.is-sm {
-  height: 31px;
-  padding: 0 11px;
-  font-size: 12px;
+  height: 38px;
+  padding: 0 14px;
+  font-size: 14px;
 }
 
 .adm-btn:disabled {
@@ -410,26 +412,26 @@ html.cad-blueprint .adm-btn.is-primary {
 
 /* ===== Main Full-Width Studio Shell ===== */
 .admin-shell {
-  max-width: 1580px;
+  max-width: 1680px;
   width: 96%;
-  margin: 18px auto 40px;
+  margin: 22px auto 48px;
 }
 
 .admin-shell.is-single-col {
-  max-width: 1420px;
+  max-width: 1560px;
 }
 
 .admin-workspace {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
 }
 
 .admin-section {
   background: var(--adm-surface);
   border: 1px solid var(--adm-border);
-  padding: clamp(16px, 2vw, 24px);
+  padding: clamp(20px, 2.4vw, 30px);
 }
 
 .admin-section-head {
@@ -437,45 +439,47 @@ html.cad-blueprint .adm-btn.is-primary {
   align-items: flex-end;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px 18px;
-  padding-bottom: 14px;
-  margin-bottom: 18px;
+  gap: 14px 20px;
+  padding-bottom: 16px;
+  margin-bottom: 22px;
   border-bottom: 1px solid var(--adm-border);
 }
 
 .admin-section-head h2 {
   font-family: 'BPG Nino Mtavruli Bold', sans-serif;
-  font-size: 20px;
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
   color: var(--adm-ink);
-  margin: 0 0 2px;
+  margin: 0 0 4px;
 }
 
 .admin-section-head p {
-  font-size: 12.5px;
+  font-size: 15px;
   color: var(--adm-muted);
 }
 
 .admin-toolbar-right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
 .adm-seg-filter {
   display: inline-flex;
-  gap: 6px;
+  gap: 8px;
 }
 
 .admin-search-input {
-  height: 34px;
-  width: 240px;
+  height: 42px;
+  width: 280px;
   max-width: 100%;
-  padding: 0 11px;
+  padding: 0 14px;
   border: 1px solid var(--adm-border-strong);
   background: var(--adm-card);
   color: var(--adm-ink);
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .admin-search-input:focus {
@@ -487,8 +491,8 @@ html.cad-blueprint .adm-btn.is-primary {
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 18px;
+  gap: 16px;
+  margin-bottom: 22px;
 }
 
 .kpi-card {
@@ -496,10 +500,10 @@ html.cad-blueprint .adm-btn.is-primary {
   text-align: left;
   background: var(--adm-card);
   border: 1px solid var(--adm-border);
-  padding: 15px 16px;
+  padding: 20px 22px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   cursor: pointer;
   transition: border-color 0.16s ease, transform 0.16s ease;
 }
@@ -514,28 +518,28 @@ html.cad-blueprint .adm-btn.is-primary {
 }
 
 .kpi-label {
-  font-size: 11.5px;
+  font-size: 14.5px;
   font-weight: 600;
   color: var(--adm-muted);
 }
 
 .kpi-value {
   font-family: 'Jost', ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 26px;
+  font-size: 36px;
   font-weight: 700;
   line-height: 1.1;
   color: var(--adm-ink);
 }
 
 .kpi-sub {
-  font-size: 11.5px;
+  font-size: 14px;
   color: var(--adm-ink-2);
 }
 
 .overview-split {
   display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-  gap: 16px;
+  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+  gap: 20px;
   align-items: start;
 }
 
@@ -543,22 +547,24 @@ html.cad-blueprint .adm-btn.is-primary {
 .overview-inbox-panel {
   background: var(--adm-card);
   border: 1px solid var(--adm-border);
-  padding: 16px;
+  padding: 22px;
 }
 
 .overview-subhead {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-  padding-bottom: 10px;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--adm-border);
 }
 
 .overview-subhead h3 {
   font-family: 'BPG Nino Mtavruli Bold', sans-serif;
-  font-size: 16px;
+  font-size: 21px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
   color: var(--adm-ink);
   margin: 0;
 }
@@ -566,7 +572,7 @@ html.cad-blueprint .adm-btn.is-primary {
 .quick-actions-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 12px;
 }
 
 .quick-action-tile {
@@ -574,10 +580,10 @@ html.cad-blueprint .adm-btn.is-primary {
   text-align: left;
   background: var(--adm-surface);
   border: 1px solid var(--adm-border);
-  padding: 14px;
+  padding: 18px 20px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   cursor: pointer;
   color: var(--adm-ink);
   transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
@@ -599,7 +605,7 @@ html.cad-blueprint .adm-btn.is-primary {
 
 .quick-action-code {
   font-family: 'Jost', ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 10.5px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.1em;
   color: var(--adm-orange);
@@ -607,20 +613,23 @@ html.cad-blueprint .adm-btn.is-primary {
 
 .quick-action-tile strong {
   font-family: 'BPG Nino Mtavruli Bold', sans-serif;
-  font-size: 14.5px;
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
   color: var(--adm-ink);
 }
 
 .quick-action-tile span:last-child {
-  font-size: 11.5px;
+  font-size: 14px;
+  line-height: 1.45;
   color: var(--adm-muted);
 }
 
-/* ===== 4-Column Compact Portfolio Cards Grid ===== */
+/* ===== Portfolio Cards Grid ===== */
 .cards-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
 }
 
 .card-item {
@@ -659,33 +668,33 @@ html.cad-blueprint .adm-btn.is-primary {
 
 .card-plate-tag {
   position: absolute;
-  top: 8px;
-  left: 8px;
-  background: rgba(15, 23, 42, 0.84);
+  top: 10px;
+  left: 10px;
+  background: rgba(15, 23, 42, 0.86);
   color: #F1F5F9;
   font-family: 'Jost', ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 10.5px;
+  font-size: 13px;
   font-weight: 700;
-  padding: 2px 6px;
+  padding: 3px 9px;
   border: 1px solid rgba(255, 255, 255, 0.18);
 }
 
 .card-photos-tag {
   position: absolute;
-  bottom: 8px;
-  right: 8px;
-  background: rgba(15, 23, 42, 0.84);
+  bottom: 10px;
+  right: 10px;
+  background: rgba(15, 23, 42, 0.86);
   color: #F1F5F9;
-  font-size: 10.5px;
+  font-size: 13px;
   font-weight: 600;
-  padding: 2px 7px;
+  padding: 3px 9px;
 }
 
 .card-details {
-  padding: 11px 13px 9px;
+  padding: 15px 16px 12px;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 5px;
   flex: 1;
 }
 
@@ -693,8 +702,8 @@ html.cad-blueprint .adm-btn.is-primary {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
-  font-size: 10.5px;
+  gap: 8px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--adm-muted);
 }
@@ -708,31 +717,33 @@ html.cad-blueprint .adm-btn.is-primary {
 
 .card-title-line {
   font-family: 'BPG Nino Mtavruli Bold', sans-serif;
-  font-size: 14.5px;
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 0.015em;
   color: var(--adm-ink);
-  line-height: 1.28;
+  line-height: 1.3;
 }
 
 .card-loc-line {
-  font-size: 11.5px;
+  font-size: 14px;
   color: var(--adm-muted);
 }
 
 .card-actions {
-  padding: 9px 13px 11px;
+  padding: 12px 16px 14px;
   border-top: 1px solid var(--adm-border);
   display: flex;
-  gap: 7px;
+  gap: 9px;
 }
 
 .edit-btn,
 .delete-btn {
   flex: 1;
-  height: 31px;
+  height: 38px;
   border: 1px solid var(--adm-border-strong);
   background: var(--adm-surface);
   color: var(--adm-ink);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
@@ -774,11 +785,11 @@ html.cad-blueprint .adm-btn.is-primary {
   background: var(--adm-card);
 }
 
-/* ===== 4-Column Compact Carousel Grid (Fixed Badge Positioning + Inline Order) ===== */
+/* ===== Carousel Grid (Spacious 3-Column Readable Layout) ===== */
 .carousel-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
 }
 
 .carousel-card {
@@ -806,11 +817,11 @@ html.cad-blueprint .adm-btn.is-primary {
 
 .carousel-card-status {
   position: absolute;
-  top: 8px;
-  left: 8px;
+  top: 10px;
+  left: 10px;
   z-index: 2;
-  padding: 2px 8px;
-  font-size: 10.5px;
+  padding: 3px 10px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.03em;
 }
@@ -827,30 +838,30 @@ html.cad-blueprint .adm-btn.is-primary {
 
 .carousel-card-id {
   position: absolute;
-  bottom: 8px;
-  right: 8px;
+  bottom: 10px;
+  right: 10px;
   z-index: 2;
-  padding: 2px 7px;
-  background: rgba(15, 23, 42, 0.82);
+  padding: 3px 9px;
+  background: rgba(15, 23, 42, 0.85);
   color: #F1F5F9;
   font-family: 'Jost', ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 10.5px;
+  font-size: 13px;
   font-weight: 700;
 }
 
 .carousel-card-content {
-  padding: 11px 13px;
+  padding: 15px 16px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .carousel-order-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  font-size: 12px;
+  gap: 10px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--adm-ink-2);
 }
@@ -858,29 +869,29 @@ html.cad-blueprint .adm-btn.is-primary {
 .carousel-order-controls {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
 }
 
 .carousel-order-input {
-  width: 58px;
-  height: 28px;
-  padding: 0 6px;
+  width: 68px;
+  height: 36px;
+  padding: 0 8px;
   border: 1px solid var(--adm-border-strong);
   background: var(--adm-surface);
   color: var(--adm-ink);
   text-align: center;
   font-family: 'Jost', ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 12.5px;
+  font-size: 14.5px;
   font-weight: 700;
 }
 
 .carousel-order-save {
-  height: 28px;
-  padding: 0 9px;
+  height: 36px;
+  padding: 0 12px;
   border: 1px solid var(--adm-border-strong);
   background: var(--adm-dark);
   color: #FFFFFF;
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -892,16 +903,16 @@ html.cad-blueprint .adm-btn.is-primary {
 
 .carousel-card-actions {
   display: flex;
-  gap: 7px;
+  gap: 9px;
 }
 
 .carousel-btn {
   flex: 1;
-  height: 30px;
+  height: 38px;
   border: 1px solid var(--adm-border-strong);
   background: var(--adm-surface);
   color: var(--adm-ink);
-  font-size: 11.5px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
@@ -954,11 +965,13 @@ html.cad-blueprint .adm-btn.is-primary {
 
 .carousel-add-card h3 {
   font-family: 'BPG Nino Mtavruli Bold', sans-serif;
-  font-size: 14.5px;
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
 }
 
 .carousel-add-card p {
-  font-size: 11.5px;
+  font-size: 14px;
   color: var(--adm-muted);
 }
 
@@ -973,12 +986,12 @@ html.cad-blueprint .adm-btn.is-primary {
 .admin-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .admin-table th,
 .admin-table td {
-  padding: 11px 13px;
+  padding: 14px 16px;
   text-align: left;
   border-bottom: 1px solid var(--adm-border);
   vertical-align: middle;
@@ -986,9 +999,9 @@ html.cad-blueprint .adm-btn.is-primary {
 
 .admin-table th {
   background: var(--adm-surface);
-  font-size: 11px;
+  font-size: 13.5px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--adm-muted);
   white-space: nowrap;
@@ -1000,9 +1013,9 @@ html.cad-blueprint .adm-btn.is-primary {
 
 .role-pill {
   display: inline-block;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  padding: 2px 8px;
+  padding: 4px 10px;
   border: 1px solid var(--adm-border-strong);
   background: var(--adm-bg);
   color: var(--adm-ink-2);
@@ -1029,9 +1042,9 @@ html.cad-blueprint .adm-btn.is-primary {
 
 .num-pill {
   font-family: 'Jost', ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
-  padding: 2px 7px;
+  padding: 3px 9px;
   background: var(--adm-bg);
   border: 1px solid var(--adm-border);
   color: var(--adm-ink);
@@ -1042,16 +1055,16 @@ html.cad-blueprint .adm-btn.is-primary {
 .inbox-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .inbox-card {
   background: var(--adm-card);
   border: 1px solid var(--adm-border);
-  padding: 14px 16px;
+  padding: 18px 20px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .inbox-card.is-unread {
@@ -1063,55 +1076,55 @@ html.cad-blueprint .adm-btn.is-primary {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
 }
 
 .inbox-sender {
   font-weight: 700;
   color: var(--adm-ink);
-  font-size: 13.5px;
+  font-size: 16px;
 }
 
 .inbox-date {
   font-family: 'Jost', ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 11px;
+  font-size: 13.5px;
   color: var(--adm-muted);
 }
 
 .inbox-message {
-  font-size: 13px;
+  font-size: 15.5px;
   color: var(--adm-ink-2);
   white-space: pre-wrap;
-  line-height: 1.55;
+  line-height: 1.6;
 }
 
 .inbox-actions {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 9px;
   flex-wrap: wrap;
 }
 
 .upload-panel {
   background: var(--adm-card);
   border: 1px solid var(--adm-border);
-  padding: 16px;
-  margin-bottom: 16px;
+  padding: 20px;
+  margin-bottom: 18px;
   display: grid;
   grid-template-columns: minmax(210px, 0.9fr) minmax(220px, 1.15fr) minmax(240px, 1.15fr) auto;
-  gap: 12px;
+  gap: 14px;
   align-items: end;
 }
 
 .adm-field {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
   min-width: 0;
 }
 
 .adm-field label {
-  font-size: 11.5px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--adm-ink-2);
 }
@@ -1120,16 +1133,16 @@ html.cad-blueprint .adm-btn.is-primary {
 .adm-field select,
 .adm-field textarea {
   width: 100%;
-  padding: 8px 11px;
+  padding: 10px 13px;
   border: 1px solid var(--adm-border-strong);
   background: var(--adm-surface);
   color: var(--adm-ink);
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .adm-field input,
 .adm-field select {
-  height: 36px;
+  height: 44px;
 }
 
 .adm-field input:focus,
@@ -1144,7 +1157,7 @@ html.cad-blueprint .adm-btn.is-primary {
   position: relative;
   display: flex;
   align-items: center;
-  height: 36px;
+  height: 44px;
   border: 1px solid var(--adm-border-strong);
   background: var(--adm-surface);
   overflow: hidden;
@@ -1162,12 +1175,12 @@ html.cad-blueprint .adm-btn.is-primary {
 
 .adm-file-trigger {
   height: 100%;
-  padding: 0 12px;
+  padding: 0 14px;
   display: inline-flex;
   align-items: center;
   background: var(--adm-dark);
   color: #FFFFFF !important;
-  font-size: 11.5px !important;
+  font-size: 13.5px !important;
   font-weight: 600;
   white-space: nowrap;
   flex-shrink: 0;
@@ -1175,8 +1188,8 @@ html.cad-blueprint .adm-btn.is-primary {
 }
 
 .adm-file-name {
-  padding: 0 10px;
-  font-size: 12px;
+  padding: 0 12px;
+  font-size: 14px;
   color: var(--adm-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -1203,7 +1216,7 @@ html.cad-blueprint .adm-btn.is-primary {
   border: 1px solid var(--adm-border-strong);
   box-shadow: 0 18px 48px rgba(0, 0, 0, 0.36);
   width: 100%;
-  max-width: 880px;
+  max-width: 960px;
   max-height: 92vh;
   max-height: 92dvh;
   display: flex;
@@ -1212,36 +1225,38 @@ html.cad-blueprint .adm-btn.is-primary {
 }
 
 .adm-modal.is-sm {
-  max-width: 480px;
+  max-width: 540px;
 }
 
 .adm-modal-head {
-  padding: 15px 20px;
+  padding: 18px 24px;
   background: var(--adm-card);
   border-bottom: 1px solid var(--adm-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
   flex-shrink: 0;
 }
 
 .adm-modal-head h2,
 .adm-modal-head h3 {
   font-family: 'BPG Nino Mtavruli Bold', sans-serif;
-  font-size: 18px;
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
   color: var(--adm-ink);
   margin: 0;
 }
 
 .adm-modal-close {
   appearance: none;
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   border: 1px solid var(--adm-border-strong);
   background: var(--adm-surface);
   color: var(--adm-ink);
-  font-size: 20px;
+  font-size: 22px;
   line-height: 1;
   cursor: pointer;
   display: inline-flex;
@@ -1331,29 +1346,29 @@ html.cad-blueprint .adm-btn.is-primary {
 
 .photo-item-badge {
   position: absolute;
-  top: 6px;
-  left: 6px;
+  top: 7px;
+  left: 7px;
   background: var(--adm-orange);
   color: #FFFFFF;
-  padding: 2px 7px;
-  font-size: 10.5px;
+  padding: 3px 8px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 
 .photo-item-controls {
-  padding: 8px 9px;
+  padding: 9px 11px;
   background: var(--adm-surface);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
 }
 
 .photo-item-main-label {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 11.5px;
+  gap: 6px;
+  font-size: 13.5px;
   color: var(--adm-ink-2);
   cursor: pointer;
 }
@@ -1367,47 +1382,47 @@ html.cad-blueprint .adm-btn.is-primary {
 .crm-header-card {
   background: var(--adm-card);
   border: 1px solid var(--adm-border);
-  padding: 20px;
+  padding: 24px;
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  gap: 20px;
-  margin-bottom: 18px;
+  gap: 24px;
+  margin-bottom: 20px;
 }
 
 .crm-info-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 12px;
+  gap: 14px;
+  margin-top: 14px;
 }
 
 .crm-info-item span {
   display: block;
-  font-size: 10.5px;
+  font-size: 13px;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: var(--adm-muted);
 }
 
 .crm-info-item strong {
-  font-size: 13.5px;
+  font-size: 16px;
   color: var(--adm-ink);
 }
 
 .crm-controls-box {
   background: var(--adm-surface);
   border: 1px solid var(--adm-border);
-  padding: 16px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 13px;
 }
 
 .crm-role-toggle {
   display: flex;
   align-items: center;
-  gap: 9px;
-  font-size: 12.5px;
+  gap: 10px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--adm-ink);
   cursor: pointer;
@@ -1415,19 +1430,19 @@ html.cad-blueprint .adm-btn.is-primary {
 
 .crm-tabs {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   flex-wrap: wrap;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 
 .crm-tab-btn {
   appearance: none;
-  height: 36px;
-  padding: 0 14px;
+  height: 44px;
+  padding: 0 18px;
   border: 1px solid var(--adm-border);
   background: var(--adm-card);
   color: var(--adm-ink-2);
-  font-size: 12.5px;
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -1441,35 +1456,36 @@ html.cad-blueprint .adm-btn.is-primary {
   background: var(--adm-dark);
   border-color: var(--adm-dark-border);
   color: #FFFFFF;
-  box-shadow: inset 0 -2px 0 var(--adm-orange);
+  box-shadow: inset 0 -3px 0 var(--adm-orange);
 }
 
 .crm-record-card {
   background: var(--adm-card);
   border: 1px solid var(--adm-border);
-  padding: 18px;
-  margin-bottom: 14px;
+  padding: 22px;
+  margin-bottom: 16px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .crm-messages-box {
   background: var(--adm-surface);
   border: 1px solid var(--adm-border);
-  padding: 12px;
-  max-height: 340px;
+  padding: 14px;
+  max-height: 380px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 10px;
 }
 
 .crm-msg {
-  padding: 10px 12px;
+  padding: 13px 15px;
   background: var(--adm-card);
   border: 1px solid var(--adm-border);
-  font-size: 13px;
+  font-size: 15px;
+  line-height: 1.6;
   white-space: pre-wrap;
 }
 
@@ -1482,18 +1498,18 @@ html.cad-blueprint .adm-btn.is-primary {
 }
 
 .crm-citations {
-  margin-top: 8px;
-  padding-top: 7px;
+  margin-top: 10px;
+  padding-top: 8px;
   border-top: 1px dashed var(--adm-border);
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 
 .crm-chip {
-  font-size: 11px;
+  font-size: 13.5px;
   font-weight: 600;
-  padding: 3px 8px;
+  padding: 4px 10px;
   background: var(--adm-surface);
   border: 1px solid var(--adm-border);
   color: var(--adm-ink-2);
@@ -1502,7 +1518,7 @@ html.cad-blueprint .adm-btn.is-primary {
 .crm-renders-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 14px;
 }
 
 .crm-render-slot {
@@ -1514,7 +1530,7 @@ html.cad-blueprint .adm-btn.is-primary {
   align-items: center;
   justify-content: center;
   color: var(--adm-muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .crm-render-slot img {
@@ -1527,31 +1543,31 @@ html.cad-blueprint .adm-btn.is-primary {
 .crm-chips-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 8px;
 }
 
 .crm-floorplans-box {
-  padding: 10px 12px;
+  padding: 14px 16px;
   background: var(--adm-surface);
   border: 1px solid var(--adm-border);
-  font-size: 12.5px;
+  font-size: 14.5px;
   color: var(--adm-ink-2);
 }
 
 .crm-reply-bar {
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr) auto;
-  gap: 10px;
+  grid-template-columns: 220px minmax(0, 1fr) auto;
+  gap: 12px;
   align-items: end;
 }
 
 .adm-empty {
-  padding: 30px 18px;
+  padding: 36px 20px;
   text-align: center;
   background: var(--adm-card);
   border: 1px dashed var(--adm-border-strong);
   color: var(--adm-muted);
-  font-size: 13px;
+  font-size: 15.5px;
 }
 
 /* ===== Toast Banner (Bottom-Right so it NEVER overlaps header buttons) ===== */
@@ -1560,13 +1576,13 @@ html.cad-blueprint .adm-btn.is-primary {
   bottom: 20px;
   right: 20px;
   z-index: 12500;
-  max-width: 380px;
-  padding: 12px 18px;
+  max-width: 440px;
+  padding: 14px 20px;
   background: var(--adm-dark);
   color: #FFFFFF;
   border: 1px solid var(--adm-dark-border);
   border-left: 4px solid var(--adm-orange);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
 }
@@ -1581,86 +1597,88 @@ html.cad-blueprint .adm-btn.is-primary {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px 20px;
-  padding: 12px 16px;
+  gap: 14px 22px;
+  padding: 15px 20px;
   background: var(--adm-card);
   border: 1px solid var(--adm-border);
   border-left: 3px solid var(--adm-orange);
-  margin-bottom: 14px;
+  margin-bottom: 18px;
 }
 
 .ai-cfg-status-item {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   flex-wrap: wrap;
-  font-size: 12.5px;
+  font-size: 14.5px;
 }
 
 .ai-cfg-status-label {
   font-family: 'Jost', ui-monospace, monospace;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--adm-muted);
 }
 
 .ai-cfg-status-hint {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--adm-muted);
 }
 
 .ai-cfg-switch {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 12.5px;
+  gap: 9px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--adm-ink);
   cursor: pointer;
 }
 
 .ai-cfg-switch input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   accent-color: var(--adm-orange);
 }
 
 .ai-cfg-grid {
   display: grid;
-  grid-template-columns: minmax(320px, 440px) minmax(0, 1fr);
-  gap: 16px;
+  grid-template-columns: minmax(360px, 480px) minmax(0, 1fr);
+  gap: 20px;
   align-items: start;
 }
 
 .ai-cfg-panel {
   background: var(--adm-card);
   border: 1px solid var(--adm-border);
-  padding: 16px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .ai-cfg-panel-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding-bottom: 10px;
+  gap: 12px;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--adm-border);
 }
 
 .ai-cfg-panel-head h3 {
   font-family: 'BPG Nino Mtavruli Bold', sans-serif;
-  font-size: 15px;
+  font-size: 19px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
   color: var(--adm-ink);
 }
 
 .ai-cfg-panel .adm-field textarea {
   font-family: 'DejaVu Sans', sans-serif;
-  font-size: 12.5px;
-  line-height: 1.5;
+  font-size: 15px;
+  line-height: 1.6;
   resize: vertical;
 }
 
@@ -1692,8 +1710,14 @@ html.cad-blueprint .adm-btn.is-primary {
 }
 
 .ai-cfg-updated-meta {
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: var(--adm-muted);
+}
+
+@media (max-width: 1320px) {
+  .admin-operator-meta {
+    display: none;
+  }
 }
 
 @media (max-width: 1060px) {
@@ -1713,7 +1737,7 @@ html.cad-blueprint .adm-btn.is-primary {
 @media (max-width: 1240px) {
   .cards-grid,
   .carousel-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .upload-panel {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1731,9 +1755,6 @@ html.cad-blueprint .adm-btn.is-primary {
   .cards-grid,
   .carousel-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .admin-operator-meta {
-    display: none;
   }
 }
 
@@ -1775,7 +1796,7 @@ html.cad-blueprint .adm-btn.is-primary {
   }
   .admin-table--responsive td::before {
     content: attr(data-label);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
     text-transform: uppercase;
     color: var(--adm-muted);
@@ -1794,7 +1815,7 @@ html.cad-blueprint .adm-btn.is-primary {
 
 @media (max-width: 640px) {
   .logo-svg {
-    width: 112px;
+    width: 124px;
   }
   .admin-studio-pill {
     display: none;
@@ -1804,14 +1825,14 @@ html.cad-blueprint .adm-btn.is-primary {
     justify-content: flex-start;
   }
   .admin-header-nav .adm-btn {
-    height: 30px;
-    padding: 0 9px;
-    font-size: 11.5px;
+    height: 36px;
+    padding: 0 11px;
+    font-size: 13.5px;
   }
   .admin-tab-btn {
-    height: 40px;
-    padding: 0 11px;
-    font-size: 12px;
+    height: 44px;
+    padding: 0 13px;
+    font-size: 14px;
   }
   .kpi-grid,
   .quick-actions-grid,

@@ -157,7 +157,7 @@ function createAdminImagePlaceholder(message = 'ფოტო არ არის
     const placeholder = document.createElement('div');
     placeholder.className = 'image-placeholder';
     placeholder.textContent = message;
-    placeholder.style.cssText = 'width: 100%; height: 100%; min-height: 120px; background: var(--adm-surface); border: 1px dashed var(--adm-border-strong); display: flex; align-items: center; justify-content: center; color: var(--adm-muted); font-size: 13px; box-sizing: border-box;';
+    placeholder.style.cssText = 'width: 100%; height: 100%; min-height: 120px; background: var(--adm-surface); border: 1px dashed var(--adm-border-strong); display: flex; align-items: center; justify-content: center; color: var(--adm-muted); font-size: 14.5px; box-sizing: border-box;';
     return placeholder;
 }
 
@@ -353,7 +353,7 @@ function loadCardsList() {
     addCardItem.className = 'card-item is-add-card';
     addCardItem.setAttribute('role', 'button');
     addCardItem.tabIndex = 0;
-    addCardItem.innerHTML = '<div style="font-size:28px;color:var(--adm-orange);line-height:1;">+</div><strong style="font-size:15px;">ახალი პროექტის დამატება</strong><span style="font-size:12px;color:var(--adm-muted);">შექმნის ახალ ბარათს რედაქტირებისთვის</span>';
+    addCardItem.innerHTML = '<div style="font-size:32px;color:var(--adm-orange);line-height:1;">+</div><strong style="font-size:17px;">ახალი პროექტის დამატება</strong><span style="font-size:14px;color:var(--adm-muted);">შექმნის ახალ ბარათს რედაქტირებისთვის</span>';
     addCardItem.addEventListener('click', addNewCard);
     addCardItem.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); addNewCard(); }
@@ -1714,7 +1714,7 @@ function renderAdminUsersTable() {
         tr.innerHTML = `
             <td data-label="ID"><span class="num-pill">#${u.id}</span></td>
             <td data-label="კლიენტი"><strong></strong></td>
-            <td data-label="კონტაქტი"><div></div><div style="font-size:12px;color:var(--adm-muted);"></div></td>
+            <td data-label="კონტაქტი"><div></div><div style="font-size:14px;color:var(--adm-muted);"></div></td>
             <td data-label="სტატუსი"><span class="role-pill ${u.is_admin ? 'is-admin' : ''}">${u.is_admin ? 'ადმინი' : 'კლიენტი'}</span></td>
             <td data-label="AI კონს."><span class="num-pill">${u.consultations_count || 0}</span></td>
             <td data-label="სახლები"><span class="num-pill">${u.generated_count || 0}</span></td>
@@ -1825,7 +1825,7 @@ async function loadKnowledgeDocs() {
             const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td data-label="კოდი"><span class="num-pill"></span></td>
-                <td data-label="დოკუმენტი"><strong></strong><div style="font-size:11.5px;color:var(--adm-muted);"></div></td>
+                <td data-label="დოკუმენტი"><strong></strong><div style="font-size:14px;color:var(--adm-muted);"></div></td>
                 <td data-label="ფაილი"></td>
                 <td data-label="ზომა"></td>
                 <td data-label="სტატუსი"><span class="role-pill ${doc.is_active ? 'is-active' : ''}">${doc.is_active ? 'აქტიური' : 'გამორთული'}</span></td>

@@ -53,7 +53,7 @@
             <div class="crm-header-card">
                 <div>
                     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                        <h2 style="font-family:'BPG Nino Mtavruli Bold',sans-serif;font-size:23px;">{{ user.display_name() }}</h2>
+                        <h2 style="font-family:'BPG Nino Mtavruli Bold',sans-serif;font-size:26px;font-weight:400;letter-spacing:0.02em;">{{ user.display_name() }}</h2>
                         <span class="role-pill {% if user.is_admin %}is-admin{% endif %}" id="crmRoleBadge">{{ 'ადმინისტრატორი' if user.is_admin else 'კლიენტი' }}</span>
                     </div>
 
@@ -251,7 +251,7 @@
                             const row = document.createElement('div');
                             row.className = `crm-msg ${m.role === 'user' ? 'is-user' : 'is-assistant'}`;
                             const tag = document.createElement('strong');
-                            tag.style.cssText = 'display:block;font-size:11px;color:var(--adm-muted);margin-bottom:4px;';
+                            tag.style.cssText = 'display:block;font-size:13.5px;color:var(--adm-muted);margin-bottom:4px;';
                             tag.textContent = m.role === 'user' ? 'კლიენტი' : 'AI კონსულტანტი';
                             const txt = document.createElement('div');
                             txt.textContent = m.content || '';
@@ -375,7 +375,7 @@
                             const fpBox = document.createElement('div');
                             fpBox.className = 'crm-floorplans-box';
                             const fpTitle = document.createElement('strong');
-                            fpTitle.style.cssText = 'display:block;font-size:11.5px;color:var(--adm-ink);margin-bottom:6px;';
+                            fpTitle.style.cssText = 'display:block;font-size:14px;color:var(--adm-ink);margin-bottom:6px;';
                             fpTitle.textContent = `სართულების ესკიზური გეგმები (${g.floorplans.length})`;
                             fpBox.appendChild(fpTitle);
                             if (typeof window.createFloorplansGallery === 'function') {

@@ -7,9 +7,9 @@
 
 .profile-page.cabinet-shell {
   width: 94%;
-  max-width: 1520px;
+  max-width: 1680px;
   margin: 26px auto 52px;
-  padding: clamp(22px, 2.8vw, 38px);
+  padding: clamp(24px, 2.8vw, 40px);
   background: var(--color-surface);
   border: 1px solid var(--color-surface-border);
   box-shadow: var(--shadow-card);
@@ -55,7 +55,7 @@
   align-items: center;
   gap: 8px;
   font-family: 'Jost', ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 11px;
+  font-size: 13.5px;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -71,7 +71,9 @@
 
 .cabinet-hero h1 {
   font-family: 'BPG Nino Mtavruli Bold', sans-serif;
-  font-size: clamp(24px, 2.6vw, 34px);
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 400;
+  letter-spacing: 0.02em;
   line-height: 1.15;
   color: var(--color-graphite);
   margin: 0;
@@ -82,7 +84,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 8px 16px;
-  font-size: 13.5px;
+  font-size: 16px;
   color: var(--color-ink-secondary);
 }
 
@@ -94,29 +96,29 @@
   display: flex;
   align-items: stretch;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
 }
 
 .cabinet-kpi {
-  min-width: 112px;
-  padding: 10px 14px;
+  min-width: 138px;
+  padding: 13px 18px;
   background: var(--color-surface-elevated);
   border: 1px solid var(--color-surface-border);
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 
 .cabinet-kpi-num {
   font-family: 'Jost', ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 20px;
+  font-size: 28px;
   font-weight: 700;
   line-height: 1.1;
   color: var(--color-graphite);
 }
 
 .cabinet-kpi-label {
-  font-size: 11px;
+  font-size: 13.5px;
   color: var(--color-ink-muted);
   white-space: nowrap;
 }
@@ -124,19 +126,19 @@
 .cabinet-actions-bar {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   margin-left: 4px;
 }
 
 .cabinet-btn {
   appearance: none;
-  height: 40px;
-  padding: 0 15px;
+  height: 44px;
+  padding: 0 18px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  font-size: 13px;
+  gap: 8px;
+  font-size: 15px;
   font-weight: 600;
   border: 1px solid var(--color-surface-border-strong);
   background: var(--color-surface-elevated);
@@ -169,9 +171,9 @@
 }
 
 .cabinet-btn.is-sm {
-  height: 34px;
-  padding: 0 12px;
-  font-size: 12px;
+  height: 38px;
+  padding: 0 14px;
+  font-size: 14px;
 }
 
 .cabinet-btn:disabled {
@@ -184,24 +186,24 @@
   display: flex;
   align-items: stretch;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: 22px 0 26px;
+  gap: 10px;
+  margin: 24px 0 28px;
   border-bottom: 1px solid var(--color-surface-border);
-  padding-bottom: 16px;
+  padding-bottom: 18px;
 }
 
 .cabinet-tab-btn {
   appearance: none;
   position: relative;
-  height: 42px;
-  padding: 0 16px;
+  height: 48px;
+  padding: 0 20px;
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   border: 1px solid var(--color-surface-border);
   background: var(--color-surface-elevated);
   color: var(--color-ink-secondary);
-  font-size: 13.5px;
+  font-size: 15.5px;
   font-weight: 600;
   cursor: pointer;
   transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
@@ -209,16 +211,16 @@
 
 .cabinet-tab-index {
   font-family: 'Jost', ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--color-ink-muted);
 }
 
 .cabinet-tab-count {
   font-family: 'Jost', ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  padding: 2px 6px;
+  padding: 2px 8px;
   background: var(--color-page-bg);
   color: var(--color-graphite);
   border: 1px solid var(--color-surface-border);
@@ -262,51 +264,55 @@
 
 .cabinet-panel-head h2 {
   font-family: 'BPG Nino Mtavruli Bold', sans-serif;
-  font-size: 21px;
+  font-size: 25px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
   color: var(--color-graphite);
-  margin: 0 0 4px;
+  margin: 0 0 6px;
 }
 
 .cabinet-panel-head p {
-  font-size: 13.5px;
+  font-size: 15.5px;
   color: var(--color-ink-muted);
   margin: 0;
 }
 
 /* Empty & Loading States */
 .cabinet-empty {
-  padding: clamp(36px, 5vw, 60px) 24px;
+  padding: clamp(38px, 5vw, 64px) 26px;
   text-align: center;
   background: var(--color-surface-elevated);
   border: 1px dashed var(--color-surface-border-strong);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .cabinet-empty-tag {
   font-family: 'Jost', ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-orange);
-  padding: 3px 9px;
+  padding: 4px 11px;
   border: 1px solid var(--color-surface-border);
   background: var(--color-page-bg);
 }
 
 .cabinet-empty h3 {
   font-family: 'BPG Nino Mtavruli Bold', sans-serif;
-  font-size: 19px;
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
   color: var(--color-graphite);
   margin: 4px 0 0;
 }
 
 .cabinet-empty p {
-  max-width: 580px;
-  font-size: 13.5px;
+  max-width: 680px;
+  font-size: 16px;
   line-height: 1.65;
   color: var(--color-ink-muted);
 }
@@ -315,14 +321,14 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
-  margin-top: 6px;
+  gap: 9px;
+  margin-top: 8px;
 }
 
 .cabinet-chip {
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 600;
-  padding: 4px 10px;
+  padding: 5px 12px;
   background: var(--color-page-bg);
   border: 1px solid var(--color-surface-border);
   color: var(--color-ink-secondary);
@@ -332,16 +338,16 @@
 .consultation-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  gap: 20px;
 }
 
 .consultation-card {
   background: var(--color-surface-elevated);
   border: 1px solid var(--color-surface-border);
-  padding: 20px;
+  padding: 24px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -354,12 +360,14 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
 }
 
 .consultation-card-title {
   font-family: 'BPG Nino Mtavruli Bold', sans-serif;
-  font-size: 17px;
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: 0.015em;
   color: var(--color-graphite);
   line-height: 1.3;
 }
@@ -367,10 +375,10 @@
 .status-badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 11px;
+  gap: 6px;
+  font-size: 13px;
   font-weight: 700;
-  padding: 3px 9px;
+  padding: 4px 11px;
   white-space: nowrap;
   border: 1px solid var(--color-surface-border-strong);
   background: var(--color-page-bg);
@@ -400,42 +408,42 @@ html.cad-dark .status-badge.is-done {
 }
 
 .consultation-preview {
-  font-size: 13px;
-  line-height: 1.55;
+  font-size: 15.5px;
+  line-height: 1.6;
   color: var(--color-ink-secondary);
 }
 
 .architect-note-box {
-  padding: 11px 13px;
+  padding: 14px 16px;
   background: rgba(255, 102, 51, 0.07);
   border-left: 3px solid var(--color-orange);
-  font-size: 12.5px;
+  font-size: 14.5px;
   color: var(--color-graphite);
 }
 
 .architect-note-box strong {
   display: block;
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--color-orange);
-  margin-bottom: 3px;
+  margin-bottom: 4px;
 }
 
 .consultation-card-foot {
   margin-top: auto;
-  padding-top: 12px;
+  padding-top: 14px;
   border-top: 1px solid var(--color-surface-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
 }
 
 .consultation-meta-line {
   font-family: 'Jost', ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: var(--color-ink-muted);
 }
 
@@ -478,7 +486,7 @@ html.cad-dark .status-badge.is-done {
   align-items: center;
   justify-content: center;
   color: var(--color-ink-muted);
-  font-size: 12.5px;
+  font-size: 14.5px;
 }
 
 .generated-render-slot img {
@@ -554,39 +562,41 @@ html.cad-dark .status-badge.is-done {
 .profile-form-card {
   background: var(--color-surface-elevated);
   border: 1px solid var(--color-surface-border);
-  padding: 24px;
+  padding: 28px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
 
 .profile-form-card h3 {
   font-family: 'BPG Nino Mtavruli Bold', sans-serif;
-  font-size: 18px;
+  font-size: 21px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
   color: var(--color-graphite);
-  padding-bottom: 12px;
+  padding-bottom: 14px;
   border-bottom: 1px solid var(--color-surface-border);
 }
 
 .cabinet-field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
 }
 
 .cabinet-field label {
-  font-size: 12px;
+  font-size: 14.5px;
   font-weight: 600;
   color: var(--color-ink-secondary);
 }
 
 .cabinet-field input {
-  height: 40px;
-  padding: 0 12px;
+  height: 46px;
+  padding: 0 14px;
   border: 1px solid var(--color-surface-border-strong);
   background: var(--color-surface);
   color: var(--color-graphite);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .cabinet-field input[readonly],
@@ -598,13 +608,13 @@ html.cad-dark .status-badge.is-done {
 }
 
 .cabinet-field-hint {
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: var(--color-ink-muted);
 }
 
 .cabinet-field .pwd-field-wrap input {
   width: 100%;
-  padding-right: 78px;
+  padding-right: 88px;
 }
 
 .cabinet-field input:focus {
@@ -613,8 +623,8 @@ html.cad-dark .status-badge.is-done {
 }
 
 .cabinet-form-status {
-  font-size: 13px;
-  min-height: 18px;
+  font-size: 15px;
+  min-height: 22px;
 }
 
 .cabinet-form-status.is-ok {
@@ -668,23 +678,25 @@ html.cad-dark .cabinet-form-status.is-err {
 
 .cabinet-dialog-head h3 {
   font-family: 'BPG Nino Mtavruli Bold', sans-serif;
-  font-size: 18px;
+  font-size: 21px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
   margin: 0;
 }
 
 .cabinet-dialog-body {
-  padding: 20px 22px;
+  padding: 22px 24px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .chat-bubble {
-  padding: 14px 16px;
+  padding: 16px 18px;
   border: 1px solid var(--color-surface-border);
   background: var(--color-surface-elevated);
-  font-size: 13.5px;
+  font-size: 15.5px;
   line-height: 1.65;
   white-space: pre-wrap;
 }
@@ -699,7 +711,7 @@ html.cad-dark .cabinet-form-status.is-err {
 
 .chat-bubble-role {
   font-family: 'Jost', ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -771,8 +783,8 @@ html.cad-blueprint .cabinet-btn.is-primary {
   }
   .cabinet-kpi-label {
     white-space: normal;
-    line-height: 1.25;
-    font-size: 10.5px;
+    line-height: 1.3;
+    font-size: 12.5px;
   }
   .cabinet-actions-bar {
     grid-column: 1 / -1;
@@ -789,10 +801,10 @@ html.cad-blueprint .cabinet-btn.is-primary {
   .cabinet-tab-btn {
     width: 100%;
     height: auto;
-    min-height: 40px;
-    padding: 8px 10px;
+    min-height: 44px;
+    padding: 9px 12px;
     justify-content: flex-start;
-    font-size: 12px;
+    font-size: 14px;
   }
 }
 

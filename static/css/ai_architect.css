@@ -116,8 +116,8 @@ html.cad-blueprint {
   writing-mode: vertical-rl;
   transform: rotate(180deg);
   font-family: 'BPG Nino Mtavruli Bold', 'DejaVu Sans', sans-serif;
-  font-size: 12.5px;
-  font-weight: 700;
+  font-size: 14.5px;
+  font-weight: 400;
   letter-spacing: 0.08em;
   line-height: 1;
   white-space: nowrap;
@@ -145,7 +145,7 @@ html.cad-blueprint {
   top: 0;
   right: 0;
   bottom: 0;
-  width: min(500px, 100vw);
+  width: min(560px, 100%);
   z-index: 1190;
   background: var(--aia-bg);
   color: var(--aia-ink);
@@ -158,6 +158,7 @@ html.cad-blueprint {
   visibility: hidden;
   transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.26s;
   cursor: auto;
+  font-synthesis-weight: none;
 }
 
 .ai-arch-drawer.is-open {
@@ -180,19 +181,20 @@ html.cad-blueprint {
 .ai-arch-head {
   background: var(--aia-dark);
   color: #F8FAFC;
-  padding: 13px 16px;
+  padding: 15px 18px;
   border-bottom: 2px solid var(--aia-orange);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   flex-shrink: 0;
 }
 
 .ai-arch-head h2 {
   font-family: 'BPG Nino Mtavruli Bold', 'DejaVu Sans', sans-serif;
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 19px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
   color: #FFFFFF;
   margin: 0;
   line-height: 1.2;
@@ -201,23 +203,23 @@ html.cad-blueprint {
 .ai-arch-head-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   flex-shrink: 0;
 }
 
 .ai-arch-head-btn {
   appearance: none;
-  height: 30px;
-  padding: 0 10px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.06);
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.08);
   color: #F1F5F9;
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   transition: background-color 0.16s ease, border-color 0.16s ease;
 }
 
@@ -228,24 +230,24 @@ html.cad-blueprint {
 }
 
 .ai-arch-head-btn.is-close {
-  width: 30px;
+  width: 36px;
   padding: 0;
   justify-content: center;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 /* Session History Panel */
 .ai-arch-history {
   background: var(--aia-surface);
   border-bottom: 1px solid var(--aia-border);
-  padding: 10px 14px;
-  max-height: 210px;
+  padding: 12px 16px;
+  max-height: 230px;
   overflow-y: auto;
   flex-shrink: 0;
 }
 
 .ai-arch-history-title {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -256,7 +258,7 @@ html.cad-blueprint {
 .ai-arch-history-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
 }
 
 .ai-arch-history-item {
@@ -264,11 +266,11 @@ html.cad-blueprint {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 7px 10px;
+  padding: 9px 12px;
   border: 1px solid var(--aia-border);
   background: var(--aia-bg);
   cursor: pointer;
-  font-size: 12.5px;
+  font-size: 14.5px;
 }
 
 .ai-arch-history-item.is-active {
@@ -291,9 +293,9 @@ html.cad-blueprint {
   border: 0;
   background: transparent;
   color: var(--aia-muted);
-  font-size: 13px;
+  font-size: 15px;
   cursor: pointer;
-  padding: 2px 5px;
+  padding: 2px 6px;
 }
 
 .ai-arch-history-del:hover {
@@ -304,7 +306,7 @@ html.cad-blueprint {
 .ai-arch-brief-bar {
   background: var(--aia-surface);
   border-bottom: 1px solid var(--aia-border);
-  padding: 9px 15px;
+  padding: 11px 16px;
   flex-shrink: 0;
 }
 
@@ -313,9 +315,9 @@ html.cad-blueprint {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: var(--aia-ink-2);
-  margin-bottom: 6px;
+  margin-bottom: 7px;
 }
 
 .ai-arch-progress-pct {
@@ -349,8 +351,8 @@ html.cad-blueprint {
 }
 
 .ai-arch-brief-chip {
-  font-size: 11px;
-  padding: 2px 7px;
+  font-size: 13px;
+  padding: 3px 9px;
   background: var(--aia-muted-bg);
   border: 1px solid var(--aia-border);
   color: var(--aia-ink-2);
@@ -360,17 +362,17 @@ html.cad-blueprint {
 .ai-arch-messages {
   flex: 1;
   overflow-y: auto;
-  padding: 18px 16px 20px;
+  padding: 18px 18px 22px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .ai-arch-msg {
-  max-width: 88%;
-  padding: 12px 14px;
-  font-size: 14px;
-  line-height: 1.6;
+  max-width: 90%;
+  padding: 14px 16px;
+  font-size: 15.5px;
+  line-height: 1.65;
   white-space: pre-wrap;
   word-break: break-word;
 }
@@ -393,17 +395,17 @@ html.cad-blueprint {
 .ai-arch-quick-replies {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
-  margin-top: 2px;
+  gap: 8px;
+  margin-top: 4px;
 }
 
 .ai-arch-quick-btn {
   appearance: none;
-  padding: 8px 12px;
+  padding: 10px 14px;
   border: 1px solid var(--aia-border-strong);
   background: var(--aia-surface);
   color: var(--aia-ink);
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 500;
   cursor: pointer;
   text-align: left;
@@ -421,12 +423,12 @@ html.cad-blueprint {
   align-self: flex-start;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 9px 13px;
+  gap: 9px;
+  padding: 11px 15px;
   background: var(--aia-surface);
   border: 1px solid var(--aia-border);
   border-left: 3px solid var(--aia-orange);
-  font-size: 12.5px;
+  font-size: 14.5px;
   color: var(--aia-muted);
 }
 
@@ -470,7 +472,9 @@ html.cad-blueprint {
 
 .ai-arch-concept-head h3 {
   font-family: 'BPG Nino Mtavruli Bold', 'DejaVu Sans', sans-serif;
-  font-size: 15px;
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
   color: var(--aia-ink);
   margin: 0;
 }
@@ -501,18 +505,18 @@ html.cad-blueprint {
 
 .ai-arch-render-tag {
   position: absolute;
-  bottom: 5px;
-  left: 5px;
-  padding: 2px 6px;
-  background: rgba(15, 23, 42, 0.82);
+  bottom: 6px;
+  left: 6px;
+  padding: 3px 8px;
+  background: rgba(15, 23, 42, 0.86);
   color: #FFFFFF;
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 
 .ai-arch-concept-summary {
-  font-size: 12.5px;
-  line-height: 1.55;
+  font-size: 14.5px;
+  line-height: 1.6;
   color: var(--aia-ink-2);
   margin: 0;
 }
@@ -520,24 +524,24 @@ html.cad-blueprint {
 .ai-arch-concept-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 9px;
 }
 
 .ai-arch-action-btn {
   appearance: none;
-  height: 34px;
-  padding: 0 12px;
+  height: 40px;
+  padding: 0 14px;
   border: 1px solid var(--aia-border-strong);
   background: var(--aia-bg);
   color: var(--aia-ink);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   text-decoration: none;
-  gap: 5px;
+  gap: 6px;
   flex: 1 1 auto;
 }
 
@@ -570,14 +574,14 @@ html.cad-blueprint {
 .ai-arch-generate-btn {
   appearance: none;
   width: 100%;
-  min-height: 40px;
-  padding: 8px 14px;
+  min-height: 46px;
+  padding: 10px 16px;
   border: 1px solid var(--aia-orange);
   background: transparent;
   color: var(--aia-orange);
   font-family: 'BPG Nino Mtavruli Bold', 'DejaVu Sans', sans-serif;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 15.5px;
+  font-weight: 400;
   letter-spacing: 0.03em;
   cursor: pointer;
   transition: background-color 0.16s ease, color 0.16s ease;
@@ -595,7 +599,7 @@ html.cad-blueprint {
 }
 
 .ai-arch-quota-line {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--aia-muted);
   display: flex;
   align-items: center;
@@ -611,26 +615,26 @@ html.cad-blueprint {
 
 /* Composer Footer */
 .ai-arch-composer {
-  padding: 11px 14px 13px;
+  padding: 12px 16px 14px;
   background: var(--aia-surface);
   border-top: 1px solid var(--aia-border);
   display: flex;
   align-items: flex-end;
-  gap: 8px;
+  gap: 9px;
   flex-shrink: 0;
 }
 
 .ai-arch-input {
   flex: 1;
-  min-height: 44px;
-  max-height: 110px;
-  padding: 10px 11px;
+  min-height: 48px;
+  max-height: 120px;
+  padding: 12px 13px;
   border: 1px solid var(--aia-border-strong);
   background: var(--aia-bg);
   color: var(--aia-ink);
   font-family: inherit;
-  font-size: 13.5px;
-  line-height: 1.38;
+  font-size: 15.5px;
+  line-height: 1.4;
   resize: none;
 }
 
@@ -641,12 +645,12 @@ html.cad-blueprint {
 
 .ai-arch-send-btn {
   appearance: none;
-  height: 40px;
-  padding: 0 15px;
+  height: 48px;
+  padding: 0 18px;
   border: 1px solid var(--aia-orange);
   background: var(--aia-orange);
   color: #FFFFFF;
-  font-size: 12.5px;
+  font-size: 14.5px;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
@@ -664,39 +668,39 @@ html.cad-blueprint {
 
 /* Error Notice inside Drawer */
 .ai-arch-error-banner {
-  margin: 0 15px 8px;
-  padding: 9px 12px;
+  margin: 0 16px 10px;
+  padding: 11px 14px;
   background: rgba(220, 38, 38, 0.1);
   border: 1px solid rgba(220, 38, 38, 0.45);
   color: #DC2626;
-  font-size: 12.5px;
-  line-height: 1.45;
+  font-size: 14.5px;
+  line-height: 1.5;
   flex-shrink: 0;
 }
 
 /* Paid Variant Upgrade Banner */
 .ai-arch-upgrade-bar {
-  padding: 11px 15px;
+  padding: 13px 16px;
   background: var(--aia-surface);
   border-top: 2px solid var(--aia-orange);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
   flex-shrink: 0;
 }
 
 .ai-arch-upgrade-text {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  font-size: 12px;
-  line-height: 1.45;
+  gap: 4px;
+  font-size: 14px;
+  line-height: 1.5;
   color: var(--aia-ink-2);
 }
 
 .ai-arch-upgrade-text strong {
   color: var(--aia-ink);
-  font-size: 12.5px;
+  font-size: 15px;
 }
 
 .ai-arch-upgrade-text a {
@@ -708,12 +712,12 @@ html.cad-blueprint {
 .ai-arch-upgrade-btn {
   appearance: none;
   width: 100%;
-  min-height: 36px;
-  padding: 7px 12px;
+  min-height: 42px;
+  padding: 9px 14px;
   border: 1px solid var(--aia-dark);
   background: var(--aia-dark);
   color: #FFFFFF;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -771,34 +775,34 @@ html.cad-dark .ai-arch-error-banner {
 }
 
 .ai-arch-lightbox-caption {
-  margin-top: 10px;
+  margin-top: 12px;
   color: #E2E8F0;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 /* ===== Shared CAD Sketch Floorplan SVG Gallery (Chat, /my-page, CRM) ===== */
 .cad-fp-gallery {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-top: 6px;
+  gap: 10px;
+  margin-top: 8px;
   scroll-margin-top: 96px;
 }
 
 .cad-fp-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 6px;
   scroll-margin-top: 96px;
 }
 
 .cad-fp-tab-btn {
   appearance: none;
-  padding: 5px 10px;
+  padding: 7px 13px;
   border: 1px solid var(--aia-border-strong);
   background: var(--aia-bg);
   color: var(--aia-ink-2);
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -908,16 +912,16 @@ html.cad-dark .cad-fp-window-glass { stroke: #38BDF8; }
 }
 
 .cad-fp-room-pill {
-  font-size: 11px;
-  padding: 2px 7px;
+  font-size: 13px;
+  padding: 4px 9px;
   background: var(--aia-muted-bg);
   border: 1px solid var(--aia-border);
   color: var(--aia-ink-2);
 }
 
 .cad-fp-text-fallback {
-  padding: 14px;
-  font-size: 12.5px;
+  padding: 16px;
+  font-size: 14.5px;
   color: var(--aia-ink-2);
 }
 
@@ -927,10 +931,10 @@ html.cad-dark .cad-fp-window-glass { stroke: #38BDF8; }
     gap: 7px;
   }
   .ai-arch-trigger-label {
-    font-size: 11.5px;
+    font-size: 13px;
   }
   .ai-arch-drawer {
-    width: 100vw;
+    width: 100%;
     border-left: 0;
   }
   .ai-arch-renders-grid {
