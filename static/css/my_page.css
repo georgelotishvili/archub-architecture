@@ -1,7 +1,7 @@
 /* ===== ARCHUB - პირადი არქიტექტურული კაბინეტი (/my-page) ===== */
 
 .cabinet-main {
-  padding-top: 140px;
+  padding-top: 142px;
   min-height: calc(100vh - 180px);
 }
 
@@ -749,7 +749,7 @@ html.cad-blueprint .cabinet-btn.is-primary {
 
 @media (max-width: 900px) {
   .cabinet-main {
-    padding-top: 126px;
+    padding-top: 128px;
   }
 }
 
@@ -803,6 +803,6 @@ html.cad-blueprint .cabinet-btn.is-primary {
 
 @media (max-width: 600px) {
   .cabinet-main {
-    padding-top: 118px;
+    padding-top: 120px;
   }
 }
