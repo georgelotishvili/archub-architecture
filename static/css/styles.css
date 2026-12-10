@@ -1356,10 +1356,10 @@ html.cad-dark .photo-4 {
   box-shadow: 0 18px 38px rgba(0, 0, 0, 0.48);
 }
 
-.photo-1 { background-image: url(/static/images/logo-1.jpg); top: 0; left: 0; }
-.photo-2 { background-image: url(/static/images/logo-2.jpg); top: 0; right: 0; }
-.photo-3 { background-image: url(/static/images/logo-3.jpg); bottom: 0; left: 0; }
-.photo-4 { background-image: url(/static/images/logo-4.jpg); bottom: 0; right: 0; }
+.photo-1 { background-image: url(/static/images/logo-1.jpg?v=20261210); top: 0; left: 0; }
+.photo-2 { background-image: url(/static/images/logo-2.jpg?v=20261210); top: 0; right: 0; }
+.photo-3 { background-image: url(/static/images/logo-3.jpg?v=20261210); bottom: 0; left: 0; }
+.photo-4 { background-image: url(/static/images/logo-4.jpg?v=20261210); bottom: 0; right: 0; }
 
 .collage-plate-num {
   position: absolute;
