@@ -522,19 +522,37 @@
             <!-- სექცია 1-ის მარცხენა ნაწილი - ფოტოების გალერეა -->
             <div class="section-1-left" data-cad-surface>
                 <svg class="collage-spandrels-svg" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+                    <defs>
+                        <clipPath id="collageSpandrelClipNW"><polygon points="6,6 99,6 6,225" /></clipPath>
+                        <clipPath id="collageSpandrelClipNE"><polygon points="175,6 394,6 394,99" /></clipPath>
+                        <clipPath id="collageSpandrelClipSW"><polygon points="6,301 225,394 6,394" /></clipPath>
+                        <clipPath id="collageSpandrelClipSE"><polygon points="394,175 394,394 301,394" /></clipPath>
+                    </defs>
                     <g class="collage-spandrel" data-spandrel="nw">
+                        <g clip-path="url(#collageSpandrelClipNW)">
+                            <image class="collage-spandrel-photo" href="{{ url_for('static', filename='images/logo-1.jpg') }}?v=20261210" x="-60" y="-35" width="250" height="280" preserveAspectRatio="xMidYMid slice" transform="rotate(23 60 110)" />
+                        </g>
                         <polygon class="collage-spandrel-contour" points="6,6 99,6 6,225" />
                         <path class="collage-spandrel-corner is-accent" d="M 6 32 V 6 H 32" />
                     </g>
                     <g class="collage-spandrel" data-spandrel="ne">
+                        <g clip-path="url(#collageSpandrelClipNE)">
+                            <image class="collage-spandrel-photo" href="{{ url_for('static', filename='images/logo-2.jpg') }}?v=20261210" x="155" y="-65" width="280" height="230" preserveAspectRatio="xMidYMid slice" transform="rotate(23 285 50)" />
+                        </g>
                         <polygon class="collage-spandrel-contour" points="175,6 394,6 394,99" />
                         <path class="collage-spandrel-corner" d="M 368 6 H 394 V 32" />
                     </g>
                     <g class="collage-spandrel" data-spandrel="sw">
+                        <g clip-path="url(#collageSpandrelClipSW)">
+                            <image class="collage-spandrel-photo" href="{{ url_for('static', filename='images/logo-3.jpg') }}?v=20261210" x="-35" y="235" width="280" height="230" preserveAspectRatio="xMidYMid slice" transform="rotate(23 115 350)" />
+                        </g>
                         <polygon class="collage-spandrel-contour" points="6,301 225,394 6,394" />
                         <path class="collage-spandrel-corner" d="M 6 368 V 394 H 32" />
                     </g>
                     <g class="collage-spandrel" data-spandrel="se">
+                        <g clip-path="url(#collageSpandrelClipSE)">
+                            <image class="collage-spandrel-photo" href="{{ url_for('static', filename='images/logo-4.jpg') }}?v=20261210" x="215" y="155" width="250" height="280" preserveAspectRatio="xMidYMid slice" transform="rotate(23 345 290)" />
+                        </g>
                         <polygon class="collage-spandrel-contour" points="394,175 394,394 301,394" />
                         <path class="collage-spandrel-corner" d="M 368 394 H 394 V 368" />
                     </g>
