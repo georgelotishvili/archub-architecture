@@ -1274,9 +1274,9 @@ html.cad-blueprint .energy-phone-link:hover {
   background: transparent;
   border: 0;
   display: grid;
-  grid-template-columns: minmax(290px, 0.36fr) minmax(0, 0.64fr);
+  grid-template-columns: minmax(340px, 0.39fr) minmax(0, 0.61fr);
   align-items: stretch;
-  column-gap: clamp(36px, 4.4vw, 76px);
+  column-gap: clamp(32px, 3.8vw, 68px);
   position: relative;
   z-index: 1;
 }
@@ -1386,17 +1386,17 @@ html.cad-blueprint .overlay-element {
 
 .service-heading h1 {
   font-family: 'BPG Nino Mtavruli Bold', sans-serif;
-  font-size: clamp(30px, 2.75vw, 44px);
-  line-height: 1.12;
+  font-size: clamp(36px, 3.45vw, 56px);
+  line-height: 1.1;
   color: var(--color-brick);
   text-wrap: balance;
 }
 
 .service-heading p {
-  margin-top: 12px;
+  margin-top: 14px;
   color: var(--color-graphite);
   font-family: 'BPG Nino Mtavruli Bold', sans-serif;
-  font-size: clamp(17px, 1.3vw, 20.5px);
+  font-size: clamp(18px, 1.38vw, 22px);
   line-height: 1.32;
   opacity: 0.92;
 }
