@@ -322,7 +322,7 @@ function initArchDecorations() {
 
         const bubbleA = axisStrip.querySelector('[data-arch-axis="A"]');
         const bubbleB = axisStrip.querySelector('[data-arch-axis="B"]');
-        const leftCol = section1.querySelector('.section-1-left');
+        const leftCol = section1.querySelector('.services-sheet-aside, .section-1-left');
         const rightCol = section1.querySelector('.section-1-right');
 
         if (leftCol && bubbleA) {

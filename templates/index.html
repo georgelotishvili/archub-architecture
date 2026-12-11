@@ -515,96 +515,82 @@
 
         <!-- სექცია 1 - არქიტექტურული სერვისების შესახებ -->
         <section class="section-1" id="services" aria-labelledby="services-title" itemscope itemtype="https://schema.org/ProfessionalService" data-cad-surface>
-            <header class="service-heading">
-                <h1 id="services-title" itemprop="name">არქიტექტურული პროექტირება და ექსპერტიზა</h1>
-                <p>თქვენს ხედვას ვაქცევთ არქიტექტურად</p>
-            </header>
-            <!-- სექცია 1-ის მარცხენა ნაწილი - ფოტოების გალერეა -->
-            <div class="section-1-left" data-cad-surface>
-                <div class="section-1-left-content">
-                    <svg class="collage-frame-svg" viewBox="0 0 360 360" fill="none" aria-hidden="true">
-                        <rect class="collage-contour-inner" x="14" y="14" width="332" height="332" />
-                        <path class="collage-corner-accent" d="M 4 36 V 4 H 36" />
-                        <path class="collage-corner" d="M 324 4 H 356 V 36" />
-                        <path class="collage-corner" d="M 4 324 V 356 H 36" />
-                        <path class="collage-corner" d="M 324 356 H 356 V 324" />
-                    </svg>
-                    {% for number in range(1, 5) %}
-                    <div class="photo-{{ number }} cad-object" aria-hidden="true">
-                        {% for corner in ['nw', 'ne', 'se', 'sw'] %}
-                        <span class="cad-corner" data-corner="{{ corner }}"></span>
-                        {% endfor %}
-                        <span class="collage-plate-num">0{{ number }}</span>
-                    </div>
-                    {% endfor %}
-                </div>
-                <!-- გამოცდილების წლების ოვერლეი -->
-                <div class="overlay-element cad-object">
-                    <strong>30+</strong>
-                    <span class="overlay-divider" aria-hidden="true"></span>
-                    <div class="overlay-copy">
-                        <p>წლის გამოცდილება</p>
-                        <span class="overlay-meta">თბილისი · 1:100</span>
-                    </div>
-                </div>
-            </div>
+            <div class="services-sheet cad-object" data-cad-perimeter>
+                <!-- მარცხენა საყრდენი სვეტი: მთავარი სათაური, 30+ გამოცდილება და GIPC -->
+                <div class="services-sheet-aside">
+                    <header class="service-heading">
+                        <h1 id="services-title" itemprop="name">არქიტექტურული პროექტირება და ექსპერტიზა</h1>
+                        <p>თქვენს ხედვას ვაქცევთ არქიტექტურად</p>
+                    </header>
 
-            <!-- სექცია 1-ის მარჯვენა ნაწილი - 5 ძირითადი მიმართულება -->
-            <div class="section-1-right">
-                <ol class="service-pillars" itemprop="description" role="list">
-                    <li class="service-pillar is-primary" itemscope itemtype="https://schema.org/Service">
-                        <span class="service-pillar-num" aria-hidden="true">01</span>
-                        <div class="service-pillar-body">
-                            <h2 itemprop="name">არქიტექტურული პროექტირება და 3D</h2>
-                            <p>შენობების პროექტირება, შეთანხმება და ფოტორეალისტური 3D ვიზუალიზაცია.</p>
+                    <div class="services-aside-footer">
+                        <div class="overlay-element is-inline cad-object">
+                            <strong>30+</strong>
+                            <span class="overlay-divider" aria-hidden="true"></span>
+                            <div class="overlay-copy">
+                                <p>წლის გამოცდილება</p>
+                                <span class="overlay-meta">თბილისი · 1:100</span>
+                            </div>
                         </div>
-                    </li>
-                    <li class="service-pillar is-primary" itemscope itemtype="https://schema.org/Service">
-                        <span class="service-pillar-num" aria-hidden="true">02</span>
-                        <div class="service-pillar-body">
-                            <h2 itemprop="name">საექსპერტო შეფასება — №41, მისაწვდომობა და ინსოლაცია</h2>
-                            <p>41-ე დადგენილების, მისაწვდომობის სტანდარტისა და ინსოლაციის საექსპერტო შეფასება, დასკვნის მომზადება და კონსულტაცია.</p>
-                        </div>
-                    </li>
-                    <li class="service-pillar" itemscope itemtype="https://schema.org/Service">
-                        <span class="service-pillar-num" aria-hidden="true">03</span>
-                        <div class="service-pillar-body">
-                            <h2 itemprop="name">მშენებლობის ნებართვა, გაპი და გრგ</h2>
-                            <p>მიწის ნაკვეთის შეფასება, გაპისა და გრგ-ის მომზადება და სანებართვო თანხლება.</p>
-                        </div>
-                    </li>
-                    <li class="service-pillar is-epc" itemscope itemtype="https://schema.org/Service">
-                        <span class="service-pillar-num" aria-hidden="true">04</span>
-                        <div class="service-pillar-body">
-                            <h2 itemprop="name">შენობების ენერგოეფექტურობის სერტიფიკატი (EPC)</h2>
-                            <p>საცხოვრებელი და კომერციული შენობების ენერგეტიკული პასპორტი (A+—G), ენერგოაუდიტი და ოფიციალური სერტიფიცირება (5–10 სამუშაო დღე).</p>
-                        </div>
-                    </li>
-                    <li class="service-pillar" itemscope itemtype="https://schema.org/Service">
-                        <span class="service-pillar-num" aria-hidden="true">05</span>
-                        <div class="service-pillar-body">
-                            <h2 itemprop="name">კონსულტაციები და საინჟინრო ნაწილები</h2>
-                            <p>კონსტრუქცია, გეოლოგია, სახანძრო, კომუნალური, დენდროლოგია და სატრანსპორტო სქემები.</p>
-                        </div>
-                    </li>
-                </ol>
 
-                <!-- GIPC-ის ბმულები (ერთ კომპაქტურ ხაზზე) -->
-                <div class="education-links" data-cad-surface>
-                    <p>სასწავლო პლატფორმა</p>
-                    <div class="gipc-buttons">
-                        <a href="https://gipc.ge" target="_blank" rel="noopener noreferrer">gipc.ge <span aria-hidden="true">↗</span></a>
-                        <a href="https://gipc.org.ge" target="_blank" rel="noopener noreferrer">gipc.org.ge <span aria-hidden="true">↗</span></a>
+                        <div class="education-links" data-cad-surface>
+                            <p>სასწავლო პლატფორმა</p>
+                            <div class="gipc-buttons">
+                                <a href="https://gipc.ge" target="_blank" rel="noopener noreferrer">gipc.ge <span aria-hidden="true">↗</span></a>
+                                <a href="https://gipc.org.ge" target="_blank" rel="noopener noreferrer">gipc.org.ge <span aria-hidden="true">↗</span></a>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                
-                <!-- Hidden contact info for Schema -->
-                <meta itemprop="telephone" content="+995593222033">
-                <meta itemprop="email" content="naormala@gmail.com">
-                <span itemprop="address" itemscope itemtype="https://schema.org/PostalAddress" style="display:none;">
-                    <meta itemprop="addressLocality" content="თბილისი">
-                    <meta itemprop="addressCountry" content="საქართველო">
-                </span>
+
+                <!-- მარჯვენა ნაწილი - 5 ძირითადი მიმართულების არქიტექტურული ბადე -->
+                <div class="section-1-right">
+                    <ol class="service-pillars" itemprop="description" role="list">
+                        <li class="service-pillar is-primary cad-object" itemscope itemtype="https://schema.org/Service">
+                            <span class="service-pillar-num" aria-hidden="true">01</span>
+                            <div class="service-pillar-body">
+                                <h2 itemprop="name">არქიტექტურული პროექტირება და 3D</h2>
+                                <p>შენობების პროექტირება, შეთანხმება და ფოტორეალისტური 3D ვიზუალიზაცია.</p>
+                            </div>
+                        </li>
+                        <li class="service-pillar is-primary cad-object" itemscope itemtype="https://schema.org/Service">
+                            <span class="service-pillar-num" aria-hidden="true">02</span>
+                            <div class="service-pillar-body">
+                                <h2 itemprop="name">საექსპერტო შეფასება — №41, მისაწვდომობა და ინსოლაცია</h2>
+                                <p>41-ე დადგენილების, მისაწვდომობის სტანდარტისა და ინსოლაციის საექსპერტო შეფასება, დასკვნის მომზადება და კონსულტაცია.</p>
+                            </div>
+                        </li>
+                        <li class="service-pillar cad-object" itemscope itemtype="https://schema.org/Service">
+                            <span class="service-pillar-num" aria-hidden="true">03</span>
+                            <div class="service-pillar-body">
+                                <h2 itemprop="name">მშენებლობის ნებართვა, გაპი და გრგ</h2>
+                                <p>მიწის ნაკვეთის შეფასება, გაპისა და გრგ-ის მომზადება და სანებართვო თანხლება.</p>
+                            </div>
+                        </li>
+                        <li class="service-pillar is-epc cad-object" itemscope itemtype="https://schema.org/Service">
+                            <span class="service-pillar-num" aria-hidden="true">04</span>
+                            <div class="service-pillar-body">
+                                <h2 itemprop="name">შენობების ენერგოეფექტურობის სერტიფიკატი (EPC)</h2>
+                                <p>საცხოვრებელი და კომერციული შენობების ენერგეტიკული პასპორტი (A+—G), ენერგოაუდიტი და ოფიციალური სერტიფიცირება (5–10 სამუშაო დღე).</p>
+                            </div>
+                        </li>
+                        <li class="service-pillar is-wide cad-object" itemscope itemtype="https://schema.org/Service">
+                            <span class="service-pillar-num" aria-hidden="true">05</span>
+                            <div class="service-pillar-body">
+                                <h2 itemprop="name">კონსულტაციები და საინჟინრო ნაწილები</h2>
+                                <p>კონსტრუქცია, გეოლოგია, სახანძრო, კომუნალური, დენდროლოგია და სატრანსპორტო სქემები.</p>
+                            </div>
+                        </li>
+                    </ol>
+
+                    <!-- Hidden contact info for Schema -->
+                    <meta itemprop="telephone" content="+995593222033">
+                    <meta itemprop="email" content="naormala@gmail.com">
+                    <span itemprop="address" itemscope itemtype="https://schema.org/PostalAddress" style="display:none;">
+                        <meta itemprop="addressLocality" content="თბილისი">
+                        <meta itemprop="addressCountry" content="საქართველო">
+                    </span>
+                </div>
             </div>
         </section>
 
