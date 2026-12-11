@@ -1260,13 +1260,13 @@ html.cad-blueprint .energy-phone-link:hover {
   width: 94%;
   max-width: 1680px;
   display: grid;
-  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
   grid-template-areas: 'collage heading' 'collage services';
   align-content: center;
   align-items: center;
   justify-items: stretch;
-  column-gap: clamp(32px, 4.4vw, 76px);
-  padding: 48px 0 28px;
+  column-gap: clamp(28px, 3.8vw, 68px);
+  padding: 44px 0 32px;
   margin: 14px auto 0;
 }
 
@@ -1276,18 +1276,66 @@ html.cad-blueprint .energy-phone-link:hover {
   justify-self: center;
   margin-top: 0;
   width: 100%;
-  max-width: 550px;
-  aspect-ratio: 1.05;
+  max-width: 652px;
+  aspect-ratio: 1;
   position: relative;
   display: grid;
   place-items: center;
 }
 
+.collage-spandrels-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.collage-spandrel-contour {
+  stroke: rgba(30, 41, 59, 0.30);
+  stroke-width: 1.15;
+  vector-effect: non-scaling-stroke;
+}
+
+.collage-spandrel-corner {
+  stroke: rgba(30, 41, 59, 0.52);
+  stroke-width: 1.6;
+  vector-effect: non-scaling-stroke;
+}
+
+.collage-spandrel-corner.is-accent {
+  stroke: var(--color-orange);
+  stroke-width: 2.2;
+  vector-effect: non-scaling-stroke;
+}
+
+html.cad-dark:not(.cad-blueprint) .collage-spandrel-contour {
+  stroke: rgba(148, 184, 224, 0.36);
+}
+
+html.cad-dark:not(.cad-blueprint) .collage-spandrel-corner {
+  stroke: rgba(203, 224, 248, 0.60);
+}
+
+html.cad-blueprint .collage-spandrel-contour {
+  stroke: rgba(125, 211, 252, 0.38);
+}
+
+html.cad-blueprint .collage-spandrel-corner {
+  stroke: rgba(224, 242, 254, 0.64);
+}
+
+html.cad-blueprint .collage-spandrel-corner.is-accent {
+  stroke: #38BDF8;
+}
+
 .section-1-left-content {
-  width: 74%;
+  width: 61%;
   aspect-ratio: 1;
   transform: rotate(23deg);
   position: relative;
+  z-index: 2;
 }
 
 .collage-frame-svg {
@@ -1385,8 +1433,8 @@ html.cad-dark .photo-4 {
   align-items: center;
   gap: clamp(12px, 1.25vw, 18px);
   position: absolute;
-  bottom: 4%;
-  right: 0;
+  bottom: 9.5%;
+  right: 7%;
   z-index: 6;
   padding: clamp(11px, 1.25vw, 16px) clamp(16px, 1.6vw, 24px);
   background: var(--color-surface);
@@ -1628,7 +1676,7 @@ html.cad-blueprint .service-pillar.is-epc .service-pillar-body h2 {
     max-width: none;
   }
   .section-1-left {
-    max-width: 374px;
+    max-width: 460px;
     margin: 10px auto;
   }
 }
@@ -1645,11 +1693,11 @@ html.cad-blueprint .service-pillar.is-epc .service-pillar-body h2 {
   .service-heading h1 { font-size: clamp(24px, 6.8vw, 32px); }
   .service-heading p { font-size: 15.5px; }
   .service-pillar { grid-template-columns: 30px minmax(0, 1fr); gap: 10px; padding: 12px 0; }
-  .section-1-left { max-width: 318px; }
-  .section-1-left-content { width: 68%; transform: rotate(12deg); }
+  .section-1-left { max-width: 344px; }
+  .section-1-left-content { width: 61%; transform: rotate(23deg); }
   .overlay-element {
-    bottom: 2%;
-    right: -2px;
+    bottom: 8%;
+    right: 4%;
     padding: 6px 10px;
     gap: 8px;
   }
