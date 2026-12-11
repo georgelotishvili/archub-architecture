@@ -1292,34 +1292,6 @@ html.cad-blueprint .energy-phone-link:hover {
   z-index: 1;
 }
 
-.collage-spandrel-photo {
-  filter: grayscale(100%) contrast(1.06);
-  opacity: 0.22;
-  transition: opacity 0.28s ease;
-}
-
-.section-1-left:hover .collage-spandrel-photo {
-  opacity: 0.28;
-}
-
-html.cad-dark:not(.cad-blueprint) .collage-spandrel-photo {
-  filter: grayscale(100%) contrast(1.08) brightness(1.08);
-  opacity: 0.24;
-}
-
-html.cad-dark:not(.cad-blueprint) .section-1-left:hover .collage-spandrel-photo {
-  opacity: 0.30;
-}
-
-html.cad-blueprint .collage-spandrel-photo {
-  filter: grayscale(100%) contrast(1.10) brightness(1.10);
-  opacity: 0.22;
-}
-
-html.cad-blueprint .section-1-left:hover .collage-spandrel-photo {
-  opacity: 0.28;
-}
-
 .collage-spandrel-contour {
   stroke: rgba(30, 41, 59, 0.30);
   stroke-width: 1.15;
